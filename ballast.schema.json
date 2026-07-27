@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/theogandolphe/ballast/main/ballast.schema.json",
+  "title": "Ballast AI Manifest",
+  "description": "The declared AI surface of a repository: models, SDK dependencies, prompts, tool definitions and credentials, plus the risk classification derived from them.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1"
+    },
+    "ballastVersion": {
+      "type": "string"
+    },
+    "system": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "affectedPersons": {
+          "type": "string"
+        },
+        "decisionImpact": {
+          "type": "string",
+          "enum": [
+            "none",
+            "assists-human",
+            "automated-decision"
+          ]
+        },
+        "jurisdictions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "userFacing": {
+          "type": "boolean"
+        },
+        "deploymentStage": {
+          "type": "string",
+          "enum": [
+            "prototype",
+            "internal",
+            "production"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "purpose",
+        "owner",
+        "domain",
+        "affectedPersons",
+        "decisionImpact",
+        "jurisdictions",
+        "userFacing",
+        "deploymentStage"
+      ],
+      "additionalProperties": false
+    },
+    "components": {
+      "type": "object",
+      "properties": {
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "vendor": {
+                "type": "string"
+              },
+              "family": {
+                "type": "string"
+              },
+              "locations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "locations",
+              "confidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sdk": {
+                "type": "string"
+              },
+              "vendor": {
+                "type": "string"
+              },
+              "packageName": {
+                "type": "string"
+              },
+              "ecosystem": {
+                "type": "string",
+                "enum": [
+                  "npm",
+                  "pypi"
+                ]
+              },
+              "version": {
+                "type": "string"
+              },
+              "capabilities": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "sdk",
+              "vendor",
+              "packageName",
+              "ecosystem",
+              "capabilities"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "prompts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              }
+            },
+            "required": [
+              "path",
+              "confidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              }
+            },
+            "required": [
+              "path",
+              "confidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "credentials": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "envVar": {
+                "type": "string"
+              },
+              "sdk": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "envVar"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "models",
+        "dependencies",
+        "prompts",
+        "tools",
+        "credentials"
+      ],
+      "additionalProperties": false
+    },
+    "surfaceHash": {
+      "type": "string"
+    },
+    "classification": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "proposed",
+            "confirmed",
+            "rejected"
+          ]
+        },
+        "tier": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "scannedAt": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "scannedAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "ballastVersion",
+    "system",
+    "components",
+    "surfaceHash",
+    "provenance"
+  ],
+  "additionalProperties": false
+}

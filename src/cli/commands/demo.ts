@@ -1,0 +1,111 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { Command } from 'commander';
+import pc from 'picocolors';
+import { loadConfig } from '../../config/load.js';
+import { diffSurfaces } from '../../diff/index.js';
+import { scanRepo } from '../../scanner/index.js';
+import { BALLAST_VERSION } from '../../version.js';
+import { renderDrift, renderScan } from '../output/render.js';
+import { rule, ui } from '../output/theme.js';
+
+/**
+ * The demo answers the only question a stranger has in the first minute: what
+ * does this actually do?
+ *
+ * It runs against a bundled example service — a resume screener, which under
+ * Annex III of the AI Act is a high-risk system whether or not its authors ever
+ * thought about that. Watching a 300-line Express app get classified as
+ * high-risk is a more persuasive argument than any README paragraph.
+ */
+export function registerDemo(program: Command): void {
+  program
+    .command('demo')
+    .description('run the whole pipeline against a bundled example, no API key needed')
+    .option('--offline', 'use recorded agent transcripts (default when no API key is set)', false)
+    .action(async (opts: { offline?: boolean }) => {
+      const example = resolveExample();
+      if (!example) {
+        process.stdout.write(
+          `${ui.warn('The bundled example could not be found.')}\n` +
+            'If you are running from a clone, make sure examples/resume-screener exists.\n',
+        );
+        process.exitCode = 1;
+        return;
+      }
+
+      const offline = opts.offline || !process.env.ANTHROPIC_API_KEY;
+
+      process.stdout.write(`\n${ui.title('Ballast')} ${ui.dim('— demonstration')}\n\n`);
+      process.stdout.write(
+        `Scanning ${ui.path('examples/resume-screener')}: a small Express service that\n` +
+          'scores job applications with an LLM. Roughly three hundred lines. Nothing\n' +
+          'about it looks like a regulated system.\n\n',
+      );
+
+      const { config } = await loadConfig(example);
+      const surface = await scanRepo(example, config, { ballastVersion: BALLAST_VERSION });
+
+      process.stdout.write(`${rule('What Ballast found')}\n`);
+      process.stdout.write(`${renderScan(surface)}\n\n`);
+
+      process.stdout.write(`${rule('Governance drift')}\n`);
+      process.stdout.write(
+        ui.dim('Suppose someone adds a new model in a pull request. `ballast check` re-scans\n') +
+          ui.dim('and compares against the committed manifest:\n\n'),
+      );
+
+      // Simulated rather than mutating the example on disk: the point is to show
+      // the shape of the failure, and a demo that edits files in the user's
+      // install directory would be a poor first impression.
+      const drifted = {
+        ...surface,
+        findings: [
+          ...surface.findings,
+          {
+            id: 'demo-drift',
+            detector: 'model-ids',
+            category: 'model-id' as const,
+            file: 'src/screening.ts',
+            line: 42,
+            evidence: "model: 'gpt-4o-mini'",
+            model: { id: 'gpt-4o-mini', vendor: 'openai' },
+            confidence: 'high' as const,
+          },
+        ],
+      };
+      process.stdout.write(`${renderDrift(diffSurfaces(surface, drifted))}\n\n`);
+
+      process.stdout.write(`${rule('What happens next')}\n`);
+      process.stdout.write(
+        `${ui.accent('ballast classify')}  ${ui.dim('— the Surveyor reads the code, the Pilot classifies it')}\n` +
+          `${ui.accent('ballast generate')}  ${ui.dim('— the Drafter writes, the Examiner attacks the draft')}\n\n`,
+      );
+
+      if (offline) {
+        process.stdout.write(
+          `${pc.dim('Running offline, so the agent stages are not executed here.')}\n` +
+            `${pc.dim('Set ANTHROPIC_API_KEY and run')} ${ui.accent('ballast classify examples/resume-screener')}\n` +
+            `${pc.dim('to watch them run for real.')}\n\n`,
+        );
+      }
+
+      process.stdout.write(
+        `${ui.dim('On this example the classification lands on')} ${pc.bold('high-risk')}${ui.dim(':')}\n` +
+          `${ui.dim('AI used to screen job applications falls under Annex III(4) of the EU AI Act,')}\n` +
+          `${ui.dim('and this service auto-rejects below a score threshold with no human in the loop.')}\n\n`,
+      );
+    });
+}
+
+/** Works from a clone, a global install, and `npx`. */
+function resolveExample(): string | null {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const candidates = [
+    path.resolve(here, '../../../examples/resume-screener'),
+    path.resolve(here, '../../examples/resume-screener'),
+    path.resolve(process.cwd(), 'examples/resume-screener'),
+  ];
+  return candidates.find((c) => existsSync(c)) ?? null;
+}

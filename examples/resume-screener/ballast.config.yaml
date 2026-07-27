@@ -1,0 +1,24 @@
+# Ballast configuration
+#
+# The `system` block records what a scanner cannot see: who this system serves,
+# what its output decides, and where it operates. Those answers drive the risk
+# classification, so keep them true as the system changes.
+#
+# Written by `ballast init`. Committed here so the bundled demo runs without
+# anyone having to answer the questionnaire first.
+schemaVersion: '1'
+system:
+  name: Resume Screener
+  purpose: >-
+    Scores inbound job applications against a role description, extracts structured
+    candidate profiles, and ranks applicants by similarity to the ideal profile.
+    Applications scoring below a threshold are rejected without further review.
+  owner: Talent Platform team
+  domain: employment
+  affectedPersons: Job applicants
+  decisionImpact: automated-decision
+  userFacing: false
+  jurisdictions:
+    - EU
+    - UK
+  deploymentStage: production

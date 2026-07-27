@@ -1,0 +1,33 @@
+# Ballast configuration for Ballast.
+#
+# A tool that asks other teams to declare their AI surface should declare its
+# own. This file and the manifest it produces are committed, and CI re-runs
+# `ballast check` against them on every pull request — so if the scanner ever
+# stops seeing the Anthropic SDK this project depends on, the build says so.
+schemaVersion: '1'
+system:
+  name: Ballast
+  purpose: >-
+    A developer CLI that scans a codebase for its AI surface, classifies it
+    against the EU AI Act and NIST AI RMF using an agent pipeline, generates
+    governance documentation, and fails CI when the code and the documentation
+    disagree. Output is documentation for engineers to review, not a decision
+    about any person.
+  owner: Theo Gandolphe
+  domain: developer-tooling
+  affectedPersons: >-
+    Software engineers and compliance staff who run the tool. No output is used
+    to make a decision about a member of the public.
+  decisionImpact: assists-human
+  userFacing: false
+  jurisdictions:
+    - EU
+  deploymentStage: production
+
+scan:
+  exclude:
+    # Fixtures deliberately contain AI SDKs and model ids for the scanner tests
+    # to find. Counting them as Ballast's own surface would be a lie.
+    - test/fixtures/**
+    - examples/**
+    - assets/demo-cassettes/**

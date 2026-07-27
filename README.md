@@ -1,0 +1,186 @@
+<div align="center">
+
+<img src="docs/assets/ballast-mark.svg" alt="Ballast" width="88" />
+
+# Ballast
+
+**Compliance-as-code for AI systems.**
+
+Ship AI with your papers in order.
+
+[![CI](https://github.com/theogandolphe/ballast/actions/workflows/ci.yml/badge.svg)](https://github.com/theogandolphe/ballast/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/ballast-cli.svg)](https://www.npmjs.com/package/ballast-cli)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+</div>
+
+---
+
+In 1876, after years of campaigning by Samuel Plimsoll, British ships were required to carry a
+painted line on the hull. Load past it and the mark disappears underwater — visible from the dock, to
+anyone, without paperwork or an inspector. It ended the era of overloaded "coffin ships" not by
+banning cargo but by making the limit legible.
+
+Governance documentation for AI systems is currently the opposite: written once, in a document nobody
+opens, describing a system that has since changed nine times.
+
+Ballast puts the line back on the hull.
+
+```bash
+npx ballast-cli demo
+```
+
+## What it does
+
+```
+ballast init       Answer nine questions a scanner cannot answer for you
+ballast scan       Find every model, SDK, prompt, tool definition and credential
+ballast classify   Propose a risk classification — you confirm it
+ballast generate   Write the risk assessment, model cards and compliance matrix
+ballast check      Fail CI when the code and the paperwork disagree
+```
+
+The last one is the point. Everything else produces documents; `check` keeps them true.
+
+```
+── Governance drift ─────────────────────────────────────────────
+  ! New model gpt-4o-mini is called but not declared.
+    src/screening.ts:42
+
+  The AI surface of this repository changed without the manifest
+  being updated. Review the changes, then run `ballast scan --write`
+  to record them, and re-run `ballast classify`.
+```
+
+It runs with no API key, no network, and no per-run cost, because a check that bills you per pull
+request gets budgeted away, and one that needs a secret cannot run on forks.
+
+## Why this exists
+
+The EU AI Act's obligations are landing in waves, and the waves keep moving. The Digital Omnibus
+on AI, in force since July 2026, deferred high-risk obligations for standalone Annex III systems to
+**2 December 2027** and embedded-product systems to **2 August 2028** — while leaving the Article 50
+transparency duties for chatbots and generative AI on **2 August 2026**, and GPAI obligations where
+they have been since August 2025.
+
+So the live question for most engineering teams is not "is the AI Act coming" but the harder one:
+*which* obligation applies to *this* system, and *when*. That question is answered from the code, and
+the answer changes every time the code does.
+
+Every AI governance platform on the market today sells a dashboard to a Chief Risk Officer. Ballast is
+built for the engineer who was just asked whether their feature is compliant, and who is the only
+person who actually knows what the system does. See
+[docs/business/](docs/business/) for the full argument, and
+[docs/business/competitive-analysis.md](docs/business/competitive-analysis.md) for an honest account
+of where the incumbents are stronger.
+
+## How the agents work
+
+`classify` and `generate` run four agents with deliberately narrow jobs.
+
+| | | |
+| --- | --- | --- |
+| **Surveyor** | reads the code | Sandboxed `read_file` / `list_files` / `grep`, nothing else. Establishes what the system actually does with the models it calls. Reports what it could not determine. |
+| **Pilot** | classifies | Reasons from the Surveyor's observations and your questionnaire answers to an EU AI Act tier and NIST AI RMF mapping. |
+| **Drafter** | writes | Produces the documents. Every substantive claim must carry a reference to a finding, a config answer, or a provision. |
+| **Examiner** | attacks the draft | Adversarial critic. Hunts for claims the evidence does not support — especially claims about controls that do not exist. |
+
+Three design decisions carry most of the weight:
+
+**The model cannot invent law.** The Pilot's output schema constrains citations to a closed enum built
+from the bundled knowledge base. A fabricated article number fails schema validation instead of
+reaching a document. Prompting alone does not survive contact with a confident model.
+
+**A human confirms the classification.** `classify` writes its conclusion as `proposed`. `generate`
+refuses to run until a person has accepted it, and records who and when. Machines may propose a legal
+classification; people accept one.
+
+**The Examiner's unresolved objections are printed, not buried.** The critic loop is capped at two
+revisions. When it still objects, the objection is surfaced. A pipeline that loops until the critic
+gives up produces documents that satisfy the critic rather than documents that are true.
+
+Ballast also logs its own model calls, tool calls, validation retries and human sign-offs to
+`ballast/audit-log.jsonl` — model version, token counts, request hashes, latency, and whether the call
+was live or replayed. A tool that tells other teams to keep records of what their AI systems did has
+no business failing to keep its own. Prompt and response *content* is deliberately never logged: these
+files get committed, and prompts embed source code.
+
+## Install
+
+```bash
+npm install -g ballast-cli
+```
+
+Requires Node 22 or later. `classify` and `generate` need `ANTHROPIC_API_KEY`; `scan` and `check` never
+call a model.
+
+## In CI
+
+```yaml
+name: AI governance
+on: pull_request
+
+jobs:
+  ballast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npx ballast-cli check
+```
+
+Exit codes: `0` clean, `1` material drift, `2` no committed baseline to check against.
+
+## What it writes
+
+```
+ballast/
+├── manifest.yaml         The declared AI surface. Read this one in a PR.
+├── surface.json          Exact scan baseline. `check` diffs against it.
+├── classification.yaml   The risk classification and who confirmed it.
+├── risk-assessment.md    Risks, mitigations, and what could not be established.
+├── compliance-matrix.md  Obligation → status → evidence, with dates.
+├── model-cards/          One per model, describing your use of it.
+└── audit-log.jsonl       Every agent interaction. Not committed by default.
+```
+
+All of it is meant to be committed. Governance artifacts outside version control cannot be reviewed,
+cannot be diffed, and cannot be trusted to describe the code as it shipped.
+
+## Limits, stated plainly
+
+Ballast reads source code and a questionnaire. It cannot see your production behaviour, your training
+data, your evaluation results, or your operational processes, and it says so in the documents it
+writes rather than writing around the gap.
+
+The knowledge base is a curated subset of the EU AI Act and NIST AI RMF, versioned and dated. It does
+not cover national implementing law, harmonised standards, or sector-specific regulation. Prompt and
+tool-definition detection is heuristic and marked as such — every finding carries a confidence tier,
+and the tool never claims more than it can show.
+
+**This is not legal advice.** It is a way to keep an accurate, reviewable record of what your systems
+do, so that the conversation with someone who does give legal advice starts from facts. See
+[docs/regulatory-notes.md](docs/regulatory-notes.md) for the methodology and its boundaries.
+
+## Documentation
+
+- [Architecture](docs/architecture.md) — how the pieces fit
+- [Regulatory notes](docs/regulatory-notes.md) — what the knowledge base covers, and what it does not
+- [Decision records](docs/adr/) — why it is open source, and why it is not a dashboard
+- [Business documents](docs/business/) — the strategy, shipped alongside the code
+
+## Contributing
+
+The most useful contribution is a missing SDK. `src/scanner/registry/known-sdks.ts` is plain data —
+add an entry, add a fixture under `test/fixtures/repos/`, open a pull request. Extending the knowledge
+base is similarly mechanical and similarly valuable; `docs/regulatory-notes.md` explains the id scheme.
+
+```bash
+pnpm install
+pnpm verify      # lint, typecheck, test, build
+```
+
+## License
+
+MIT © Theo Gandolphe

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+.env
+.env.local
+.DS_Store
+
+# The adversarial fixture ships a fake .env on purpose: the scanner is asserted
+# never to open it, and the assertion needs the file to exist.
+!test/fixtures/repos/adversarial/.env
+
+# Live-recorded working output. Committed cassettes live in assets/ and test/.
+/ballast/audit-log.jsonl

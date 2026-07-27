@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      # The unit tests exercise modules; these exercise the artifact a user
+      # actually installs. A build that passes every test and then crashes on
+      # `ballast --version` has still shipped broken.
+      - name: Smoke — built binary
+        run: |
+          node dist/cli/index.mjs --version
+          node dist/cli/index.mjs --help
+          node dist/cli/index.mjs scan examples/resume-screener
+          node dist/cli/index.mjs demo --offline
+
+      # Ballast should be able to describe itself. If scanning our own repo
+      # stops finding the Anthropic SDK we depend on, the scanner is broken in a
+      # way no fixture would catch.
+      - name: Dogfood — scan this repository
+        run: node dist/cli/index.mjs scan . --json | grep -q '"sdk": "anthropic"'

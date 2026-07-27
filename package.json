@@ -1,0 +1,74 @@
+{
+  "name": "ballast-cli",
+  "version": "0.1.0",
+  "description": "Compliance-as-code for AI systems. Scan your repo, classify it against the EU AI Act, generate the paperwork, and catch governance drift in CI.",
+  "keywords": [
+    "ai-governance",
+    "eu-ai-act",
+    "nist-ai-rmf",
+    "compliance",
+    "aibom",
+    "ai-bom",
+    "model-card",
+    "cli",
+    "devsecops"
+  ],
+  "license": "MIT",
+  "author": "Theo Gandolphe",
+  "homepage": "https://github.com/theogandolphe/ballast#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/theogandolphe/ballast.git"
+  },
+  "bugs": {
+    "url": "https://github.com/theogandolphe/ballast/issues"
+  },
+  "type": "module",
+  "bin": {
+    "ballast": "./dist/cli/index.mjs"
+  },
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./schema": "./dist/schema/index.mjs"
+  },
+  "files": [
+    "dist",
+    "assets/demo-cassettes",
+    "ballast.schema.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:live": "BALLAST_LIVE_TESTS=1 vitest run test/live",
+    "schema:emit": "tsx scripts/emit-schema.ts",
+    "cassettes:record": "tsx scripts/record-cassettes.ts",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.115.0",
+    "@clack/prompts": "^1.7.0",
+    "commander": "^15.0.0",
+    "picocolors": "^1.1.1",
+    "yaml": "^2.9.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.5",
+    "@types/node": "^22.15.0",
+    "tsdown": "^0.22.14",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.1.10"
+  }
+}

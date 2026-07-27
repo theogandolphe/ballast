@@ -1,0 +1,81 @@
+# Go To Market
+
+*Written 28 July 2026. Nothing here has been executed yet.*
+
+## The first user, specifically
+
+She is a senior engineer at a fifty-person European SaaS company. Six months ago she shipped a support assistant built on a hosted model. On Monday her CTO forwarded an email from an external law firm asking whether the company falls under Article 50 of the AI Act, which applies from **2 August 2026** ([European Commission](https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act)). The CTO added three words: "can you check?"
+
+She cannot check. There is no artifact in the repository that describes the AI systems the company runs. She will spend forty minutes reading law-firm blog posts written for general counsel, find no answer to her actual question, and eventually write a paragraph in a Google Doc that will be wrong within a month.
+
+Everything below is designed for the ninety minutes after that email arrives.
+
+## Why the sequence starts with writing, not with the tool
+
+The obligation map ships first, before any launch announcement.
+
+It is a single page in plain English that answers one question: *which AI Act obligation applies to which kind of system, and from what date.* Rows are system shapes an engineer recognises — a chatbot users talk to, a model that scores job applicants, a feature that generates images, a general-purpose model you fine-tuned, a vendor's AI feature you embedded. Columns are the obligation, the article, the date it applies, and what evidence looks like in practice.
+
+It has to carry the parts most summaries get wrong: that the Digital Omnibus on AI, in force since 27 July 2026, deferred Annex III high-risk obligations to 2 December 2027 and Annex I embedded systems to 2 August 2028, while leaving Article 50 transparency and Article 4 AI literacy exactly where they were ([Gibson Dunn](https://www.gibsondunn.com/eu-ai-act-omnibus-agreement-postponed-high-risk-deadlines-and-other-key-changes/)). Most companies now believe they have until 2027. Many of them have until Sunday.
+
+Rules for the page: no signup, no email capture, no product pitch above the fold, one link to the repository at the bottom. It lives in the repo as Markdown so it has a git history — a compliance reference that shows exactly when and why it changed is a small, real demonstration of the entire thesis.
+
+The reason this comes first is that a link is a durable asset and a launch is an event. If a law firm, a trade body, or a well-read newsletter links to the map, that link keeps working for years. The tool announcement borrows credibility from the map; the map cannot borrow any from the tool.
+
+## Launch surfaces, in order
+
+**1. The map, standalone.** Posted where the people who need it already are: r/devops, the AI engineering Discords, European startup Slack groups, LinkedIn — where, unusually, the compliance audience actually lives. No pitch attached.
+
+**2. Show HN and Lobsters, two to three weeks later.** Framed honestly: "I mapped which AI Act obligation applies to which kind of system, then built a CLI that checks the mechanically checkable ones." The technically interesting claim — a deterministic, LLM-free, zero-cost CI check for governance drift — is the hook, not the regulation. The comments will attack the accuracy of static analysis, and they will be right; the correct response is to agree specifically and point at the documented limitations.
+
+**3. GitHub Marketplace Action, same week.** The distance between "interesting" and "installed" has to be one file. A copy-pasteable workflow snippet is the single highest-leverage artifact in this plan.
+
+**4. Conference CFPs, submitted at launch for talks six months out.** FOSDEM, EuroPython, and the European platform-engineering circuit. The talk is "Compliance as a build artifact", and it is a talk about CI design that happens to be about regulation.
+
+**5. Standards bodies, from month three.** The OWASP CycloneDX ML-BOM group and the SPDX AI Working Group. This is not a marketing channel and should not be treated as one — it is a two-year investment in the manifest being readable by tools that are not ours, which is the only thing in this plan that compounds.
+
+## Community
+
+Open source is not a distribution trick, and treating it as one is visible from a distance. Three commitments make the difference between a repository and a project:
+
+**The knowledge base is where contribution lives.** The mapping from regulatory provisions to detectable code patterns is the asset, and it is exactly the kind of asset a distributed group of people improves faster than one person can. Someone in Dublin who has read Article 6 more carefully than I have should be able to open a PR that improves the classification, with a test case attached. That path needs to be documented on day one.
+
+**Detectors are pluggable.** Ballast will never cover every SDK, every framework, or every language. A contributor should be able to add a detector for their stack in an afternoon, and the detector registry should be the most welcoming part of the codebase.
+
+**Limitations are documented as prominently as features.** A `LIMITATIONS.md` that plainly states what the scanner cannot see — models behind internal gateways, prompts assembled at runtime, AI features bought as SaaS — costs some conversions and buys the only currency that matters here. This audience has been oversold before and reads defensively.
+
+## Why compliance FUD would poison the well
+
+The obvious marketing move is fines. "Up to €35 million or 7% of global turnover" is a real number and it converts.
+
+It is the wrong move here, for four reasons that compound.
+
+Developers have an unusually well-calibrated detector for it, trained by a decade of security vendors, and it triggers on the *first* impression. There is no recovery from being categorised as a fear vendor by the exact audience whose voluntary adoption is the entire distribution strategy.
+
+It also invites overclaiming. Fear marketing demands certainty — "you are non-compliant" — and a static scanner cannot honestly produce that sentence. The first time Ballast publicly asserts a compliance conclusion that turns out to be wrong, the project is finished, because the product's only real claim is that its output is trustworthy.
+
+It antagonises the eventual buyer. Legal and compliance functions dislike vendors making legal claims on their behalf. A tool that tells engineers "you are illegal" is a tool legal will ask engineering to stop using, and the expansion path in this business runs directly through that person.
+
+And it is unnecessary, because the honest version is more persuasive. "Article 50 applies from 2026-08-02 and here are the three systems in your repo it touches" is more alarming than any exclamation mark, precisely because it is specific and verifiable.
+
+The posture throughout: **Ballast reports, it does not judge.** It says what it found, cites what appears to apply, names what it cannot see, and leaves the determination to a human. That is the legally correct position and, conveniently, the most credible tone available to a pre-1.0 tool from an unknown maintainer.
+
+## Triggers for building the paid tier
+
+The dashboard is the most tempting premature build in this business, because it is the thing investors ask to see. It should not exist until the demand for it is embarrassing. Concrete triggers, at least three of which should be true first:
+
+- **100+ repositories running `ballast check` in CI for 30 consecutive days.** Retention, not installs. Installs measure a launch; thirty days of green checks measures a habit.
+- **10+ unsolicited requests** asking for a view across an organisation's repositories. Unsolicited is load-bearing; asking a user whether they'd like a dashboard produces a yes every time and means nothing.
+- **Three or more non-engineers filing issues.** When someone whose job title contains "compliance" or "risk" opens a GitHub issue, the second buyer has arrived on their own, which is the exact hop the business plan identifies as its largest risk.
+- **Someone forks it to add a dashboard.** The clearest possible signal of unmet demand, and a deadline.
+- **An auditor, law firm, or regulator references a Ballast manifest** in a client deliverable. This is the standards signal, and it is worth more than any of the others.
+
+Until three of those are true, the correct use of every engineering hour is scanner accuracy and knowledge-base coverage. A dashboard over a tool nobody keeps installed is a very expensive way to learn nothing.
+
+## Sources
+
+- [European Commission — Transparency obligations under Article 50 of the AI Act](https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act)
+- [Gibson Dunn — EU AI Act Omnibus Agreement: Postponed High-Risk Deadlines](https://www.gibsondunn.com/eu-ai-act-omnibus-agreement-postponed-high-risk-deadlines-and-other-key-changes/)
+- [EU Artificial Intelligence Act — Transparency Rules, Article 50](https://artificialintelligenceact.eu/transparency-rules-article-50/)
+- [OWASP CycloneDX — Machine Learning Bill of Materials](https://cyclonedx.org/capabilities/mlbom/)
+- [SPDX AI Working Group](https://spdxai.github.io/publications/)

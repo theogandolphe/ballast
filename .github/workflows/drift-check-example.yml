@@ -1,0 +1,50 @@
+# Living documentation for the CI story.
+#
+# This workflow proves the claim the README makes: introduce a new model into a
+# repository without updating its manifest, and the build fails. It runs on
+# every pull request against a scratch copy of the bundled example, so if drift
+# detection ever silently stops working, this goes red before a user finds out.
+name: Drift detection
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  detects-drift:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+      - name: Set up a scratch copy of the example
+        run: |
+          cp -r examples/resume-screener /tmp/subject
+          cp examples/resume-screener/ballast.config.yaml /tmp/subject/ 2>/dev/null || true
+
+      - name: Record the baseline
+        run: node dist/cli/index.mjs scan /tmp/subject --write
+
+      - name: A clean tree passes
+        run: node dist/cli/index.mjs check /tmp/subject
+
+      - name: Introduce an undeclared model
+        run: |
+          echo "const fallbackModel = 'gpt-4o-mini';" >> /tmp/subject/src/screening.ts
+
+      - name: Drift must fail the build
+        run: |
+          if node dist/cli/index.mjs check /tmp/subject; then
+            echo "::error::ballast check passed despite an undeclared model. Drift detection is broken."
+            exit 1
+          fi
+          echo "Drift correctly detected."

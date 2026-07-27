@@ -1,0 +1,255 @@
+{
+  "ballastVersion": "0.1.0",
+  "repo": {
+    "root": "/Users/theogandolphe/dev/Business-project/examples/resume-screener"
+  },
+  "findings": [
+    {
+      "detector": "env-vars",
+      "category": "env-var",
+      "file": ".env.example",
+      "line": 2,
+      "evidence": "OPENAI_API_KEY",
+      "sdk": "openai",
+      "confidence": "high",
+      "note": "declared in a dotenv example file",
+      "id": "2adfe8a2207f1e28"
+    },
+    {
+      "detector": "env-vars",
+      "category": "env-var",
+      "file": ".env.example",
+      "line": 5,
+      "evidence": "ANTHROPIC_API_KEY",
+      "sdk": "anthropic",
+      "confidence": "high",
+      "note": "declared in a dotenv example file",
+      "id": "bd7b8c27d957ed76"
+    },
+    {
+      "detector": "dependencies",
+      "category": "sdk-dependency",
+      "file": "package.json",
+      "line": 14,
+      "evidence": "\"@anthropic-ai/sdk\": \"^0.115.0\"",
+      "sdk": "anthropic",
+      "confidence": "high",
+      "note": "dependencies, version ^0.115.0",
+      "id": "2a4a6449eddc9a48"
+    },
+    {
+      "detector": "dependencies",
+      "category": "sdk-dependency",
+      "file": "package.json",
+      "line": 15,
+      "evidence": "\"ai\": \"^5.0.12\"",
+      "sdk": "vercel-ai-sdk",
+      "confidence": "high",
+      "note": "dependencies, version ^5.0.12",
+      "id": "fcdc0ed848a0deef"
+    },
+    {
+      "detector": "dependencies",
+      "category": "sdk-dependency",
+      "file": "package.json",
+      "line": 19,
+      "evidence": "\"openai\": \"^5.11.0\"",
+      "sdk": "openai",
+      "confidence": "high",
+      "note": "dependencies, version ^5.11.0",
+      "id": "fd9c3bea4569cd81"
+    },
+    {
+      "detector": "imports",
+      "category": "import",
+      "file": "src/extraction.ts",
+      "line": 2,
+      "evidence": "import OpenAI from 'openai';",
+      "sdk": "openai",
+      "confidence": "high",
+      "id": "4371a1adeff39b7b"
+    },
+    {
+      "detector": "env-vars",
+      "category": "env-var",
+      "file": "src/extraction.ts",
+      "line": 5,
+      "evidence": "OPENAI_API_KEY",
+      "sdk": "openai",
+      "confidence": "high",
+      "note": "process.env",
+      "id": "a6d395677fdb99c4"
+    },
+    {
+      "detector": "model-ids",
+      "category": "model-id",
+      "file": "src/extraction.ts",
+      "line": 7,
+      "evidence": "gpt-4o",
+      "model": {
+        "id": "gpt-4o",
+        "vendor": "OpenAI",
+        "family": "gpt-4o"
+      },
+      "confidence": "high",
+      "note": "in a file that imports a known AI SDK",
+      "id": "410c9951ee8f7ad2"
+    },
+    {
+      "detector": "tool-definitions",
+      "category": "tool-definition",
+      "file": "src/extraction.ts",
+      "line": 35,
+      "evidence": "parameters: {",
+      "confidence": "medium",
+      "note": "name + description + parameters schema",
+      "id": "61222b1d2b81b00a"
+    },
+    {
+      "detector": "tool-definitions",
+      "category": "tool-definition",
+      "file": "src/extraction.ts",
+      "line": 70,
+      "evidence": "tools: [extractCandidateProfileTool],",
+      "confidence": "medium",
+      "note": "tool array handed to a model call",
+      "id": "5146c8f3556d2bb0"
+    },
+    {
+      "detector": "prompts",
+      "category": "prompt",
+      "file": "src/prompts/extraction.prompt.md",
+      "evidence": "extraction.prompt.md",
+      "confidence": "medium",
+      "note": "file lives in a prompt directory",
+      "id": "710077c94f1fd87c"
+    },
+    {
+      "detector": "prompts",
+      "category": "prompt",
+      "file": "src/prompts/screening.prompt.md",
+      "evidence": "screening.prompt.md",
+      "confidence": "medium",
+      "note": "file lives in a prompt directory",
+      "id": "b039e55dd7df0c92"
+    },
+    {
+      "detector": "imports",
+      "category": "import",
+      "file": "src/ranking.ts",
+      "line": 1,
+      "evidence": "import { cosineSimilarity } from 'ai';",
+      "sdk": "vercel-ai-sdk",
+      "confidence": "high",
+      "id": "9aca3b09f2fe7d90"
+    },
+    {
+      "detector": "imports",
+      "category": "import",
+      "file": "src/ranking.ts",
+      "line": 2,
+      "evidence": "import OpenAI from 'openai';",
+      "sdk": "openai",
+      "confidence": "high",
+      "id": "d62bda3fd73aa7c0"
+    },
+    {
+      "detector": "env-vars",
+      "category": "env-var",
+      "file": "src/ranking.ts",
+      "line": 5,
+      "evidence": "OPENAI_API_KEY",
+      "sdk": "openai",
+      "confidence": "high",
+      "note": "process.env",
+      "id": "48aef8f1de7bdb5b"
+    },
+    {
+      "detector": "model-ids",
+      "category": "model-id",
+      "file": "src/ranking.ts",
+      "line": 7,
+      "evidence": "text-embedding-3-small",
+      "model": {
+        "id": "text-embedding-3-small",
+        "vendor": "OpenAI",
+        "family": "text-embedding"
+      },
+      "confidence": "high",
+      "note": "in a file that imports a known AI SDK",
+      "id": "ba4356b9cba2366a"
+    },
+    {
+      "detector": "imports",
+      "category": "import",
+      "file": "src/screening.ts",
+      "line": 2,
+      "evidence": "import Anthropic from '@anthropic-ai/sdk';",
+      "sdk": "anthropic",
+      "confidence": "high",
+      "id": "caaa7cd9e7f17796"
+    },
+    {
+      "detector": "env-vars",
+      "category": "env-var",
+      "file": "src/screening.ts",
+      "line": 7,
+      "evidence": "ANTHROPIC_API_KEY",
+      "sdk": "anthropic",
+      "confidence": "high",
+      "note": "process.env",
+      "id": "b2aff9b6021bcfab"
+    },
+    {
+      "detector": "model-ids",
+      "category": "model-id",
+      "file": "src/screening.ts",
+      "line": 9,
+      "evidence": "claude-sonnet-4-6",
+      "model": {
+        "id": "claude-sonnet-4-6",
+        "vendor": "Anthropic",
+        "family": "claude"
+      },
+      "confidence": "high",
+      "note": "in a file that imports a known AI SDK",
+      "id": "34b1bea77ae3f6bb"
+    },
+    {
+      "detector": "prompts",
+      "category": "prompt",
+      "file": "src/screening.ts",
+      "line": 38,
+      "evidence": "You are a screening assistant supporting a talent acquisition team. Your \\ job is to evaluate one candidate against one job specification and produce \\ a fit score, a clear recommendation, and a shor…",
+      "confidence": "low",
+      "note": "long string literal addressed to a model",
+      "id": "3f76cfda24ed5c3b"
+    },
+    {
+      "detector": "tool-definitions",
+      "category": "tool-definition",
+      "file": "src/screening.ts",
+      "line": 64,
+      "evidence": "input_schema: {",
+      "confidence": "medium",
+      "note": "input_schema",
+      "id": "af3e839faa7cfb5a"
+    },
+    {
+      "detector": "tool-definitions",
+      "category": "tool-definition",
+      "file": "src/screening.ts",
+      "line": 108,
+      "evidence": "tools: [submitScreeningResultTool],",
+      "confidence": "medium",
+      "note": "tool array handed to a model call",
+      "id": "490a73551cf24b5a"
+    }
+  ],
+  "surfaceHash": "50ab968c8fed6ea75d8b57162dc5af73b25a2b35a9b99cafc0de15ed97c06dd8",
+  "skipped": [],
+  "stats": {
+    "filesScanned": 12,
+    "durationMs": 39
+  }
+}

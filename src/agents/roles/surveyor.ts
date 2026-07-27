@@ -1,0 +1,302 @@
+import { readdir, readFile, stat } from 'node:fs/promises';
+import path from 'node:path';
+import type Anthropic from '@anthropic-ai/sdk';
+import { z } from 'zod';
+import type { AISurface } from '../../schema/surface.js';
+import { isInsideRoot, toRepoPath } from '../../util/paths.js';
+import { SURVEYOR_PROMPT_VERSION, SURVEYOR_SYSTEM } from '../prompts/surveyor.js';
+import type { AuditLogger } from '../runtime/audit.js';
+import { callStructured } from '../runtime/structured.js';
+import type { ModelTransport } from '../runtime/transport.js';
+
+export const SurveyorReport = z.object({
+  dataFlows: z
+    .array(
+      z.object({
+        description: z.string(),
+        entryPoint: z.string(),
+        modelCall: z.string(),
+        /** Where the output ends up. The governance-relevant half. */
+        outputDestination: z.string(),
+        /** Does anything stop between the model and the effect? */
+        humanReviewPoint: z.string().nullable(),
+      }),
+    )
+    .default([]),
+  decisionPaths: z
+    .array(
+      z.object({
+        description: z.string(),
+        location: z.string(),
+        automated: z.boolean(),
+        affects: z.string(),
+      }),
+    )
+    .default([]),
+  personalDataInPrompts: z.object({
+    present: z.boolean(),
+    kinds: z.array(z.string()).default([]),
+    evidence: z.array(z.string()).default([]),
+  }),
+  toolCapabilities: z
+    .array(z.object({ name: z.string(), canDo: z.string(), location: z.string() }))
+    .default([]),
+  safeguards: z
+    .array(z.object({ kind: z.string(), description: z.string(), location: z.string() }))
+    .default([]),
+  /** Questions the code did not answer. The Examiner checks these do not
+   *  silently become facts later in the pipeline. */
+  unknowns: z.array(z.string()).default([]),
+  filesRead: z.array(z.string()).default([]),
+});
+export type SurveyorReport = z.infer<typeof SurveyorReport>;
+
+const TOOLS: Anthropic.Tool[] = [
+  {
+    name: 'list_files',
+    description:
+      'List files in a directory of the repository. Returns names and sizes, not contents.',
+    input_schema: {
+      type: 'object',
+      properties: { dir: { type: 'string', description: 'Repo-relative directory, "." for root' } },
+      required: ['dir'],
+    },
+  },
+  {
+    name: 'read_file',
+    description: 'Read a text file from the repository. Long files are truncated.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Repo-relative path' },
+        startLine: { type: 'number', description: 'Optional 1-indexed start line' },
+      },
+      required: ['file'],
+    },
+  },
+  {
+    name: 'grep',
+    description: 'Search the repository for a regular expression. Returns matching lines.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        pattern: { type: 'string' },
+        pathPrefix: {
+          type: 'string',
+          description: 'Optional repo-relative directory to limit the search',
+        },
+      },
+      required: ['pattern'],
+    },
+  },
+];
+
+const MAX_FILE_BYTES = 64_000;
+const MAX_GREP_MATCHES = 40;
+
+export interface SurveyorOptions {
+  root: string;
+  surface: AISurface;
+  transport: ModelTransport;
+  audit: AuditLogger;
+  model: string;
+  maxTurns: number;
+}
+
+/**
+ * Runs the Surveyor's read-only exploration loop.
+ *
+ * The tools are deliberately few and deliberately dull: list, read, grep. There
+ * is no shell, no write, and no network. Every path is resolved and checked
+ * against the repository root before anything is opened, because an agent that
+ * can be talked into reading `../../.ssh/id_rsa` by a comment in the code it is
+ * auditing is not a governance tool, it is a vulnerability.
+ */
+export async function runSurveyor(opts: SurveyorOptions): Promise<SurveyorReport> {
+  const { root, surface, transport, audit, model, maxTurns } = opts;
+
+  const messages: Anthropic.MessageParam[] = [{ role: 'user', content: buildBrief(surface) }];
+
+  for (let turn = 0; turn < maxTurns; turn++) {
+    const response = await transport.complete({
+      role: 'surveyor',
+      promptVersion: SURVEYOR_PROMPT_VERSION,
+      model,
+      system: SURVEYOR_SYSTEM,
+      messages,
+      tools: TOOLS,
+      maxTokens: 4096,
+    });
+
+    const toolUses = response.content.filter(
+      (block): block is Anthropic.ToolUseBlock => block.type === 'tool_use',
+    );
+
+    if (toolUses.length === 0) break;
+
+    messages.push({ role: 'assistant', content: response.content });
+
+    const results: Anthropic.ToolResultBlockParam[] = [];
+    for (const use of toolUses) {
+      const startedAt = performance.now();
+      const output = await runTool(root, use);
+      await audit.logToolCall({
+        role: 'surveyor',
+        tool: use.name,
+        ok: !output.startsWith('Error:'),
+        latencyMs: Math.round(performance.now() - startedAt),
+      });
+      results.push({ type: 'tool_result', tool_use_id: use.id, content: output });
+    }
+    messages.push({ role: 'user', content: results });
+  }
+
+  // Whatever the loop found — or ran out of turns before finding — is summarized
+  // through the same forced-schema path as every other role.
+  messages.push({
+    role: 'user',
+    content:
+      'Stop exploring and report what you established. Anything you did not verify in the code ' +
+      'belongs in unknowns, not in the other fields.',
+  });
+
+  const { value } = await callStructured(transport, audit, {
+    role: 'surveyor',
+    promptVersion: SURVEYOR_PROMPT_VERSION,
+    model,
+    system: SURVEYOR_SYSTEM,
+    messages,
+    schema: SurveyorReport,
+    schemaName: 'surveyor_report',
+  });
+
+  return value;
+}
+
+function buildBrief(surface: AISurface): string {
+  const byCategory = new Map<string, string[]>();
+  for (const finding of surface.findings) {
+    const line = `  ${finding.id}  ${finding.file}${finding.line ? `:${finding.line}` : ''}  ${finding.evidence.slice(0, 80)}`;
+    byCategory.set(finding.category, [...(byCategory.get(finding.category) ?? []), line]);
+  }
+
+  const inventory = [...byCategory.entries()]
+    .map(([category, lines]) => `${category}:\n${lines.slice(0, 25).join('\n')}`)
+    .join('\n\n');
+
+  return `The static scan of this repository found the following AI surface.
+
+${inventory}
+
+Read the code around these findings and establish how the system actually behaves. Use the tools; do not guess.`;
+}
+
+async function runTool(root: string, use: Anthropic.ToolUseBlock): Promise<string> {
+  const input = use.input as Record<string, unknown>;
+
+  try {
+    switch (use.name) {
+      case 'list_files':
+        return await listFiles(root, String(input.dir ?? '.'));
+      case 'read_file':
+        return await readRepoFile(root, String(input.file), Number(input.startLine ?? 1));
+      case 'grep':
+        return await grepRepo(root, String(input.pattern), String(input.pathPrefix ?? '.'));
+      default:
+        return `Error: unknown tool ${use.name}`;
+    }
+  } catch (error) {
+    // Tool failures are data for the agent, not crashes: a missing file is a
+    // legitimate answer to "does this exist" and the loop should continue.
+    return `Error: ${(error as Error).message}`;
+  }
+}
+
+function resolveInRoot(root: string, relative: string): string {
+  const absolute = path.resolve(root, relative);
+  if (!isInsideRoot(root, absolute)) {
+    throw new Error(`path ${relative} is outside the repository`);
+  }
+  return absolute;
+}
+
+async function listFiles(root: string, dir: string): Promise<string> {
+  const absolute = resolveInRoot(root, dir);
+  const entries = await readdir(absolute, { withFileTypes: true });
+
+  const lines = await Promise.all(
+    entries
+      .filter((e) => !['node_modules', '.git', 'dist', '.venv', '__pycache__'].includes(e.name))
+      .map(async (entry) => {
+        if (entry.isDirectory()) return `${entry.name}/`;
+        const info = await stat(path.join(absolute, entry.name));
+        return `${entry.name}  ${info.size}b`;
+      }),
+  );
+
+  return lines.length ? lines.sort().join('\n') : '(empty)';
+}
+
+async function readRepoFile(root: string, file: string, startLine: number): Promise<string> {
+  const absolute = resolveInRoot(root, file);
+  const content = await readFile(absolute, 'utf8');
+  const lines = content.split('\n');
+  const from = Math.max(0, startLine - 1);
+  const slice = lines.slice(from, from + 400);
+
+  const numbered = slice.map((line, i) => `${from + i + 1}\t${line}`).join('\n');
+  const truncated =
+    numbered.length > MAX_FILE_BYTES
+      ? `${numbered.slice(0, MAX_FILE_BYTES)}\n… truncated`
+      : numbered;
+
+  const more =
+    from + slice.length < lines.length
+      ? `\n… ${lines.length - from - slice.length} more lines`
+      : '';
+  return truncated + more;
+}
+
+async function grepRepo(root: string, pattern: string, pathPrefix: string): Promise<string> {
+  const base = resolveInRoot(root, pathPrefix);
+  const regex = new RegExp(pattern);
+  const matches: string[] = [];
+
+  async function walk(dir: string): Promise<void> {
+    if (matches.length >= MAX_GREP_MATCHES) return;
+    const entries = await readdir(dir, { withFileTypes: true });
+
+    for (const entry of entries) {
+      if (matches.length >= MAX_GREP_MATCHES) return;
+      if (['node_modules', '.git', 'dist', '.venv', '__pycache__'].includes(entry.name)) continue;
+
+      const absolute = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        await walk(absolute);
+        continue;
+      }
+
+      const info = await stat(absolute);
+      if (info.size > MAX_FILE_BYTES) continue;
+
+      let content: string;
+      try {
+        content = await readFile(absolute, 'utf8');
+      } catch {
+        continue;
+      }
+
+      content.split('\n').forEach((line, i) => {
+        if (matches.length < MAX_GREP_MATCHES && regex.test(line)) {
+          matches.push(`${toRepoPath(root, absolute)}:${i + 1}: ${line.trim().slice(0, 160)}`);
+        }
+      });
+    }
+  }
+
+  await walk(base);
+  if (matches.length === 0) return 'No matches.';
+  return matches.length >= MAX_GREP_MATCHES
+    ? `${matches.join('\n')}\n… more matches suppressed, narrow the pattern`
+    : matches.join('\n');
+}
