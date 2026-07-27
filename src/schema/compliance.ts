@@ -5,9 +5,9 @@ export const Applicability = z.enum(['applies', 'not-applicable', 'unclear']);
 export type Applicability = z.infer<typeof Applicability>;
 
 /**
- * `unknown` is a first-class value here, not a failure state. A compliance
- * matrix that quietly reports "met" for everything it could not verify is
- * worse than no matrix at all.
+ * `unknown` is a first-class value here, not a failure state: it is the honest
+ * answer for an obligation whose evidence lives outside the repository, and it
+ * is the default, so nothing reaches `met` without something to point at.
  */
 export const ObligationStatus = z.enum(['met', 'partial', 'missing', 'unknown']);
 export type ObligationStatus = z.infer<typeof ObligationStatus>;

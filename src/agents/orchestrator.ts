@@ -153,11 +153,11 @@ function unresolvedAsQuestions(issues: ExaminerReport['issues']): string[] {
 /**
  * Draft, examine, revise — with a hard iteration cap.
  *
- * When the Examiner still objects after the last revision, the objections are
- * carried out as unresolved rather than dropped. A pipeline that loops until the
- * critic gives up eventually produces a document that satisfies the critic
- * rather than one that is true, and an unbounded loop on a paid API is its own
- * kind of hazard. Surfacing the disagreement is the honest outcome.
+ * `maxCriticIterations` counts examinations, so the default of two buys one
+ * redraft. When the Examiner still objects after the last one, the objections
+ * are carried out as unresolved rather than dropped: looping until the critic
+ * relents optimises for the critic, and the disagreement is the more useful
+ * thing to report.
  */
 async function withExaminer<T>(
   deps: PipelineDeps,

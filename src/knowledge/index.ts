@@ -70,11 +70,12 @@ export function allProvisionIds(): string[] {
  *
  * An undefined trigger dimension does not gate. A defined one must match, and
  * an unanswered query field is treated as "not established", so an obligation
- * that requires `gpai` is left out of a query that never mentioned GPAI. The
- * conservative direction here is deliberate: over-reporting obligations is
- * noise, but silently under-reporting is the failure this tool exists to avoid,
- * so tier and role — the two dimensions a caller always knows — gate strictly
- * while the boolean flags gate only when the obligation asks for them.
+ * that requires `gpai` is left out of a query that never mentioned GPAI.
+ *
+ * The asymmetry is on purpose. Over-reporting obligations costs a reader some
+ * rows to dismiss; under-reporting hides one they were supposed to answer for.
+ * Tier and role, which a caller always knows, therefore gate strictly, while
+ * the boolean flags gate only when the obligation asks for them.
  */
 function matches(obligation: Obligation, query: ObligationQuery): boolean {
   const { tiers, gpai, gpaiSystemic, userFacing, annexIii } = obligation.triggers;

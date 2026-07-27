@@ -74,13 +74,43 @@ function escapeCell(text: string): string {
   return text.replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 }
 
-const timeline = KNOWLEDGE_BASE.provisions
-  .filter((p) => p.framework === 'eu-ai-act' && p.applicableFrom)
+const euProvisions = KNOWLEDGE_BASE.provisions.filter((p) => p.framework === 'eu-ai-act');
+
+const timeline = euProvisions
+  .filter((p) => p.applicableFrom)
   .reduce<Map<string, string[]>>((acc, p) => {
     const date = p.applicableFrom as string;
     acc.set(date, [...(acc.get(date) ?? []), p.label]);
     return acc;
   }, new Map());
+
+/**
+ * A bare date is not the whole story for a provision whose date, or wording,
+ * has moved — and every one of those moves is already recorded as a
+ * `timelineNote` in the knowledge base.
+ *
+ * Emitting them here rather than writing them by hand is the point of
+ * generating this page at all. A hand-added qualification would survive exactly
+ * until the next `pnpm generate`, and a reader would have no way to tell which
+ * paragraphs the tool still stands behind.
+ */
+const qualifications = [
+  ...euProvisions
+    .filter((p) => p.timelineNote)
+    .reduce<Map<string, string[]>>((acc, p) => {
+      const note = p.timelineNote as string;
+      acc.set(note, [...(acc.get(note) ?? []), p.label]);
+      return acc;
+    }, new Map()),
+]
+  // The same deferral note is attached to every provision it moved. Repeating
+  // it eighteen times would be accurate and unreadable, so identical notes are
+  // stated once against the list of provisions they cover.
+  .map(([note, labels]) =>
+    labels.length > 3
+      ? `- ${note}\n\n  Affects ${labels.length} provisions: ${labels.join(', ')}.`
+      : `- **${labels.join(', ')}** — ${note}`,
+  );
 
 const sections = PROFILES.map((profile) => {
   const obligations = obligationsFor(profile.query);
@@ -120,6 +150,13 @@ ${[...timeline.entries()]
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([date, labels]) => `- **${date}** — ${[...new Set(labels)].join(', ')}`)
   .join('\n')}
+
+### What those dates do not tell you
+
+Several of these moved, and one of them kept its date while its wording changed. Most summaries
+currently online were written before 27 July 2026 and will tell you otherwise.
+
+${qualifications.join('\n')}
 
 ## Find your system
 

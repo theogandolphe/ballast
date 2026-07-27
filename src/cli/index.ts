@@ -52,9 +52,9 @@ try {
 }
 
 /**
- * A compliance tool that fails with a stack trace teaches the user nothing.
- * Known failure modes print the remediation they already carry; genuinely
- * unexpected errors keep their stack, because hiding those would be worse.
+ * Known failure modes print the remediation they already carry. Anything else
+ * keeps its stack: an error nobody anticipated is one the maintainer needs to
+ * see in full, and truncating it would only move the debugging cost.
  */
 function reportAndExit(error: unknown): never {
   if (error instanceof BallastError) {

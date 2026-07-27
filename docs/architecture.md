@@ -15,7 +15,7 @@ ballast classify      agents/roles/surveyor  ──►  SurveyorReport
                                                      │
                                              human confirmation
                                                      ▼
-ballast generate      agents/roles/drafter   ──►  draft ──► examiner ──► revise (max 2)
+ballast generate      agents/roles/drafter   ──►  draft ──► examiner ──► revise (2 examinations, 1 redraft)
                       knowledge/             ──►  ComplianceMatrix (deterministic lookup)
                                                      ▼
                                              risk-assessment.md, model-cards/, compliance-matrix.md
@@ -30,12 +30,12 @@ ballast check         scanner/ + diff/       ──►  DriftReport  ──►  
 | `schema/` | Every artifact type, declared once as a Zod schema. Source of truth. |
 | `scanner/` | Deterministic static analysis. Never executes the code it reads. |
 | `knowledge/` | EU AI Act and NIST AI RMF provisions and obligations, as versioned data. |
-| `agents/runtime/` | The transport seam, structured output enforcement, audit logging, budgets. |
+| `agents/runtime/` | The transport seam, structured output enforcement, audit logging, token accounting. |
 | `agents/roles/` | Surveyor, Pilot, Drafter, Examiner. One file each. |
 | `agents/orchestrator.ts` | Pipeline sequencing, the critic loop, the compliance-matrix lookup. |
 | `artifacts/` | Serialization and markdown rendering. No business logic. |
 | `diff/` | Surface comparison and drift severity. |
-| `cli/` | Argument parsing and presentation. Contains no domain logic. |
+| `cli/` | Argument parsing, presentation, and the file-level orchestration of a command. |
 
 ## Four decisions worth explaining
 
@@ -82,7 +82,10 @@ enforce it, and every scanner change must preserve them:
    the scan time. Upgrading Ballast must not manufacture drift.
 
 Finding ids are content hashes rather than counters, which is what lets the diff match findings across
-commits and machines.
+commits and machines. The id covers the detector, the file and the evidence only, so `diffSurfaces`
+compares the remaining fields — confidence, SDK, model, note — on findings whose ids match, and reports
+a `changed` entry when one of them moves. Without that, a finding could be re-classified, the hash
+recorded in `surface.json` could go stale, and `check` would still exit clean with nothing to show.
 
 ### Deterministic work is never delegated to a model
 
@@ -98,7 +101,8 @@ The same instinct explains why `check` involves no model at all.
 Scanner behaviour is tested against synthetic fixture repositories in `test/fixtures/repos/`, including
 an adversarial one (an import that exists only inside a comment, a dependency named `aioli` that must
 not match the Vercel `ai` package, a `.env` file that must never be read) and a repository with no AI
-in it at all, which must produce exactly zero findings. A scanner that cries wolf gets uninstalled.
+in it at all, which must produce exactly zero findings — the constraint every new heuristic is
+measured against.
 
 Agent code is tested entirely through `ReplayTransport`. Generated documents are covered by snapshot
 tests with timestamps and session ids scrubbed by a shared serializer.

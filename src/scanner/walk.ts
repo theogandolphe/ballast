@@ -61,9 +61,9 @@ const BINARY_SNIFF_BYTES = 1024;
 /**
  * Yields every file worth scanning, plus a reason for everything left out.
  *
- * Skips are yielded rather than swallowed: a scan that silently ignores half a
- * repository and reports "no AI found" is worse than no scan at all, so the
- * exclusions end up in the surface where a reviewer can see them.
+ * Skips are yielded rather than swallowed. They land in `AISurface.skipped`,
+ * which is what lets a reader tell "there is no AI here" apart from "half the
+ * tree was never opened".
  */
 export async function* walkRepo(root: string, config: BallastConfig): AsyncGenerator<WalkEntry> {
   const absoluteRoot = path.resolve(root);
@@ -201,8 +201,8 @@ async function* visitFile(
     return;
   }
   if (isSecretEnvFile(name)) {
-    // Never opened, not merely never reported. A governance tool that reads
-    // your real .env is a governance tool you cannot run on a laptop.
+    // Never opened, not merely never reported: a value that is never read
+    // cannot reach a finding, the audit log, or an agent's context window.
     yield { kind: 'skipped', path: repoPath, reason: 'secret-bearing env file, not read' };
     return;
   }
@@ -286,7 +286,7 @@ async function readIgnoreScope(root: string, dir: string): Promise<IgnoreScope> 
 }
 
 /**
- * A `.gitignore` reader, deliberately hand-rolled.
+ * A hand-rolled `.gitignore` reader.
  *
  * Ballast is a governance tool: the fewer packages it pulls into a CI image
  * the easier it is to justify. Gitignore is a small, stable, fully documented

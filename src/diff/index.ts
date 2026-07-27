@@ -6,11 +6,9 @@ import { canonicalize } from '../util/canonical.js';
  * Categories that change what a system *is*, rather than where its code lives.
  *
  * Adding a new model, a new AI SDK, or a new tool definition changes the answer
- * to "what is this system and what can it do" — and therefore potentially its
- * risk classification. Moving a prompt file does not. Only material changes
- * fail a build; the rest are reported so nothing is hidden, but they do not cry
- * wolf. A drift check that fires on every refactor gets disabled within a week,
- * and a disabled check protects nobody.
+ * to "what is this system and what can it do", and therefore potentially its
+ * risk classification. Moving a prompt file does not. Only material changes fail
+ * a build; the rest are reported so nothing is hidden, but they do not stop one.
  */
 const MATERIAL_CATEGORIES = new Set<Finding['category']>([
   'sdk-dependency',

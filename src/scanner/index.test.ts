@@ -86,9 +86,8 @@ describe('scanRepo on a Python LangChain app', () => {
 
 describe('scanRepo on a repository with no AI', () => {
   /**
-   * The load-bearing test of the suite. A scanner that cries wolf on an express
-   * app gets uninstalled the same afternoon, and every heuristic added to the
-   * detectors above has to keep this at exactly zero.
+   * The load-bearing test of the suite: every heuristic added to the detectors
+   * above has to keep an ordinary Express app at exactly zero findings.
    */
   it('finds nothing at all', async () => {
     const surface = await scan('no-ai-app');

@@ -11,13 +11,11 @@ import { renderDrift, renderScan } from '../output/render.js';
 import { rule, ui } from '../output/theme.js';
 
 /**
- * The demo answers the only question a stranger has in the first minute: what
- * does this actually do?
+ * Runs scan and check against the bundled example, with no key and no network.
  *
- * It runs against a bundled example service — a resume screener, which under
- * Annex III of the AI Act is a high-risk system whether or not its authors ever
- * thought about that. Watching a 300-line Express app get classified as
- * high-risk is a more persuasive argument than any README paragraph.
+ * The example is a resume screener: three hundred lines of Express that, under
+ * Annex III of the AI Act, is a high-risk system whether or not its authors
+ * ever considered the question. That is the case worth showing.
  */
 export function registerDemo(program: Command): void {
   program

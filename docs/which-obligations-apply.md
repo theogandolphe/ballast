@@ -18,21 +18,22 @@ classify a codebase. If it is wrong, the tool is wrong in the same way, and one 
 - **2026-08-02** — AI Act Art. 50, AI Act Art. 50(1), AI Act Art. 50(2), AI Act Art. 50(3), AI Act Art. 50(4)
 - **2026-12-02** — AI Act Art. 5 (intimate imagery and CSAM)
 - **2027-12-02** — AI Act Art. 6, AI Act Art. 6(3), AI Act Annex III, AI Act Art. 9, AI Act Art. 10, AI Act Art. 11, AI Act Annex IV, AI Act Art. 12, AI Act Art. 13, AI Act Art. 14, AI Act Art. 15, AI Act Art. 16, AI Act Art. 17, AI Act Art. 26, AI Act Art. 27, AI Act Art. 43, AI Act Art. 47, AI Act Art. 49
-- **2028-08-02** — high-risk AI embedded as a safety component in products regulated under Annex I
 
-Three qualifications the dates above do not carry on their own:
+### What those dates do not tell you
 
-- **Art. 50(2) has a transition.** The machine-readable marking of synthetic audio, image, video and
-  text applies from 2026-08-02 for systems placed on the market from that date, but generative systems
-  **already on the market get until 2026-12-02**. Every other Article 50 duty applies from 2026-08-02
-  with no transition.
-- **Art. 4 kept its date and changed its substance.** The Digital Omnibus on AI rewrote it from a duty
-  to *ensure* a sufficient level of AI literacy into a duty to *take measures supporting* it, effective
-  2026-07-27. The 2025-02-02 date above is when the article started applying, not when the current
-  wording did.
-- **The 2027-12-02 block moved.** Those obligations were due 2026-08-02 before the Omnibus deferred
-  them ([Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng)). A summary
-  written before 2026-07-27 will tell you otherwise, and most of the ones currently online were.
+Several of these moved, and one of them kept its date while its wording changed. Most summaries
+currently online were written before 27 July 2026 and will tell you otherwise.
+
+- **AI Act Art. 4** — Applicable since 2 February 2025, but the current wording dates from 27 July 2026: the Digital Omnibus on AI (Regulation (EU) 2026/1744) reframed it from a duty to ensure AI literacy into a duty to support it through proportionate measures. Article 4 has never carried a standalone penalty under Article 99.
+- **AI Act Art. 5** — The original prohibitions have applied since 2 February 2025. The two prohibitions added by the Digital Omnibus on AI apply from 2 December 2026.
+- **AI Act Art. 5 (intimate imagery and CSAM)** — Added to Article 5 by the Digital Omnibus on AI (Regulation (EU) 2026/1744). It applies from 2 December 2026, unlike the original Article 5 prohibitions, which have applied since 2 February 2025.
+- Deferred from 2 August 2026 to 2 December 2027 by the Digital Omnibus on AI (Regulation (EU) 2026/1744, in force 27 July 2026). Annex I embedded-product high-risk systems move to 2 August 2028.
+
+  Affects 18 provisions: AI Act Art. 6, AI Act Art. 6(3), AI Act Annex III, AI Act Art. 9, AI Act Art. 10, AI Act Art. 11, AI Act Annex IV, AI Act Art. 12, AI Act Art. 13, AI Act Art. 14, AI Act Art. 15, AI Act Art. 16, AI Act Art. 17, AI Act Art. 26, AI Act Art. 27, AI Act Art. 43, AI Act Art. 47, AI Act Art. 49.
+- **AI Act Art. 50** — Not deferred by the Digital Omnibus on AI. Article 50 applies from 2 August 2026 as originally legislated; only the Article 50(2) marking duty has a transitional period for systems already on the market.
+- **AI Act Art. 50(2)** — Applies from 2 August 2026. Systems already placed on the market before that date have until 2 December 2026 to implement marking; the Digital Omnibus shortened this transitional window from six months to roughly three.
+- **AI Act Art. 53** — Applicable since 2 August 2025. Models placed on the market before that date have until 2 August 2027 to come into compliance. Commission enforcement powers over GPAI providers under Article 101 start on 2 August 2026.
+- **AI Act Art. 99** — The penalty regime has applied since 2 August 2025, except Article 101 fines on GPAI providers, which apply from 2 August 2026. The Digital Omnibus did not change the fine ceilings.
 
 ## Find your system
 

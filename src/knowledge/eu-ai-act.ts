@@ -45,10 +45,10 @@ export const EU_AI_ACT_PROVISIONS: Provision[] = [
     label: 'AI Act Art. 4',
     title: 'AI literacy',
     summary:
-      'Providers and deployers must see to it that the people who operate and use their AI systems on their behalf have a sufficient level of AI literacy, taking account of those people’s technical knowledge, training and the context of use. The duty covers staff and contractors, not the general public. The Digital Omnibus softened the wording from a hard "shall ensure" to a duty to promote and support literacy through proportionate measures, and detached it from the Article 99 penalty regime.',
+      'Providers and deployers must see to it that the people who operate and use their AI systems on their behalf have a sufficient level of AI literacy, taking account of those people’s technical knowledge, training and the context of use. The duty covers staff and contractors, not the general public. The Digital Omnibus softened the wording from a hard "shall ensure" to a duty to promote and support literacy through proportionate measures.',
     applicableFrom: D_PROHIBITIONS,
     timelineNote:
-      'Applicable since 2 February 2025. The Digital Omnibus on AI (Regulation (EU) 2026/1744) reframed the obligation as a duty to promote AI literacy with proportionate measures and removed direct fine exposure; the duty itself remains.',
+      'Applicable since 2 February 2025, but the current wording dates from 27 July 2026: the Digital Omnibus on AI (Regulation (EU) 2026/1744) reframed it from a duty to ensure AI literacy into a duty to support it through proportionate measures. Article 4 has never carried a standalone penalty under Article 99.',
     sourceUrl: 'https://artificialintelligenceact.eu/article/4/',
   },
   {
@@ -447,7 +447,7 @@ export const EU_AI_ACT_PROVISIONS: Provision[] = [
       'Member States lay down penalties that are effective, proportionate and dissuasive, within ceilings the Act fixes. Non-compliance with the Article 5 prohibitions attracts administrative fines of up to EUR 35 000 000 or 7 % of total worldwide annual turnover for the preceding financial year, whichever is higher. Non-compliance with most other operator obligations, including the provider and deployer duties, the notified body duties and the Article 50 transparency duties, attracts up to EUR 15 000 000 or 3 %. Supplying incorrect, incomplete or misleading information to notified bodies or authorities attracts up to EUR 7 500 000 or 1 %. For SMEs and start-ups each ceiling is the lower of the percentage and the fixed amount. Fines on providers of general-purpose AI models are imposed by the Commission under Article 101, up to EUR 15 000 000 or 3 %.',
     applicableFrom: D_GPAI,
     timelineNote:
-      'The penalty regime has applied since 2 August 2025, except Article 101 fines on GPAI providers, which apply from 2 August 2026. Fine ceilings were not changed by the Digital Omnibus, but Article 4 AI literacy was removed from direct fine exposure.',
+      'The penalty regime has applied since 2 August 2025, except Article 101 fines on GPAI providers, which apply from 2 August 2026. The Digital Omnibus did not change the fine ceilings.',
     sourceUrl: 'https://artificialintelligenceact.eu/article/99/',
   },
 ];

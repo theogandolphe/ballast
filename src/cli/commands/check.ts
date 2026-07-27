@@ -9,14 +9,11 @@ import { renderDrift } from '../output/render.js';
 import { ui } from '../output/theme.js';
 
 /**
- * The command that earns Ballast its place in a build.
+ * Re-scan, then diff against the committed baseline.
  *
- * No model call, no API key, no network: a re-scan and a diff against the
- * committed baseline. That matters more than it sounds. A check that costs
- * money per pull request gets budgeted away, one that needs a secret cannot run
- * on forks, and one that calls a model can return a different answer on Tuesday.
- * This one is free, deterministic, and works in every repository that has the
- * files committed.
+ * No model call, no API key, no network. That is what lets it run on every pull
+ * request including those from forks, where a secret is unavailable, and what
+ * makes two runs of the same commit agree.
  */
 export function registerCheck(program: Command): void {
   program

@@ -4,8 +4,9 @@
  * document is exactly the failure mode this tool must not ship.
  *
  * It is given the draft and the evidence, and asked to attack the draft. Its
- * incentives are set deliberately against the Drafter's: approving weak work
- * costs it nothing in the moment and everything when a regulator reads it.
+ * brief is set against the Drafter's, and it is told in as many words not to
+ * manufacture objections, because a critic that always finds something is as
+ * useless as one that never does.
  */
 export const EXAMINER_PROMPT_VERSION = '1';
 

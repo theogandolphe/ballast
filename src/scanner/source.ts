@@ -18,7 +18,7 @@ export interface LexedSource {
 }
 
 /**
- * A deliberately small lexer: it finds comments and string literals and stops.
+ * A small lexer: it finds comments and string literals and stops.
  *
  * Detectors need exactly two things a plain regex cannot give them — "is this
  * match commented out?" and "is this match inside a string?" — and nothing

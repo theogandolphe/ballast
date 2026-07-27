@@ -34,7 +34,7 @@ export interface KnownSdk {
 /**
  * The built-in SDK registry: pure data, no behaviour.
  *
- * Two omissions are deliberate rather than oversights.
+ * Two packages a reader will look for and not find, with the reasoning:
  *
  * `boto3` is not listed under aws-bedrock. It is the entire AWS SDK; the vast
  * majority of repositories that depend on it never call Bedrock. Claiming an
