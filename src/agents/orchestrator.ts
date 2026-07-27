@@ -279,25 +279,28 @@ function toEntry(obligation: Obligation, surface: AISurface): ComplianceMatrixEn
   };
 }
 
+/**
+ * The provisions whose obligations one of Ballast's own artifacts partly
+ * answers. Keyed on the whole provision id and never on a substring: `art-9`
+ * occurs inside `art-99`, and Article 99 is penalties, which no file Ballast
+ * writes is evidence for.
+ */
+const ARTIFACT_EVIDENCE: Readonly<Record<string, string>> = {
+  'eu-ai-act:art-9': 'ballast/risk-assessment.md',
+  'eu-ai-act:art-11': 'ballast/manifest.yaml',
+  'eu-ai-act:art-12': 'ballast/audit-log.jsonl',
+};
+
 function evidenceForObligation(
   obligation: Obligation,
   surface: AISurface,
 ): ComplianceMatrixEntry['evidence'] {
-  // Article 11 technical documentation and Article 12 record-keeping are the
-  // two places where Ballast's own output is genuine, citable evidence.
-  if (obligation.provisionId.includes('art-11')) {
-    return [{ kind: 'artifact', ref: 'ballast/manifest.yaml' }];
-  }
-  if (obligation.provisionId.includes('art-12')) {
-    return [{ kind: 'artifact', ref: 'ballast/audit-log.jsonl' }];
-  }
-  if (obligation.provisionId.includes('art-9')) {
-    return [{ kind: 'artifact', ref: 'ballast/risk-assessment.md' }];
-  }
-  if (
-    obligation.provisionId.includes('art-10') &&
-    surface.findings.some((f) => f.category === 'prompt')
-  ) {
+  const artifact = ARTIFACT_EVIDENCE[obligation.provisionId];
+  if (artifact) return [{ kind: 'artifact', ref: artifact }];
+
+  // Article 10 is data governance; the prompts are the part of the training and
+  // input data story that a static scan can actually point at.
+  if (obligation.provisionId === 'eu-ai-act:art-10') {
     return surface.findings
       .filter((f) => f.category === 'prompt')
       .slice(0, 3)

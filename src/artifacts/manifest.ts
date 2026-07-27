@@ -126,9 +126,17 @@ function collectDependencies(findings: Finding[], registry: Registry): ManifestD
  * (`"@scope/pkg": "^1.0.0"` in package.json, `pkg==1.0` in requirements.txt).
  * Matching against the names the registry already knows for this SDK is more
  * reliable than parsing, and splitting on `@` would mangle every scoped package.
+ *
+ * Longest candidate first, because one SDK owns several distributions whose
+ * names nest: `langchain` is a prefix of `langchain-openai`, `torch` of
+ * `torchvision`. Taking the first substring hit instead recorded every
+ * LangChain package as `langchain`, and the deduplication below then merged
+ * them into the single row the manifest exists to avoid.
  */
 function packageNameFrom(finding: Finding, candidates: readonly string[]): string {
-  const match = candidates.find((name) => finding.evidence.includes(name));
+  const match = [...candidates]
+    .sort((a, b) => b.length - a.length)
+    .find((name) => finding.evidence.includes(name));
   if (match) return match;
 
   const quoted = finding.evidence.match(/^\s*"([^"]+)"/);

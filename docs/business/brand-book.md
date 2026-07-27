@@ -2,11 +2,11 @@
 
 ## The story we are actually telling
 
-In the 1870s, British shipowners routinely sent overloaded, rotting vessels to sea. The practice had a name — coffin ships — and an economic logic: a ship insured for more than it was worth is worth more at the bottom of the ocean than in port. Sailors who refused to board were imprisoned for desertion.
+In the 1870s, British shipowners routinely sent overloaded, rotting vessels to sea. The practice had a name — coffin ships — and an economic logic: a ship insured for more than it was worth is worth more at the bottom of the ocean than in port. Around a thousand British seamen were dying each year, and sailors who refused to board could be jailed: the Merchant Shipping Act 1870 permitted the imprisonment of seafarers who declined to sail on a ship they judged unseaworthy, and many served twelve weeks for it ([Historic UK](https://www.historic-uk.com/HistoryUK/HistoryofBritain/Samuel-Plimsoll-Line/), [Nautilus International](https://www.nautilusint.org/en/news-insight/telegraph/plimsoll-draws-the-line/)).
 
-Samuel Plimsoll, a coal merchant turned MP, published *Our Seamen* in 1872, documenting reckless overloading, rotten hulls, undermanning, and deliberate sinkings. The [Merchant Shipping Act 1876](https://victorianweb.org/history/plimsoll.html) followed, requiring a load line painted on the hull of every foreign-going British vessel, marking the depth to which it could safely be immersed. Between 1876 and 1914 the fall in fatalities is estimated to have prevented around ten thousand deaths among British seamen ([Royal Museums Greenwich](https://www.rmg.co.uk/stories/maritime-history/samuel-plimsoll-ship-safety)).
+Samuel Plimsoll, a coal merchant turned MP, published *Our Seamen: An Appeal* in 1872, documenting reckless overloading, rotten hulls, undermanning, and over-insurance. The [Merchant Shipping Act 1876](https://victorianweb.org/history/plimsoll.html) followed, requiring deck lines and load lines to be marked on every foreign-going British vessel, on coasting vessels over 80 tons, and on foreign ships sailing from British ports.
 
-The part that matters most to us is the part that went wrong. The 1876 Act let shipowners decide *where* to paint the line. Some painted it high. One defiant master painted it on the funnel. The mark was legally required and meant nothing — until Lloyd's Register surveyors supplied the structural data behind the Board of Trade Load Line Tables of 1886, and the position was fixed by law in 1890 ([Historic UK](https://www.historic-uk.com/HistoryUK/HistoryofBritain/Samuel-Plimsoll-Line/), [Lloyd's Register Foundation Heritage](https://heritage.lrfoundation.org.uk/what-is-the-plimsoll-line)).
+The part that matters most to us is the part that went wrong. The 1876 Act gave the assigning authority no formula and no guidance: **the shipowner decided where the load line went.** Some painted it high. Some painted it on the funnel. The mark was legally required and meant nothing — until Lloyd's Register's chief surveyor Benjamin Martell built freeboard tables from immersion data gathered by surveyors across British ports, tables the Board of Trade adopted and issued in 1886, and load lines finally became compulsory under the Merchant Shipping Act 1890, with Lloyd's Register among the societies authorised to assign them ([Lloyd's Register Foundation Heritage](https://heritage.lrfoundation.org.uk/blogs/the-plimsoll-line)).
 
 Fourteen years of self-declared compliance, worth nothing, because the regulated party chose where the mark went.
 
@@ -102,6 +102,8 @@ And a checkmark never appears next to a legal conclusion. Not once.
 ## Sources
 
 - [Victorian Web — Samuel Plimsoll's Merchant Shipping Act (1876)](https://victorianweb.org/history/plimsoll.html)
-- [Royal Museums Greenwich — Samuel Plimsoll and ship safety](https://www.rmg.co.uk/stories/maritime-history/samuel-plimsoll-ship-safety)
+- [Lloyd's Register Foundation Heritage — The Plimsoll line](https://heritage.lrfoundation.org.uk/blogs/the-plimsoll-line) — the primary source for the 1876 Act's assignment gap, Martell's freeboard tables, the 1886 Board of Trade tables, and the 1890 Act
 - [Historic UK — Samuel Plimsoll and the Plimsoll Line](https://www.historic-uk.com/HistoryUK/HistoryofBritain/Samuel-Plimsoll-Line/)
-- [Lloyd's Register Foundation Heritage — What is the Plimsoll line?](https://heritage.lrfoundation.org.uk/what-is-the-plimsoll-line)
+- [Nautilus International — Plimsoll draws the line](https://www.nautilusint.org/en/news-insight/telegraph/plimsoll-draws-the-line/)
+- [Royal Museums Greenwich — Samuel Plimsoll and ship safety](https://www.rmg.co.uk/stories/maritime-history/samuel-plimsoll-ship-safety) — note that RMG dates the fixing of the line's position to 1894 rather than 1890; the 1890 Act made assignment compulsory and 1894 consolidated it. This document uses 1890 and cites Lloyd's Register for it.
+- [Samuel Plimsoll, *Our Seamen: An Appeal* (1872), full text](https://archive.org/details/ourseamenanappe00plimgoog)

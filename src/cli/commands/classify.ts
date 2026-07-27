@@ -48,6 +48,7 @@ export function registerClassify(program: Command): void {
 
       p.intro(ui.title('Ballast — classification'));
       const spinner = p.spinner();
+      let outcome: 'ok' | 'failed' = 'failed';
 
       try {
         await audit.start({ command: 'classify', repoPath: root });
@@ -92,6 +93,7 @@ export function registerClassify(program: Command): void {
             `Recorded as rejected in ${ui.dim(path.relative(root, paths.classification))}.\n` +
               'Adjust your answers in ballast.config.yaml and run classify again.',
           );
+          outcome = 'ok';
           return;
         }
 
@@ -107,8 +109,12 @@ export function registerClassify(program: Command): void {
           `Confirmed. ${ui.dim(path.relative(root, paths.classification))}\n` +
             `Next: ${ui.accent('ballast generate')}`,
         );
+        outcome = 'ok';
       } finally {
-        await audit.end({ outcome: 'ok', durationMs: Date.now() - startedAt });
+        // Set last, so a run that threw halfway is recorded as the failure it
+        // was. An audit log that reports every crashed run as `ok` is worse
+        // than no audit log: it is a record that reads as reassurance.
+        await audit.end({ outcome, durationMs: Date.now() - startedAt });
         await audit.close();
       }
     });

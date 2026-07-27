@@ -2,7 +2,7 @@
   "ballastVersion": "0.1.0",
   "repo": {
     "root": "/Users/theogandolphe/dev/Business-project",
-    "commit": "cad0254eadfa716c162ed8b64b27a71558bcea35",
+    "commit": "140692df1f9d68fe4dd603133e65ae2da8f01b87",
     "branch": "main"
   },
   "findings": [
@@ -25,7 +25,7 @@
       "detector": "dependencies",
       "category": "sdk-dependency",
       "file": "package.json",
-      "line": 60,
+      "line": 62,
       "evidence": "\"@anthropic-ai/sdk\": \"^0.115.0\"",
       "sdk": "anthropic",
       "confidence": "high",
@@ -1622,7 +1622,7 @@
       "id": "1edc55593a0e8764"
     }
   ],
-  "surfaceHash": "2934e21f6dcda82e58b6ddc2c3b7f823dcc01183f8936d91141b0290da5df2e4",
+  "surfaceHash": "39dc4648acdd6e7dff85a3b097491fe92f14239adfab19990d51c0060c2b007b",
   "skipped": [
     {
       "path": "assets/demo-cassettes",
@@ -1645,6 +1645,10 @@
       "reason": "excluded by scan.exclude"
     },
     {
+      "path": "src/agents/roles/surveyor.test.ts",
+      "reason": "excluded by scan.exclude"
+    },
+    {
       "path": "src/agents/runtime/audit.test.ts",
       "reason": "excluded by scan.exclude"
     },
@@ -1662,6 +1666,14 @@
     },
     {
       "path": "src/artifacts/documents.test.ts",
+      "reason": "excluded by scan.exclude"
+    },
+    {
+      "path": "src/artifacts/manifest.test.ts",
+      "reason": "excluded by scan.exclude"
+    },
+    {
+      "path": "src/cli/output/render.test.ts",
       "reason": "excluded by scan.exclude"
     },
     {
@@ -1694,7 +1706,7 @@
     }
   ],
   "stats": {
-    "filesScanned": 90,
-    "durationMs": 125
+    "filesScanned": 93,
+    "durationMs": 133
   }
 }

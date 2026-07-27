@@ -13,11 +13,11 @@ Every product in this category can be placed on two questions, and the pair expl
 ```
                      in-repo / CLI
                            │
-       Warden ●   BALLAST  │
-   mcp-eu-ai-act ●   ●     │
-                           │        (Giskard leans here,
-                           │         but tests behaviour,
-                           │         not governance artifacts)
+    Systima Comply ●       │
+    AIR Blackbox ●  BALLAST│
+    Regula ●     ●         │        (Giskard leans here,
+    Warden ●   mcp-eu-     │         but tests behaviour,
+             ai-act ●      │         not governance artifacts)
                            │              ●
   engineering ─────────────┼───────────────────────── compliance
   buyer                    │                            buyer
@@ -30,11 +30,35 @@ Every product in this category can be placed on two questions, and the pair expl
                       platform / SaaS
 ```
 
-The upper-left quadrant is **not** empty, and an earlier draft of this document said it was. It contains no funded company, but it does contain working code: `whitefinsec/warden` is an MIT-licensed Python CLI that scans repositories across seventeen governance dimensions, maps findings to EU AI Act articles, emits SARIF, and ships a GitHub Action; `ark-forge/mcp-eu-ai-act` is an MIT CLI and MCP server that detects sixteen AI frameworks across languages, maps them to articles, and already has a €29/month paid tier ([Warden](https://github.com/whitefinsec/warden), [mcp-eu-ai-act](https://github.com/ark-forge/mcp-eu-ai-act)).
+## We are late to the upper-left quadrant
 
-Neither has traction — three stars and eleven stars respectively — and neither has a knowledge base of the depth Ballast needs. But the honest reading is not "we are alone up here." It is that **at least three people independently reached the same conclusion about the same gap within a year, and each of them built a working scanner in evenings.** The idea is not scarce. Execution, coverage, and the format's eventual standing are the only things that separate Ballast from them, and that is a thinner defence than an empty quadrant would have been.
+An earlier draft of this document said the upper-left quadrant was empty. It is not, and the error mattered enough to lead with the correction.
 
-The budget for AI governance today still lives almost entirely in the lower-right. Ballast is betting that the *work* is in the upper-left and the budget follows the work eventually — a bet on sequencing, not on the incumbents being wrong about who pays.
+There are at least five open-source, developer-facing EU AI Act code scanners shipping today. I verified each of these directly — repository, licence, package registry — rather than from a summary:
+
+| Project | Licence | Distribution | Detection | Traction |
+|---|---|---|---|---|
+| [Systima Comply](https://github.com/systima-ai/comply) | Apache 2.0 | npm `@systima/comply`, Action `systima-ai/comply@v1` | AST via TypeScript Compiler API + web-tree-sitter, dependency/config parsing, call-chain tracing; 37 frameworks | v0.3.1, first published 14 March 2026; 0 stars |
+| [AIR Blackbox](https://github.com/airblackbox/airblackbox) | Apache 2.0 | Python, drop-in `base_url` proxy | Runtime interception; 51 checks across Arts. 9–15; signed audit chain | 21 stars |
+| [Regula](https://github.com/kuzivaai/getregula) | Apache 2.0 / EUPL-1.2, patterns under DRL 1.1 | PyPI `regula-ai` | Pattern matching, 419 patterns, 8 languages, 13 frameworks | 4 stars |
+| [Warden](https://github.com/whitefinsec/warden) | MIT | PyPI, GitHub Action, SARIF | 17 governance dimensions across 12 scan layers | 3 stars |
+| [mcp-eu-ai-act](https://github.com/ark-forge/mcp-eu-ai-act) | MIT | CLI + MCP server | 16 frameworks, multi-language; €29/mo paid tier | 11 stars |
+
+There is also a [curated `awesome-eu-ai-act` list](https://github.com/morganrcu/awesome-eu-ai-act). When a space has an awesome-list, it is a recognised category, not an unoccupied one.
+
+**Systima Comply is the problem.** It is Apache 2.0, it is an npm package and a GitHub Action, it is native to the JavaScript and TypeScript CI that Ballast targets, and it detects frameworks with a real AST where Ballast currently uses line-based matching. That is not a positioning difference; it is a capability Ballast does not have and should build. It also, and this is the part that cost me a differentiation claim, ships `comply baseline` and `comply diff` — a saved baseline compared against subsequent scans. The "lockfile, not linter" line I wanted to draw does not survive contact with it.
+
+Its weaknesses are real but they are the weaknesses of a young project rather than of a wrong design: zero stars, four published versions, last release June 2026, one company behind it. Ballast is not ahead of it. Ballast is roughly level with it and later to publish.
+
+**What actually survives, stated conservatively:**
+
+- **Documentation is generated, not scaffolded.** Systima's `comply scaffold` writes template files with the right headings, and its companion `@systima/aiact-docs` fills an Annex IV template; Regula produces questionnaires and evidence packs. Ballast drafts a risk assessment, model cards, and a compliance matrix through an agent pipeline with an adversarial critic and a human confirmation gate that blocks generation until a person accepts the classification. That is a materially harder thing to build and a materially easier thing to get wrong.
+- **Closed-enum citations.** The Pilot cannot emit an article number that is not in the bundled knowledge base, because the output schema is an enum built from it. Worth being honest about what this is: a mitigation for a risk Ballast *creates* by putting a model in the loop at all. The deterministic pattern matchers cannot hallucinate law because they never reason about it. The trade is that they also cannot classify a system their patterns do not cover, and Ballast can.
+- **Knowledge base depth and provenance.** 38 EU AI Act provisions and 48 derived obligations, each with an `applicableFrom` date and a source URL, versioned and dated. None of the five publishes a comparable dated corpus. This is the asset, and it is the one that compounds.
+
+That is a narrower claim than "the quadrant is empty," and it is the one that holds up. Anyone evaluating Ballast will find these five projects in a single search; the analysis is stronger for naming them first and for conceding where they are ahead.
+
+The budget for AI governance today still lives almost entirely in the lower-right. Ballast is betting that the *work* is in the upper-left and the budget follows the work eventually — a bet on sequencing, not on the incumbents being wrong about who pays. The upper-left being crowded with unfunded projects is evidence *for* the sequencing thesis and *against* the idea that Ballast has any time to spare.
 
 ## The incumbents
 

@@ -83,6 +83,51 @@ describe('diffSurfaces', () => {
     expect(report.changes[0]?.explanation).toContain('still in the manifest');
   });
 
+  /**
+   * A finding id hashes the detector, the file and the evidence — not the
+   * confidence, the resolved model or the note. Those four used to be able to
+   * move without producing a change, so `surface.json` went stale, the two
+   * hashes in the report disagreed, and `check` still exited clean with an
+   * empty change list.
+   */
+  it('reports a finding whose confidence moved, rather than exiting clean on a changed hash', () => {
+    const before = surface([finding({ id: 'm', category: 'model-id', confidence: 'medium' })]);
+    const after = surface(
+      [finding({ id: 'm', category: 'model-id', confidence: 'high' })],
+      'other-hash',
+    );
+
+    const report = diffSurfaces(before, after);
+
+    expect(report.changes).toHaveLength(1);
+    expect(report.changes[0]?.kind).toBe('changed');
+    expect(report.changes[0]?.finding.confidence).toBe('high');
+    expect(report.verdict).toBe('drift');
+  });
+
+  it('reports a model id that now resolves to a different family', () => {
+    const before = surface([
+      finding({ id: 'm', category: 'model-id', model: { id: 'gpt-4o', family: 'gpt-legacy' } }),
+    ]);
+    const after = surface([
+      finding({ id: 'm', category: 'model-id', model: { id: 'gpt-4o', family: 'gpt-4o' } }),
+    ]);
+
+    const report = diffSurfaces(before, after);
+
+    expect(report.changes.map((c) => c.kind)).toEqual(['changed']);
+    expect(report.changes[0]?.explanation).toContain('model');
+  });
+
+  it('does not invent a change when a finding is identical in both surfaces', () => {
+    const findings = [
+      finding({ id: 'a', note: 'dependencies, version ^1.0.0' }),
+      finding({ id: 'b', category: 'prompt', model: undefined, sdk: 'openai' }),
+    ];
+
+    expect(diffSurfaces(surface(findings), surface(findings)).changes).toHaveLength(0);
+  });
+
   it('orders changes deterministically regardless of input order', () => {
     const findings = [
       finding({ id: 'z', file: 'src/z.ts', category: 'model-id' }),

@@ -581,7 +581,7 @@ components:
   credentials:
     - envVar: ANTHROPIC_API_KEY
       sdk: anthropic
-surfaceHash: 2934e21f6dcda82e58b6ddc2c3b7f823dcc01183f8936d91141b0290da5df2e4
+surfaceHash: 39dc4648acdd6e7dff85a3b097491fe92f14239adfab19990d51c0060c2b007b
 provenance:
-  scannedAt: 2026-07-27T22:43:20.625Z
-  commit: cad0254eadfa716c162ed8b64b27a71558bcea35
+  scannedAt: 2026-07-27T23:00:42.155Z
+  commit: 140692df1f9d68fe4dd603133e65ae2da8f01b87

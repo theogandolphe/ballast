@@ -1,3 +1,4 @@
+import type { Stats } from 'node:fs';
 import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 import type { BallastConfig } from '../schema/config.js';
@@ -107,6 +108,17 @@ async function* walkDir(
         yield { kind: 'skipped', path: repoPath, reason: 'symlink (scan.followSymlinks is off)' };
         continue;
       }
+      // A symlink git ignores is a symlink Ballast ignores, whatever it points
+      // at. Checked here rather than after resolution, because the exclusion
+      // was written against the name in the tree.
+      if (isIgnored(scopes, repoPath, false)) {
+        yield { kind: 'skipped', path: repoPath, reason: 'ignored by .gitignore' };
+        continue;
+      }
+      if (state.filters.excludesFile(repoPath) || state.filters.excludesDir(repoPath)) {
+        yield { kind: 'skipped', path: repoPath, reason: 'excluded by scan.exclude' };
+        continue;
+      }
       yield* followSymlink(root, absolute, repoPath, scopes, state);
       continue;
     }
@@ -137,12 +149,23 @@ async function* followSymlink(
   scopes: IgnoreScope[],
   state: WalkState,
 ): AsyncGenerator<WalkEntry> {
-  const target = await realpath(absolute);
-  if (!isInsideRoot(root, target)) {
-    yield { kind: 'skipped', path: repoPath, reason: 'symlink points outside the repository' };
+  // A dangling link is a normal thing to find in a working tree — a submodule
+  // nobody initialised, a build output nobody produced. Resolving it throws,
+  // and an exception here would abandon the whole scan over one broken file.
+  let target: string;
+  let stats: Stats;
+  try {
+    target = await realpath(absolute);
+    if (!isInsideRoot(root, target)) {
+      yield { kind: 'skipped', path: repoPath, reason: 'symlink points outside the repository' };
+      return;
+    }
+    stats = await stat(target);
+  } catch {
+    yield { kind: 'skipped', path: repoPath, reason: 'broken symlink' };
     return;
   }
-  const stats = await stat(target);
+
   if (stats.isDirectory()) {
     if (state.visitedDirs.has(target)) {
       yield { kind: 'skipped', path: repoPath, reason: 'symlink loop' };

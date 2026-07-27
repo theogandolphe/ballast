@@ -119,6 +119,15 @@ export function renderDrift(report: DriftReport): string {
   const informational = report.changes.filter((c) => c.severity === 'informational');
 
   if (report.verdict === 'clean' && informational.length === 0) {
+    // Hashes can differ with nothing to report: line numbers are inside the
+    // hash but are not evidence, so a shifted import moves the baseline without
+    // moving the surface. Say that rather than claiming an exact match.
+    if (report.baselineHash !== report.currentHash) {
+      return `${ui.ok(`${mark.ok} Seaworthy. Nothing about the AI surface changed.`)}\n${ui.dim(
+        'The recorded baseline is nonetheless out of date — line numbers moved. ' +
+          '`ballast scan --write` refreshes it.',
+      )}`;
+    }
     return ui.ok(`${mark.ok} Seaworthy. The manifest matches the code.`);
   }
 
@@ -127,7 +136,7 @@ export function renderDrift(report: DriftReport): string {
     lines.push('');
     for (const change of material) {
       lines.push(`  ${ui.danger(mark.material)} ${change.explanation}`);
-      lines.push(`    ${ui.dim(locationOf(change.finding))}`);
+      lines.push(`    ${ui.dim(location(change.finding))}`);
     }
   }
 
@@ -162,8 +171,4 @@ function needsReclassification(report: DriftReport): boolean {
       c.kind === 'added' &&
       (c.finding.category === 'model-id' || c.finding.category === 'tool-definition'),
   );
-}
-
-function locationOf(finding: Finding): string {
-  return finding.line ? `${finding.file}:${finding.line}` : finding.file;
 }

@@ -68,6 +68,7 @@ export function registerGenerate(program: Command): void {
 
       p.intro(ui.title('Ballast — documents'));
       const spinner = p.spinner();
+      let outcome: 'ok' | 'failed' = 'failed';
 
       try {
         await audit.start({ command: 'generate', repoPath: root });
@@ -136,8 +137,12 @@ export function registerGenerate(program: Command): void {
           `${ui.dim('Review before relying on any of it.')} ` +
             `${ui.accent('ballast check')} keeps them honest from here.`,
         );
+        outcome = 'ok';
       } finally {
-        await audit.end({ outcome: 'ok', durationMs: Date.now() - startedAt });
+        // Set last, so a run that threw halfway is recorded as the failure it
+        // was. An audit log that reports every crashed run as `ok` is worse
+        // than no audit log: it is a record that reads as reassurance.
+        await audit.end({ outcome, durationMs: Date.now() - startedAt });
         await audit.close();
       }
     });

@@ -1,5 +1,6 @@
 import type { DriftChange, DriftReport, DriftSeverity } from '../schema/drift.js';
 import type { AISurface, Finding } from '../schema/surface.js';
+import { canonicalize } from '../util/canonical.js';
 
 /**
  * Categories that change what a system *is*, rather than where its code lives.
@@ -52,12 +53,28 @@ export function diffSurfaces(
   }
 
   for (const finding of baseline.findings) {
-    if (!currentById.has(finding.id)) {
+    const now = currentById.get(finding.id);
+    if (!now) {
       changes.push({
         kind: 'removed',
         finding,
         severity: severityOf(finding, options),
         explanation: describeRemoval(finding),
+      });
+      continue;
+    }
+    // A finding id covers the detector, the file and the evidence — not the
+    // confidence, the resolved model or the note. Those can move on their own
+    // (an SDK import appearing beside a model id promotes it to high
+    // confidence), and without this the hash in `surface.json` would change
+    // while `check` reported no changes and exited clean.
+    const differences = fieldsThatDiffer(finding, now);
+    if (differences.length > 0) {
+      changes.push({
+        kind: 'changed',
+        finding: now,
+        severity: severityOf(now, options),
+        explanation: `${describeIdentity(now)} is unchanged in the code but its ${listOf(differences)} moved.`,
       });
     }
   }
@@ -77,9 +94,33 @@ export function diffSurfaces(
     currentHash: current.surfaceHash,
     verdict: material ? 'drift' : 'clean',
     changes,
-    classificationStale: false,
     checkedAt: new Date().toISOString(),
   };
+}
+
+/**
+ * The fields a finding id does not cover, so a change in one is invisible to
+ * it. `line` is left out on purpose: it is in the hash but it is not evidence
+ * of anything, and a check that fired every time a file grew an import would be
+ * turned off by the first person it interrupted.
+ */
+const MUTABLE_FIELDS = ['confidence', 'sdk', 'model', 'note'] as const;
+
+function fieldsThatDiffer(before: Finding, after: Finding): string[] {
+  return MUTABLE_FIELDS.filter(
+    (field) => canonicalize(before[field]) !== canonicalize(after[field]),
+  );
+}
+
+function listOf(items: string[]): string {
+  if (items.length <= 1) return items[0] ?? '';
+  return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+}
+
+function describeIdentity(finding: Finding): string {
+  if (finding.model) return `Model ${finding.model.id}`;
+  if (finding.sdk) return `AI dependency ${finding.sdk}`;
+  return `The ${finding.category} in ${finding.file}`;
 }
 
 function severityOf(finding: Finding, options: DiffOptions): DriftSeverity {

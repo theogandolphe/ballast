@@ -31,7 +31,20 @@ export async function loadConfig(root: string): Promise<LoadedConfig> {
       throw error;
     }
 
-    const parsed = BallastConfig.safeParse(parseYaml(raw) ?? {});
+    // A YAML syntax error is the user's typo, not a bug in Ballast. Left to
+    // propagate, the `yaml` parser's throw reaches the CLI boundary as an
+    // unrecognized error and prints a stack trace under "please report this".
+    let document: unknown;
+    try {
+      document = parseYaml(raw) ?? {};
+    } catch (error) {
+      throw new Error(
+        `${filename} is not valid YAML:\n  ${(error as Error).message}\n\n` +
+          'Fix the file, or delete it to fall back to defaults.',
+      );
+    }
+
+    const parsed = BallastConfig.safeParse(document);
     if (!parsed.success) {
       throw new Error(
         `${filename} is not valid:\n${formatIssues(parsed.error.issues)}\n\n` +

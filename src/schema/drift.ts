@@ -5,6 +5,11 @@ export const DriftSeverity = z.enum(['material', 'informational']);
 export type DriftSeverity = z.infer<typeof DriftSeverity>;
 
 export const DriftChange = z.object({
+  /**
+   * `changed` covers a finding whose id still matches but whose confidence,
+   * SDK, model or note has moved. The id is a hash of the detector, file and
+   * evidence only, so those four can shift without it.
+   */
   kind: z.enum(['added', 'removed', 'changed']),
   finding: Finding,
   /** Material changes touch models, SDKs or tool definitions — the things that
@@ -24,8 +29,6 @@ export const DriftReport = z.object({
   currentHash: z.string(),
   verdict: z.enum(['clean', 'drift']),
   changes: z.array(DriftChange),
-  /** Set when the manifest exists but predates the current classification. */
-  classificationStale: z.boolean().default(false),
   checkedAt: z.string(),
 });
 export type DriftReport = z.infer<typeof DriftReport>;

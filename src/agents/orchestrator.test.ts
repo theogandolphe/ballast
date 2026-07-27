@@ -416,4 +416,23 @@ describe('buildComplianceMatrix', () => {
       'surface-hash',
     );
   });
+
+  it('cites an artifact only against the article it actually documents', () => {
+    // Evidence used to be attached by substring, so `art-9` also matched
+    // `art-99` — penalties — and any obligation added under it would have
+    // arrived pre-supplied with a risk assessment as proof of compliance.
+    const matrix = buildComplianceMatrix(classification('confirmed'), SURFACE, SYSTEM);
+
+    const artifactRefs = new Map([
+      ['eu-ai-act:art-9', 'ballast/risk-assessment.md'],
+      ['eu-ai-act:art-11', 'ballast/manifest.yaml'],
+      ['eu-ai-act:art-12', 'ballast/audit-log.jsonl'],
+    ]);
+
+    for (const entry of matrix.entries) {
+      const cited = entry.evidence.filter((e) => e.kind === 'artifact').map((e) => e.ref);
+      const expected = artifactRefs.get(entry.citation.ref);
+      expect(cited).toEqual(expected ? [expected] : []);
+    }
+  });
 });

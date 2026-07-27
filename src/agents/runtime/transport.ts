@@ -282,15 +282,14 @@ export class RecordingTransport implements ModelTransport {
 
 export interface ReplayTransportOptions {
   /**
-   * Strict replay matches `(seq, role, requestHash)`, so any prompt edit fails
-   * the run. That is what tests want: a cassette should stop being trusted the
-   * moment the prompt it was recorded against changes.
+   * Defaults on, and every caller leaves it on: strict replay matches
+   * `(seq, role, requestHash)`, so any prompt edit fails the run rather than
+   * serving an answer to a question no longer being asked.
    *
-   * The demo cassettes ship with `strict: false`, matching `(seq, role)` only,
-   * so that tuning a prompt does not break `ballast demo --offline` for someone
-   * who just cloned the repo. The tradeoff is real and worth stating: a
-   * non-strict cassette will happily answer a question it was never asked, so
-   * it demonstrates the plumbing, not that the prompt earns the answer.
+   * Turning it off matches `(seq, role)` only. That is a fixture convenience —
+   * it lets a test drive the agent loop without recomputing hashes — and not a
+   * mode to ship a cassette in: a non-strict cassette will answer a question it
+   * was never asked.
    */
   strict?: boolean;
 }

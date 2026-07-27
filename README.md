@@ -18,8 +18,12 @@ Ship AI with your papers in order.
 
 In 1876, after years of campaigning by Samuel Plimsoll, British ships were required to carry a
 painted line on the hull. Load past it and the mark disappears underwater — visible from the dock, to
-anyone, without paperwork or an inspector. It ended the era of overloaded "coffin ships" not by
-banning cargo but by making the limit legible.
+anyone, without paperwork or an inspector. The limit became legible instead of arguable.
+
+It took another fourteen years to matter. The 1876 Act let the shipowner decide where to paint the
+line, and some painted it on the funnel; the mark only became meaningful once its position was
+derived from the ship, in the Board of Trade's 1886 load line tables, and made compulsory in 1890.
+That second half of the story is the one this project is actually about.
 
 Governance documentation for AI systems is currently the opposite: written once, in a document nobody
 opens, describing a system that has since changed nine times.
@@ -57,22 +61,35 @@ request gets budgeted away, and one that needs a secret cannot run on forks.
 
 ## Why this exists
 
-The EU AI Act's obligations are landing in waves, and the waves keep moving. The Digital Omnibus
-on AI, in force since July 2026, deferred high-risk obligations for standalone Annex III systems to
-**2 December 2027** and embedded-product systems to **2 August 2028** — while leaving the Article 50
-transparency duties for chatbots and generative AI on **2 August 2026**, and GPAI obligations where
-they have been since August 2025.
+The EU AI Act's obligations are landing in waves, and the waves keep moving. The Digital Omnibus on
+AI — [Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng), in force since
+**27 July 2026** — deferred high-risk obligations for standalone Annex III systems to
+**2 December 2027** and embedded-product systems to **2 August 2028**, while leaving the Article 50
+transparency duties for chatbots and generative AI on **2 August 2026** and GPAI obligations where
+they have been since **2 August 2025**. Generative systems already on the market get until
+**2 December 2026** for Article 50(2)'s machine-readable marking, and nothing else moved.
 
 So the live question for most engineering teams is not "is the AI Act coming" but the harder one:
 *which* obligation applies to *this* system, and *when*. That question is answered from the code, and
 the answer changes every time the code does.
 
-Every AI governance platform on the market today sells a dashboard to a Chief Risk Officer. Ballast is
-built for the engineer who was just asked whether their feature is compliant, and who is the only
-person who actually knows what the system does. See
-[docs/business/](docs/business/) for the full argument, and
-[docs/business/competitive-analysis.md](docs/business/competitive-analysis.md) for an honest account
-of where the incumbents are stronger.
+Ballast is built for the engineer who was just asked whether their feature is compliant, and who is
+the only person who actually knows what the system does.
+
+**Ballast is late to this, and this README should say so.** The commercial platforms — Credo AI,
+Holistic AI, OneTrust, IBM watsonx.governance — sell dashboards to a Chief Risk Officer. Separately,
+at least five open-source tools already read code or traffic against the AI Act: Systima Comply,
+Regula, Warden and ArkForge's MCP scanner scan source; AIR Blackbox intercepts calls at runtime. Some
+are good. Systima Comply in particular detects frameworks with a real AST where Ballast currently uses
+line-based matching, and it ships a baseline-and-diff command of its own.
+
+What differs is what happens after the scan. Those tools report findings and scaffold templates.
+Ballast drafts the actual documents — risk assessment, model cards, compliance matrix — from a dated
+corpus of 38 AI Act provisions and 48 obligations, through an agent pipeline with a critic that
+attacks the draft and a human confirmation gate that blocks generation until someone accepts the
+classification. Whether that is worth more than a better scanner is a fair question, and
+[docs/business/competitive-analysis.md](docs/business/competitive-analysis.md) argues it honestly,
+including a table of where the alternatives are ahead.
 
 ## How the agents work
 
