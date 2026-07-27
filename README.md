@@ -111,8 +111,19 @@ files get committed, and prompts embed source code.
 npm install -g ballast-cli
 ```
 
-Requires Node 22 or later. `classify` and `generate` need `ANTHROPIC_API_KEY`; `scan` and `check` never
-call a model.
+Requires Node 22 or later. `scan`, `check` and `demo` never call a model and need no key. `classify`
+and `generate` use `ANTHROPIC_API_KEY` — your own key, billed to you, typically a few cents per run.
+
+To make the agent stages replayable offline for others, record a session once against the bundled
+example:
+
+```bash
+ANTHROPIC_API_KEY=... pnpm cassettes:record
+```
+
+That writes transcripts to `assets/demo-cassettes/`, which `classify --offline` and `generate --offline`
+replay. Cassettes are keyed by a hash that includes the prompt version, so editing a prompt invalidates
+them and replay fails loudly rather than serving an answer to a question no longer being asked.
 
 ## In CI
 

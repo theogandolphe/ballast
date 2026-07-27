@@ -92,9 +92,11 @@ export function registerDemo(program: Command): void {
       }
 
       process.stdout.write(
-        `${ui.dim('On this example the classification lands on')} ${pc.bold('high-risk')}${ui.dim(':')}\n` +
-          `${ui.dim('AI used to screen job applications falls under Annex III(4) of the EU AI Act,')}\n` +
-          `${ui.dim('and this service auto-rejects below a score threshold with no human in the loop.')}\n\n`,
+        `${ui.dim('Why this example is worth classifying: AI used to screen job applications sits')}\n` +
+          `${ui.dim('in Annex III(4) of the EU AI Act, and this service rejects candidates below a')}\n` +
+          `${ui.dim('score threshold with no human in the loop. Three hundred lines, and a')}\n` +
+          `${pc.bold('high-risk')} ${ui.dim('classification is the live question rather than a hypothetical one.')}\n\n` +
+          `${ui.dim('Ballast proposes the answer and cites its provisions. You confirm it.')}\n\n`,
       );
     });
 }

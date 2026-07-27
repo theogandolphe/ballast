@@ -40,7 +40,8 @@ Typical first run:
   ${pc.dim('$')} ballast generate        ${pc.dim('write the documents')}
   ${pc.dim('$')} ballast check           ${pc.dim('add this to CI')}
 
-No API key? ${pc.dim('ballast demo --offline')} runs the whole pipeline from recorded transcripts.
+No API key? ${pc.dim('ballast demo')} scans the bundled example and shows a drift check.
+Those two stages never call a model. ${pc.dim('classify')} and ${pc.dim('generate')} do.
 `,
 );
 

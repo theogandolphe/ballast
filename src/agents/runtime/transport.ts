@@ -54,11 +54,16 @@ export type TransportKind = 'live' | 'record' | 'replay';
  * never replays on the other. Callers should pass a realpath-resolved root:
  * `/var` and `/private/var` name the same directory on macOS but not the same
  * string. Matching stops at whitespace, which is where a path in prose ends.
+ *
+ * The trailing lookahead keeps the root from being scrubbed out of the middle
+ * of a longer name: with a root of `/work/proj`, `/work/project-notes` is a
+ * different directory and rewriting it to `.ect-notes` would both corrupt the
+ * text and make the hash depend on the machine again.
  */
 export function scrubPaths(text: string, repoRoot: string): string {
   let out = text;
   for (const root of rootVariants(repoRoot)) {
-    const pattern = new RegExp(`${escapeRegExp(root)}([\\\\/][^\\s"'\`)\\]]*)?`, 'g');
+    const pattern = new RegExp(`${escapeRegExp(root)}([\\\\/][^\\s"'\`)\\]]*)?(?![\\w-])`, 'g');
     out = out.replace(pattern, (_match, tail: string | undefined) =>
       tail === undefined ? '.' : tail.slice(1).split('\\').join('/') || '.',
     );
