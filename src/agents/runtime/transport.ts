@@ -9,10 +9,11 @@ import { CassetteMismatchError, MissingApiKeyError, TransportError } from './err
  *
  * One interface, three implementations, and three otherwise-hard properties
  * fall out of it: the audit log gets a chokepoint where token counts and
- * request hashes are guaranteed to be recorded, `ballast demo --offline` gets a
- * mode that needs no API key, and the test suite gets to exercise the real
- * agent code paths without spending a token. Nothing above this file knows
- * whether an answer came from the API or from a JSONL file on disk.
+ * request hashes are guaranteed to be recorded, `classify --offline` and
+ * `generate --offline` get a mode that needs no API key, and the test suite
+ * gets to exercise the real agent code paths without spending a token. Nothing
+ * above this file knows whether an answer came from the API or from a JSONL
+ * file on disk.
  */
 
 export interface NormalizedRequest {

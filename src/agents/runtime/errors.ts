@@ -71,7 +71,8 @@ export class MissingApiKeyError extends BallastError {
     super(
       'missing-api-key',
       'ANTHROPIC_API_KEY is not set. Export a key to run the agents against the ' +
-        'live API, or run `ballast demo --offline` to replay the recorded demo session.',
+        'live API, or pass `--offline <cassette>` to replay a recorded session. ' +
+        '`ballast scan`, `ballast check` and `ballast demo` need no key at all.',
     );
     this.name = 'MissingApiKeyError';
   }

@@ -20,9 +20,12 @@ import { rule, ui } from '../output/theme.js';
 export function registerDemo(program: Command): void {
   program
     .command('demo')
-    .description('run the whole pipeline against a bundled example, no API key needed')
-    .option('--offline', 'use recorded agent transcripts (default when no API key is set)', false)
-    .action(async (opts: { offline?: boolean }) => {
+    .description('scan and drift-check a bundled example, no API key needed')
+    // Accepted so the same invocation works in a sandbox that forbids network
+    // access. It changes nothing: `demo` runs only the two stages that never
+    // reach the API, whether or not a key happens to be in the environment.
+    .option('--offline', 'no-op; demo never calls a model')
+    .action(async () => {
       const example = resolveExample();
       if (!example) {
         process.stdout.write(
@@ -32,8 +35,6 @@ export function registerDemo(program: Command): void {
         process.exitCode = 1;
         return;
       }
-
-      const offline = opts.offline || !process.env.ANTHROPIC_API_KEY;
 
       process.stdout.write(`\n${ui.title('Ballast')} ${ui.dim('— demonstration')}\n\n`);
       process.stdout.write(
@@ -81,13 +82,13 @@ export function registerDemo(program: Command): void {
           `${ui.accent('ballast generate')}  ${ui.dim('— the Drafter writes, the Examiner attacks the draft')}\n\n`,
       );
 
-      if (offline) {
-        process.stdout.write(
-          `${pc.dim('The agent stages are not run here — they need a key and cost a few cents.')}\n` +
-            `${pc.dim('To classify your own repository:')} ${ui.accent('ballast init')} ${pc.dim('then')} ${ui.accent('ballast classify')}\n` +
-            `${pc.dim('with ANTHROPIC_API_KEY set.')}\n\n`,
-        );
-      }
+      // Unconditional. Hiding this line when a key is present would let the
+      // output imply the two agent stages above had just run, and they never do.
+      process.stdout.write(
+        `${pc.dim('The agent stages are not run here — they need a key and cost a few cents.')}\n` +
+          `${pc.dim('To classify your own repository:')} ${ui.accent('ballast init')} ${pc.dim('then')} ${ui.accent('ballast classify')}\n` +
+          `${pc.dim('with ANTHROPIC_API_KEY set.')}\n\n`,
+      );
 
       process.stdout.write(
         `${ui.dim('Why this example is worth classifying: AI used to screen job applications sits')}\n` +
