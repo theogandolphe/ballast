@@ -52,3 +52,18 @@ jobs:
       # way no fixture would catch.
       - name: Dogfood — scan this repository
         run: node dist/cli/index.mjs scan . --json | grep -q '"sdk": "anthropic"'
+
+      - name: Dogfood — our own manifest must be current
+        run: node dist/cli/index.mjs check .
+
+      # The published JSON Schema and the obligation map are derived from the
+      # source. Committing them means they can be read without running anything;
+      # checking the diff here means they cannot quietly fall out of date, which
+      # is the failure this whole project exists to prevent.
+      - name: Generated docs must match their source
+        run: |
+          pnpm generate
+          if ! git diff --exit-code --stat; then
+            echo "::error::Generated files are stale. Run \`pnpm generate\` and commit the result."
+            exit 1
+          fi

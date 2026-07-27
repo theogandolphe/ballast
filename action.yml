@@ -1,0 +1,74 @@
+name: Ballast governance check
+description: Fail the build when a repository's AI surface stops matching its committed AI manifest.
+author: Theo Gandolphe
+
+branding:
+  icon: anchor
+  color: orange
+
+inputs:
+  path:
+    description: Repository path to check.
+    required: false
+    default: '.'
+  strict:
+    description: Treat every change as material, including prompts and imports.
+    required: false
+    default: 'false'
+  version:
+    description: Version of ballast-cli to run.
+    required: false
+    default: 'latest'
+  comment:
+    description: Write the drift report to the workflow summary.
+    required: false
+    default: 'true'
+
+outputs:
+  verdict:
+    description: '`clean` or `drift`.'
+    value: ${{ steps.check.outputs.verdict }}
+
+# A composite action rather than a Docker one: this needs to start in under a
+# second on every pull request, and pulling an image to run a deterministic
+# file diff would cost more than the check itself.
+runs:
+  using: composite
+  steps:
+    - name: Run ballast check
+      id: check
+      shell: bash
+      run: |
+        set -o pipefail
+        args=("${{ inputs.path }}")
+        [ "${{ inputs.strict }}" = "true" ] && args+=("--strict")
+
+        # Exit codes carry meaning: 0 clean, 1 drift, 2 no committed baseline.
+        # A missing baseline is a setup problem rather than a governance
+        # finding, so it gets its own message instead of a generic failure.
+        set +e
+        npx --yes ballast-cli@${{ inputs.version }} check "${args[@]}" 2>&1 | tee /tmp/ballast-check.txt
+        status=$?
+        set -e
+
+        case $status in
+          0) echo "verdict=clean" >> "$GITHUB_OUTPUT" ;;
+          1) echo "verdict=drift" >> "$GITHUB_OUTPUT" ;;
+          2)
+            echo "verdict=no-baseline" >> "$GITHUB_OUTPUT"
+            echo "::error::No committed manifest to check against. Run \`ballast scan --write\` and commit the ballast/ directory."
+            ;;
+          *) echo "verdict=error" >> "$GITHUB_OUTPUT" ;;
+        esac
+
+        if [ "${{ inputs.comment }}" = "true" ]; then
+          {
+            echo "## Ballast"
+            echo
+            echo '```'
+            cat /tmp/ballast-check.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+        exit $status

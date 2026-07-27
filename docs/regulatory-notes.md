@@ -25,7 +25,8 @@ deployer obligations (Arts. 16 and 26), fundamental rights impact assessment (Ar
 assessment and registration (Arts. 43, 47, 49), the Article 50 transparency duties, the GPAI chapter
 (Arts. 53 and 55), and penalties (Art. 99).
 
-NIST AI RMF 1.0 is included at the category level across all four functions (GOVERN, MAP, MEASURE,
+[NIST AI RMF 1.0](https://www.nist.gov/itl/ai-risk-management-framework) (NIST AI 100-1, January 2023)
+is included at the category level across all four functions (GOVERN, MAP, MEASURE,
 MANAGE), with the subcategories most relevant to a team shipping a software feature. **NIST AI RMF is
 voluntary guidance, not law.** It is mapped alongside the AI Act because many organisations are asked
 for it by customers or insurers, not because it carries legal force.

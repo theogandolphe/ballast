@@ -54,7 +54,9 @@
     "test:live": "BALLAST_LIVE_TESTS=1 vitest run test/live",
     "schema:emit": "tsx scripts/emit-schema.ts",
     "cassettes:record": "tsx scripts/record-cassettes.ts",
-    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "docs:emit": "tsx scripts/emit-obligation-map.ts",
+    "generate": "pnpm schema:emit && pnpm docs:emit"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",

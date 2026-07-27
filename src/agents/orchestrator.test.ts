@@ -267,8 +267,12 @@ describe('runGeneratePipeline', () => {
 
     const result = await runGeneratePipeline(deps(transport), input());
 
-    expect(result.unresolved).toHaveLength(0);
+    // No redraft is spent, but the objection is still reported. An advisory
+    // issue is not an approval, and a pipeline that swallowed it would present
+    // an unapproved draft as an approved one.
     expect(transport.callsFor('drafter')).toBe(2);
+    expect(result.unresolved).toHaveLength(2);
+    expect(result.unresolved.every((i) => i.severity === 'advisory')).toBe(true);
   });
 
   it('surfaces objections that survive the revision budget instead of dropping them', async () => {

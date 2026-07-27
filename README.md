@@ -138,10 +138,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npx ballast-cli check
+      - uses: theogandolphe/ballast@v1
 ```
+
+The action writes the drift report to the workflow summary and exposes a `verdict` output. Or call the
+CLI directly with `npx ballast-cli check` if you would rather not add an action.
 
 Exit codes: `0` clean, `1` material drift, `2` no committed baseline to check against.
 
@@ -178,6 +179,9 @@ do, so that the conversation with someone who does give legal advice starts from
 
 ## Documentation
 
+- [Which obligations apply to your system, and when](docs/which-obligations-apply.md) — a plain-English
+  map of the four shapes most software teams actually are, generated from the same knowledge base the
+  classifier uses, so the article and the tool cannot disagree
 - [Architecture](docs/architecture.md) — how the pieces fit
 - [Regulatory notes](docs/regulatory-notes.md) — what the knowledge base covers, and what it does not
 - [Decision records](docs/adr/) — why it is open source, and why it is not a dashboard

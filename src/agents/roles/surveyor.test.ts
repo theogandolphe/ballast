@@ -75,7 +75,9 @@ function scriptedTransport(toolCalls: NormalizedResponse[]): {
   const responses: NormalizedResponse[] = [
     ...toolCalls,
     {
-      content: [{ type: 'text', text: 'Done exploring.', citations: null } as Anthropic.ContentBlock],
+      content: [
+        { type: 'text', text: 'Done exploring.', citations: null } as Anthropic.ContentBlock,
+      ],
       stopReason: 'end_turn',
       usage: { inputTokens: 5, outputTokens: 5 },
       model: 'claude-sonnet-5',
@@ -129,9 +131,7 @@ describe('the Surveyor path sandbox', () => {
   it('refuses to read a symlink that leaves the repository', async () => {
     const { root } = await repoWithEscapingSymlink();
 
-    const transcript = await survey(root, [
-      toolUse('read_file', { file: 'notes.txt' }, 'read-1'),
-    ]);
+    const transcript = await survey(root, [toolUse('read_file', { file: 'notes.txt' }, 'read-1')]);
 
     expect(transcript).not.toContain(CANARY);
     expect(transcript).toContain('outside the repository');

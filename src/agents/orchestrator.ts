@@ -184,14 +184,18 @@ async function withExaminer<T>(
     if (report.verdict === 'approve') return current;
 
     const blocking = report.issues.filter((i) => i.severity === 'blocking');
-    if (blocking.length === 0) return current;
+    const lastPass = iteration === deps.maxCriticIterations - 1;
 
-    if (iteration === deps.maxCriticIterations - 1) {
+    // Only a blocking issue buys a redraft, and only while there is budget left.
+    // Every issue on a report that stopped short of `approve` is carried out
+    // either way: advisory objections are still objections, and a pipeline that
+    // dropped them would present an unapproved draft as an approved one.
+    if (blocking.length === 0 || lastPass) {
       unresolved.push(
-        ...blocking.map((i) => ({ ...i, location: `${documentKind}: ${i.location}` })),
+        ...report.issues.map((i) => ({ ...i, location: `${documentKind}: ${i.location}` })),
       );
       deps.onProgress?.(
-        `Examiner still objects to the ${documentKind}; carrying ${blocking.length} issue(s) forward`,
+        `Examiner still objects to the ${documentKind}; carrying ${report.issues.length} issue(s) forward`,
       );
       return current;
     }

@@ -16,7 +16,7 @@ The obligation map ships first, before any launch announcement.
 
 It is a single page in plain English that answers one question: *which AI Act obligation applies to which kind of system, and from what date.* Rows are system shapes an engineer recognises — a chatbot users talk to, a model that scores job applicants, a feature that generates images, a general-purpose model you fine-tuned, a vendor's AI feature you embedded. Columns are the obligation, the article, the date it applies, and what evidence looks like in practice.
 
-It has to carry the parts most summaries get wrong: that the Digital Omnibus on AI, in force since 27 July 2026, deferred Annex III high-risk obligations to 2 December 2027 and Annex I embedded systems to 2 August 2028, while leaving Article 50 transparency and Article 4 AI literacy exactly where they were ([Gibson Dunn](https://www.gibsondunn.com/eu-ai-act-omnibus-agreement-postponed-high-risk-deadlines-and-other-key-changes/)). Most companies now believe they have until 2027. Many of them have until Sunday.
+It has to carry the parts most summaries get wrong: that the Digital Omnibus on AI — [Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng), in force since 27 July 2026 — deferred Annex III high-risk obligations to 2 December 2027 and Annex I embedded systems to 2 August 2028, while leaving Article 50 transparency exactly where it was; that Article 50(2)'s machine-readable marking gets a three-month transition to 2 December 2026 for systems already on the market, and nothing else does; and that Article 4 kept its 2025 date but had its substance rewritten from a duty to *ensure* AI literacy into a duty to *support* it ([Gibson Dunn](https://www.gibsondunn.com/eu-ai-act-omnibus-agreement-postponed-high-risk-deadlines-and-other-key-changes/), [Lewis Silkin](https://www.lewissilkin.com/insights/2026/07/27/the-digital-omnibus-on-ai-enters-into-force-today-102nedo)). Most companies now believe they have until 2027. Many of them have until Sunday.
 
 Rules for the page: no signup, no email capture, no product pitch above the fold, one link to the repository at the bottom. It lives in the repo as Markdown so it has a git history — a compliance reference that shows exactly when and why it changed is a small, real demonstration of the entire thesis.
 
@@ -46,7 +46,7 @@ Open source is not a distribution trick, and treating it as one is visible from 
 
 ## Why compliance FUD would poison the well
 
-The obvious marketing move is fines. "Up to €35 million or 7% of global turnover" is a real number and it converts.
+The obvious marketing move is fines. "Up to €35 million or 7% of global turnover" is a real number — it is the top tier of Article 99, and it applies only to the Article 5 prohibited practices, not to the transparency duties most readers of this page will actually be caught by. It converts anyway.
 
 It is the wrong move here, for four reasons that compound.
 
@@ -75,7 +75,10 @@ Until three of those are true, the correct use of every engineering hour is scan
 ## Sources
 
 - [European Commission — Transparency obligations under Article 50 of the AI Act](https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act)
+- [EUR-Lex — Regulation (EU) 2026/1744 (Digital Omnibus on AI)](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng)
 - [Gibson Dunn — EU AI Act Omnibus Agreement: Postponed High-Risk Deadlines](https://www.gibsondunn.com/eu-ai-act-omnibus-agreement-postponed-high-risk-deadlines-and-other-key-changes/)
+- [Lewis Silkin — The Digital Omnibus on AI enters into force today](https://www.lewissilkin.com/insights/2026/07/27/the-digital-omnibus-on-ai-enters-into-force-today-102nedo)
 - [EU Artificial Intelligence Act — Transparency Rules, Article 50](https://artificialintelligenceact.eu/transparency-rules-article-50/)
+- [EU Artificial Intelligence Act — Article 99, Penalties](https://artificialintelligenceact.eu/article/99/)
 - [OWASP CycloneDX — Machine Learning Bill of Materials](https://cyclonedx.org/capabilities/mlbom/)
 - [SPDX AI Working Group](https://spdxai.github.io/publications/)
