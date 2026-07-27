@@ -85,7 +85,26 @@ function importsKnownSdk(ctx: FileContext, registry: Registry): boolean {
   return extractImports(ctx).some((site) => registry.sdkForImport(lang, site.specifier));
 }
 
-/** The text from the start of the line up to `offset`. */
+/**
+ * The width of context `MODEL_ASSIGNMENT` can use. The pattern is anchored to
+ * the end of the prefix and reaches back only as far as a key, a separator and
+ * a provider path, so nothing beyond this is reachable.
+ */
+const PREFIX_WINDOW = 200;
+
+/**
+ * The text from the start of the line up to `offset`, capped at `PREFIX_WINDOW`.
+ *
+ * The cap is what keeps a minified file linear. A bundle is one line, so an
+ * uncapped prefix copies megabytes per match and the scan goes quadratic: a
+ * single 470KB one-line file took four and a half seconds before this bound.
+ */
 function linePrefix(code: string, offset: number): string {
-  return code.slice(code.lastIndexOf('\n', offset - 1) + 1, offset);
+  const from = Math.max(0, offset - PREFIX_WINDOW);
+  const window = code.slice(from, offset);
+  const newline = window.lastIndexOf('\n');
+  if (newline !== -1) return window.slice(newline + 1);
+  // A window that opens mid-identifier would let `\bmodel` match the tail of
+  // `supermodel`, so the partial token at the left edge goes.
+  return from === 0 ? window : window.replace(/^\w*/, '');
 }
