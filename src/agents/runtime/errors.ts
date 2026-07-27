@@ -17,9 +17,10 @@ export class BallastError extends Error {
   /**
    * Process exit code when this error reaches the CLI boundary.
    *
-   * Distinct codes let a pipeline tell "the tool found a problem" apart from
-   * "the tool could not run", which matters when a CI step decides whether to
-   * fail the build or page someone.
+   * One for everything so far: a failed run is a failed run. The seam is here
+   * because `check` already distinguishes drift (1) from a missing baseline
+   * (2), and a subclass that wants its own code should not have to string-match
+   * its way out of the CLI's error handler. Nothing overrides it yet.
    */
   readonly exitCode: number = 1;
 

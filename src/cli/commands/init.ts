@@ -68,8 +68,7 @@ export function registerInit(program: Command): void {
 
       p.note(previewRisk(system), 'First read');
       p.outro(
-        `Wrote ${ui.accent(path.basename(file))}. ` +
-          `Next: ${ui.accent('ballast scan --write')}`,
+        `Wrote ${ui.accent(path.basename(file))}. ` + `Next: ${ui.accent('ballast scan --write')}`,
       );
     });
 }
