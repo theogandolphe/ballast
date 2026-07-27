@@ -178,10 +178,11 @@ export class LineMap {
    * a minified bundle is a single line: returning it in full would copy the
    * whole file once per match and make the scan quadratic in file size.
    */
-  textAt(offset: number): string {
+  textAt(offset: number, maxChars = 4000): string {
     const start = this.starts[this.lineAt(offset) - 1] ?? 0;
-    const end = this.content.indexOf('\n', start);
-    return this.content.slice(start, end === -1 ? this.content.length : end);
+    const limit = Math.min(this.content.length, start + maxChars);
+    const newline = this.content.indexOf('\n', start);
+    return this.content.slice(start, newline === -1 || newline > limit ? limit : newline);
   }
 }
 

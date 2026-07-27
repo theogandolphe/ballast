@@ -56,7 +56,10 @@ export function registerInit(program: Command): void {
       }
 
       const system = answers as unknown as SystemContext;
-      const file = path.join(root, 'ballast.config.yaml');
+      // Written back to the file the answers came from. Defaulting to the
+      // `.yaml` spelling would leave an existing `ballast.config.yml` in place
+      // and silently shadowed, which is two configs and one of them a lie.
+      const file = path.join(root, source ?? 'ballast.config.yaml');
       await writeFile(
         file,
         CONFIG_HEADER +
@@ -65,7 +68,7 @@ export function registerInit(program: Command): void {
 
       p.note(previewRisk(system), 'First read');
       p.outro(
-        `Wrote ${ui.accent('ballast.config.yaml')}. ` +
+        `Wrote ${ui.accent(path.basename(file))}. ` +
           `Next: ${ui.accent('ballast scan --write')}`,
       );
     });
