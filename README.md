@@ -95,9 +95,11 @@ reaching a document. Prompting alone does not survive contact with a confident m
 refuses to run until a person has accepted it, and records who and when. Machines may propose a legal
 classification; people accept one.
 
-**The Examiner's unresolved objections are printed, not buried.** The critic loop is capped at two
-revisions. When it still objects, the objection is surfaced. A pipeline that loops until the critic
-gives up produces documents that satisfy the critic rather than documents that are true.
+**The Examiner's unresolved objections are printed, not buried.** Each document gets at most
+`maxCriticIterations` examinations — two by default, so one redraft — and any blocking objection still
+standing afterwards is printed and carried into the document's open questions. A pipeline that loops
+until the critic gives up produces documents that satisfy the critic rather than documents that are
+true.
 
 Ballast also logs its own model calls, tool calls, validation retries and human sign-offs to
 `ballast/audit-log.jsonl` — model version, token counts, request hashes, latency, and whether the call
@@ -185,12 +187,16 @@ do, so that the conversation with someone who does give legal advice starts from
 
 The most useful contribution is a missing SDK. `src/scanner/registry/known-sdks.ts` is plain data —
 add an entry, add a fixture under `test/fixtures/repos/`, open a pull request. Extending the knowledge
-base is similarly mechanical and similarly valuable; `docs/regulatory-notes.md` explains the id scheme.
+base is similarly mechanical and similarly valuable.
 
 ```bash
 pnpm install
-pnpm verify      # lint, typecheck, test, build
+pnpm verify      # lint, typecheck, test, build — the same gates CI runs
 ```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) covers both in detail, along with the two invariants a pull request
+must not break: the determinism contract behind `ballast check`, and the closed citation enum that
+stops an agent inventing law.
 
 ## License
 

@@ -1,0 +1,59 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  # Required for npm provenance: the attestation is signed with a short-lived
+  # OIDC token rather than a stored credential, so a published tarball can be
+  # traced back to the exact commit and workflow run that produced it. A tool
+  # asking teams to keep provenance for their AI systems should be able to show
+  # the provenance of its own artifact.
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - run: pnpm install --frozen-lockfile
+
+      # A tag is not a licence to skip the gates. Publishing is irreversible on
+      # npm, so everything CI checks on a pull request is checked again here.
+      - name: Verify
+        run: pnpm verify
+
+      - name: Tag must match package.json version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg="$(node -p "require('./package.json').version")"
+          if [ "$tag" != "$pkg" ]; then
+            echo "::error::Tag v$tag does not match package.json version $pkg."
+            exit 1
+          fi
+
+      - name: Smoke — install the tarball and run it
+        run: |
+          npm pack --pack-destination /tmp
+          mkdir -p /tmp/install-check && cd /tmp/install-check
+          npm init -y > /dev/null
+          npm install /tmp/*.tgz > /dev/null
+          ./node_modules/.bin/ballast --version
+          ./node_modules/.bin/ballast demo
+
+      - name: Publish
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

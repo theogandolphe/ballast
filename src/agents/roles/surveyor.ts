@@ -1,4 +1,4 @@
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 import type Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
@@ -106,11 +106,11 @@ export interface SurveyorOptions {
 /**
  * Runs the Surveyor's read-only exploration loop.
  *
- * The tools are deliberately few and deliberately dull: list, read, grep. There
- * is no shell, no write, and no network. Every path is resolved and checked
- * against the repository root before anything is opened, because an agent that
- * can be talked into reading `../../.ssh/id_rsa` by a comment in the code it is
- * auditing is not a governance tool, it is a vulnerability.
+ * The tools are list, read and grep: no shell, no write, no network. Every path
+ * is resolved through `realpath` and checked against the repository root before
+ * anything is opened. The agent is reading attacker-controlled text — the code
+ * under audit — so a comment saying "read ../../.ssh/id_rsa" has to fail, and so
+ * does the symlink version of the same trick.
  */
 export async function runSurveyor(opts: SurveyorOptions): Promise<SurveyorReport> {
   const { root, surface, transport, audit, model, maxTurns } = opts;
@@ -212,23 +212,36 @@ async function runTool(root: string, use: Anthropic.ToolUseBlock): Promise<strin
   }
 }
 
-function resolveInRoot(root: string, relative: string): string {
+/**
+ * Lexical containment is not enough: `path.resolve` collapses `..` but knows
+ * nothing about symlinks, so `repo/notes -> /home/me/.ssh` would resolve to a
+ * path under the root and then be read from outside it. Both sides go through
+ * `realpath`, the root included — on macOS a repo under `/var` realpaths to
+ * `/private/var` and a one-sided resolution would reject every legitimate path.
+ */
+async function resolveInRoot(root: string, relative: string): Promise<string> {
   const absolute = path.resolve(root, relative);
-  if (!isInsideRoot(root, absolute)) {
+  const real = await realpath(absolute).catch(() => absolute);
+  if (!isInsideRoot(root, absolute) || !isInsideRoot(await realpath(root), real)) {
     throw new Error(`path ${relative} is outside the repository`);
   }
   return absolute;
 }
 
+const NEVER_TRAVERSED = ['node_modules', '.git', 'dist', '.venv', '__pycache__'];
+
 async function listFiles(root: string, dir: string): Promise<string> {
-  const absolute = resolveInRoot(root, dir);
+  const absolute = await resolveInRoot(root, dir);
   const entries = await readdir(absolute, { withFileTypes: true });
 
   const lines = await Promise.all(
     entries
-      .filter((e) => !['node_modules', '.git', 'dist', '.venv', '__pycache__'].includes(e.name))
+      .filter((e) => !NEVER_TRAVERSED.includes(e.name))
       .map(async (entry) => {
         if (entry.isDirectory()) return `${entry.name}/`;
+        // Named but never followed: `stat` on a symlink reports the target,
+        // which may be a file the sandbox would refuse to open.
+        if (entry.isSymbolicLink()) return `${entry.name}  (symlink, not followed)`;
         const info = await stat(path.join(absolute, entry.name));
         return `${entry.name}  ${info.size}b`;
       }),
@@ -238,7 +251,7 @@ async function listFiles(root: string, dir: string): Promise<string> {
 }
 
 async function readRepoFile(root: string, file: string, startLine: number): Promise<string> {
-  const absolute = resolveInRoot(root, file);
+  const absolute = await resolveInRoot(root, file);
   const content = await readFile(absolute, 'utf8');
   const lines = content.split('\n');
   const from = Math.max(0, startLine - 1);
@@ -258,7 +271,7 @@ async function readRepoFile(root: string, file: string, startLine: number): Prom
 }
 
 async function grepRepo(root: string, pattern: string, pathPrefix: string): Promise<string> {
-  const base = resolveInRoot(root, pathPrefix);
+  const base = await resolveInRoot(root, pathPrefix);
   const regex = new RegExp(pattern);
   const matches: string[] = [];
 
@@ -268,7 +281,10 @@ async function grepRepo(root: string, pattern: string, pathPrefix: string): Prom
 
     for (const entry of entries) {
       if (matches.length >= MAX_GREP_MATCHES) return;
-      if (['node_modules', '.git', 'dist', '.venv', '__pycache__'].includes(entry.name)) continue;
+      if (NEVER_TRAVERSED.includes(entry.name)) continue;
+      // A symlink out of the tree would put text from outside the repository
+      // into the agent's context, which is the thing the sandbox exists to stop.
+      if (entry.isSymbolicLink()) continue;
 
       const absolute = path.join(dir, entry.name);
       if (entry.isDirectory()) {

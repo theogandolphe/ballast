@@ -31,3 +31,9 @@ scan:
     - test/fixtures/**
     - examples/**
     - assets/demo-cassettes/**
+    # Model ids inside unit tests are arguments to assertions, not models this
+    # tool calls. Note that this is a decision about *this* repository, not a
+    # scanner default: plenty of projects do call models from their tests, and
+    # a tool that hid those by default would be deciding what counts as an AI
+    # surface on the user's behalf.
+    - '**/*.test.ts'

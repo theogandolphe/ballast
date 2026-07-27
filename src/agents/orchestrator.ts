@@ -131,12 +131,23 @@ export async function runGeneratePipeline(
     riskAssessment: {
       ...assessment,
       schemaVersion: '1',
+      // An objection the Examiner never withdrew belongs in the document, not
+      // only in the terminal output of the run that produced it. Whoever reads
+      // the risk assessment six months from now is the person who most needs to
+      // know which parts of it were disputed.
+      openQuestions: [...assessment.openQuestions, ...unresolvedAsQuestions(unresolved)],
       generatedAt: new Date().toISOString(),
     },
     modelCards,
     matrix: buildComplianceMatrix(input.classification, input.surface, input.system),
     unresolved,
   };
+}
+
+function unresolvedAsQuestions(issues: ExaminerReport['issues']): string[] {
+  return issues
+    .filter((issue) => issue.severity === 'blocking')
+    .map((issue) => `Unresolved review finding — ${issue.location}: ${issue.problem}`);
 }
 
 /**

@@ -2,7 +2,7 @@
   "ballastVersion": "0.1.0",
   "repo": {
     "root": "/Users/theogandolphe/dev/Business-project",
-    "commit": "91e388e9a9e4e9549abd85e3972f5b785e51a028",
+    "commit": "cad0254eadfa716c162ed8b64b27a71558bcea35",
     "branch": "main"
   },
   "findings": [
@@ -128,141 +128,6 @@
       "confidence": "medium",
       "note": "input_schema",
       "id": "1c30401b3ae84a7f"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/agents/runtime/audit.test.ts",
-      "line": 48,
-      "evidence": "claude-sonnet-5-20260101",
-      "model": {
-        "id": "claude-sonnet-5-20260101",
-        "vendor": "Anthropic",
-        "family": "claude"
-      },
-      "confidence": "high",
-      "note": "assigned to a model parameter",
-      "id": "66fdcd39d2c033eb"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/agents/runtime/audit.test.ts",
-      "line": 99,
-      "evidence": "claude-sonnet-5",
-      "model": {
-        "id": "claude-sonnet-5",
-        "vendor": "Anthropic",
-        "family": "claude"
-      },
-      "confidence": "high",
-      "note": "assigned to a model parameter",
-      "id": "e48c03d07f392729"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/agents/runtime/budget.test.ts",
-      "line": 12,
-      "evidence": "claude-sonnet-5",
-      "model": {
-        "id": "claude-sonnet-5",
-        "vendor": "Anthropic",
-        "family": "claude"
-      },
-      "confidence": "medium",
-      "note": "string literal mention",
-      "id": "faaaf2bb7a282aee"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/agents/runtime/budget.test.ts",
-      "line": 61,
-      "evidence": "claude-haiku-4-5",
-      "model": {
-        "id": "claude-haiku-4-5",
-        "vendor": "Anthropic",
-        "family": "claude"
-      },
-      "confidence": "medium",
-      "note": "string literal mention",
-      "id": "1233884febaf1c50"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/agents/runtime/budget.test.ts",
-      "line": 100,
-      "evidence": "claude-haiku-4-5-20251001",
-      "model": {
-        "id": "claude-haiku-4-5-20251001",
-        "vendor": "Anthropic",
-        "family": "claude"
-      },
-      "confidence": "medium",
-      "note": "string literal mention",
-      "id": "0acc32fe6f05972f"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/agents/runtime/budget.test.ts",
-      "line": 102,
-      "evidence": "claude-opus-4-8-20260210",
-      "model": {
-        "id": "claude-opus-4-8-20260210",
-        "vendor": "Anthropic",
-        "family": "claude"
-      },
-      "confidence": "medium",
-      "note": "string literal mention",
-      "id": "8a7e34f38707d107"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/agents/runtime/budget.test.ts",
-      "line": 103,
-      "evidence": "claude-sonnet-5-20260101",
-      "model": {
-        "id": "claude-sonnet-5-20260101",
-        "vendor": "Anthropic",
-        "family": "claude"
-      },
-      "confidence": "medium",
-      "note": "string literal mention",
-      "id": "6a70c17ae834abb5"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/agents/runtime/budget.test.ts",
-      "line": 109,
-      "evidence": "claude-sonnet-50",
-      "model": {
-        "id": "claude-sonnet-50",
-        "vendor": "Anthropic",
-        "family": "claude"
-      },
-      "confidence": "medium",
-      "note": "string literal mention",
-      "id": "94f648234cd99e86"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/agents/runtime/budget.test.ts",
-      "line": 114,
-      "evidence": "gpt-4o",
-      "model": {
-        "id": "gpt-4o",
-        "vendor": "OpenAI",
-        "family": "gpt-4o"
-      },
-      "confidence": "medium",
-      "note": "string literal mention",
-      "id": "3ae203512f4563d6"
     },
     {
       "detector": "model-ids",
@@ -397,31 +262,6 @@
     {
       "detector": "imports",
       "category": "import",
-      "file": "src/agents/runtime/structured.test.ts",
-      "line": 4,
-      "evidence": "import type Anthropic from '@anthropic-ai/sdk';",
-      "sdk": "anthropic",
-      "confidence": "high",
-      "id": "a8b0a7dbdd8c30b9"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/agents/runtime/structured.test.ts",
-      "line": 93,
-      "evidence": "claude-sonnet-5",
-      "model": {
-        "id": "claude-sonnet-5",
-        "vendor": "Anthropic",
-        "family": "claude"
-      },
-      "confidence": "high",
-      "note": "assigned to a model parameter",
-      "id": "1e4af9ce8d7dcd43"
-    },
-    {
-      "detector": "imports",
-      "category": "import",
       "file": "src/agents/runtime/structured.ts",
       "line": 1,
       "evidence": "import type Anthropic from '@anthropic-ai/sdk';",
@@ -458,87 +298,6 @@
       "confidence": "medium",
       "note": "tool array handed to a model call",
       "id": "9184b6040bc8cb2b"
-    },
-    {
-      "detector": "imports",
-      "category": "import",
-      "file": "src/agents/runtime/transport.test.ts",
-      "line": 5,
-      "evidence": "import type Anthropic from '@anthropic-ai/sdk';",
-      "sdk": "anthropic",
-      "confidence": "high",
-      "id": "b4374a7765afa596"
-    },
-    {
-      "detector": "imports",
-      "category": "import",
-      "file": "src/agents/runtime/transport.test.ts",
-      "line": 6,
-      "evidence": "import { APIError } from '@anthropic-ai/sdk';",
-      "sdk": "anthropic",
-      "confidence": "high",
-      "id": "8a425d6708c10b05"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/agents/runtime/transport.test.ts",
-      "line": 46,
-      "evidence": "claude-sonnet-5",
-      "model": {
-        "id": "claude-sonnet-5",
-        "vendor": "Anthropic",
-        "family": "claude"
-      },
-      "confidence": "high",
-      "note": "assigned to a model parameter",
-      "id": "6dc3bc996d1ea2a6"
-    },
-    {
-      "detector": "tool-definitions",
-      "category": "tool-definition",
-      "file": "src/agents/runtime/transport.test.ts",
-      "line": 142,
-      "evidence": "tools: [{ name: 't', description: 'd', input_schema: { type: 'object' } }],",
-      "confidence": "medium",
-      "note": "tool array handed to a model call",
-      "id": "4c182ff6c55a0e2d"
-    },
-    {
-      "detector": "tool-definitions",
-      "category": "tool-definition",
-      "file": "src/agents/runtime/transport.test.ts",
-      "line": 149,
-      "evidence": "tools: [{ input_schema: { type: 'object' }, description: 'd', name: 't' }],",
-      "confidence": "medium",
-      "note": "tool array handed to a model call",
-      "id": "0cf37d849d76b591"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/agents/runtime/transport.test.ts",
-      "line": 344,
-      "evidence": "claude-sonnet-5-20260101",
-      "model": {
-        "id": "claude-sonnet-5-20260101",
-        "vendor": "Anthropic",
-        "family": "claude"
-      },
-      "confidence": "high",
-      "note": "assigned to a model parameter",
-      "id": "f131ca94c12146b0"
-    },
-    {
-      "detector": "env-vars",
-      "category": "env-var",
-      "file": "src/agents/runtime/transport.test.ts",
-      "line": 484,
-      "evidence": "ANTHROPIC_API_KEY",
-      "sdk": "anthropic",
-      "confidence": "high",
-      "note": "process.env",
-      "id": "89ad1d5d3f8a8387"
     },
     {
       "detector": "imports",
@@ -601,141 +360,6 @@
       "confidence": "medium",
       "note": "string literal mention",
       "id": "62e952d9ab1c0fbe"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/scanner/detectors/detectors.test.ts",
-      "line": 108,
-      "evidence": "const res = await client.responses.create({ model: 'gpt-4o' });\\n",
-      "model": {
-        "id": "gpt-4o",
-        "vendor": "OpenAI",
-        "family": "gpt-4o"
-      },
-      "confidence": "high",
-      "note": "assigned to a model parameter",
-      "id": "758322961f39f0ba"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/scanner/detectors/detectors.test.ts",
-      "line": 112,
-      "evidence": "gpt-4o",
-      "model": {
-        "id": "gpt-4o",
-        "vendor": "OpenAI",
-        "family": "gpt-4o"
-      },
-      "confidence": "medium",
-      "note": "string literal mention",
-      "id": "03e8a0c8ca953c28"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/scanner/detectors/detectors.test.ts",
-      "line": 120,
-      "evidence": "import Anthropic from '@anthropic-ai/sdk';\\nconst ids = ['claude-sonnet-4-5'];\\n",
-      "model": {
-        "id": "claude-sonnet-4-5",
-        "vendor": "Anthropic",
-        "family": "claude"
-      },
-      "confidence": "medium",
-      "note": "string literal mention",
-      "id": "62aefaaa7b5bd617"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/scanner/detectors/detectors.test.ts",
-      "line": 131,
-      "evidence": "assert.equal(record.tag, 'gpt-4o');\\n",
-      "model": {
-        "id": "gpt-4o",
-        "vendor": "OpenAI",
-        "family": "gpt-4o"
-      },
-      "confidence": "medium",
-      "note": "string literal mention",
-      "id": "c15644e733fa14c4"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/scanner/detectors/detectors.test.ts",
-      "line": 142,
-      "evidence": "// migrate off gpt-4o before Q3\\nconst gpt4o = 1;\\n",
-      "model": {
-        "id": "gpt-4o",
-        "vendor": "OpenAI",
-        "family": "gpt-4o"
-      },
-      "confidence": "medium",
-      "note": "string literal mention",
-      "id": "99286d5f5f925612"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/scanner/detectors/detectors.test.ts",
-      "line": 152,
-      "evidence": "default:\\n model: gemini-2.0-flash\\n# fallback: claude-opus-4-1\\n",
-      "model": {
-        "id": "gemini-2.0-flash",
-        "vendor": "Google",
-        "family": "gemini"
-      },
-      "confidence": "high",
-      "note": "assigned to a model parameter",
-      "id": "ef9679e1bebaa7da"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/scanner/detectors/detectors.test.ts",
-      "line": 155,
-      "evidence": "gemini-2.0-flash",
-      "model": {
-        "id": "gemini-2.0-flash",
-        "vendor": "Google",
-        "family": "gemini"
-      },
-      "confidence": "medium",
-      "note": "string literal mention",
-      "id": "2511eaa689dacdc6"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/scanner/index.test.ts",
-      "line": 37,
-      "evidence": "gpt-4o",
-      "model": {
-        "id": "gpt-4o",
-        "vendor": "OpenAI",
-        "family": "gpt-4o"
-      },
-      "confidence": "medium",
-      "note": "string literal mention",
-      "id": "0fa4dcca534331bf"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "src/scanner/index.test.ts",
-      "line": 37,
-      "evidence": "gpt-4o-mini",
-      "model": {
-        "id": "gpt-4o-mini",
-        "vendor": "OpenAI",
-        "family": "gpt-4o"
-      },
-      "confidence": "medium",
-      "note": "string literal mention",
-      "id": "e27277a5afb04902"
     },
     {
       "detector": "model-ids",
@@ -1996,54 +1620,9 @@
       "confidence": "medium",
       "note": "string literal mention",
       "id": "1edc55593a0e8764"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "test/integration/lifecycle.test.ts",
-      "line": 66,
-      "evidence": "gpt-4o",
-      "model": {
-        "id": "gpt-4o",
-        "vendor": "OpenAI",
-        "family": "gpt-4o"
-      },
-      "confidence": "medium",
-      "note": "string literal mention",
-      "id": "92d6fb2d1f17398b"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "test/integration/lifecycle.test.ts",
-      "line": 100,
-      "evidence": "${await readFile(screening, 'utf8')}\\nconst fallbackModel = 'gpt-4o-mini';\\n",
-      "model": {
-        "id": "gpt-4o-mini",
-        "vendor": "OpenAI",
-        "family": "gpt-4o"
-      },
-      "confidence": "medium",
-      "note": "string literal mention",
-      "id": "95d045fa9bb5ddc4"
-    },
-    {
-      "detector": "model-ids",
-      "category": "model-id",
-      "file": "test/integration/lifecycle.test.ts",
-      "line": 108,
-      "evidence": "gpt-4o-mini",
-      "model": {
-        "id": "gpt-4o-mini",
-        "vendor": "OpenAI",
-        "family": "gpt-4o"
-      },
-      "confidence": "medium",
-      "note": "string literal mention",
-      "id": "078d6177f50e8002"
     }
   ],
-  "surfaceHash": "2fbd027646887b0ac2e5c1f932fe7b7952b5c750200313ca46387f33e051d765",
+  "surfaceHash": "2934e21f6dcda82e58b6ddc2c3b7f823dcc01183f8936d91141b0290da5df2e4",
   "skipped": [
     {
       "path": "assets/demo-cassettes",
@@ -2062,12 +1641,60 @@
       "reason": "lockfile (present, body not parsed)"
     },
     {
+      "path": "src/agents/orchestrator.test.ts",
+      "reason": "excluded by scan.exclude"
+    },
+    {
+      "path": "src/agents/runtime/audit.test.ts",
+      "reason": "excluded by scan.exclude"
+    },
+    {
+      "path": "src/agents/runtime/budget.test.ts",
+      "reason": "excluded by scan.exclude"
+    },
+    {
+      "path": "src/agents/runtime/structured.test.ts",
+      "reason": "excluded by scan.exclude"
+    },
+    {
+      "path": "src/agents/runtime/transport.test.ts",
+      "reason": "excluded by scan.exclude"
+    },
+    {
+      "path": "src/artifacts/documents.test.ts",
+      "reason": "excluded by scan.exclude"
+    },
+    {
+      "path": "src/config/load.test.ts",
+      "reason": "excluded by scan.exclude"
+    },
+    {
+      "path": "src/diff/index.test.ts",
+      "reason": "excluded by scan.exclude"
+    },
+    {
+      "path": "src/knowledge/knowledge.test.ts",
+      "reason": "excluded by scan.exclude"
+    },
+    {
+      "path": "src/scanner/detectors/detectors.test.ts",
+      "reason": "excluded by scan.exclude"
+    },
+    {
+      "path": "src/scanner/index.test.ts",
+      "reason": "excluded by scan.exclude"
+    },
+    {
       "path": "test/fixtures",
+      "reason": "excluded by scan.exclude"
+    },
+    {
+      "path": "test/integration/lifecycle.test.ts",
       "reason": "excluded by scan.exclude"
     }
   ],
   "stats": {
-    "filesScanned": 96,
-    "durationMs": 141
+    "filesScanned": 90,
+    "durationMs": 125
   }
 }

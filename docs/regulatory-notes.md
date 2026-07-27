@@ -76,27 +76,49 @@ question teams are actually stuck on.
 
 ### The current picture
 
-The Digital Omnibus on AI, in force July 2026, changed the timeline substantially:
+The Digital Omnibus on AI — [Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng)
+of 8 July 2026, published in the Official Journal on 24 July 2026 and in force since 27 July 2026 —
+changed the timeline substantially. It is the first set of amendments to the AI Act since adoption,
+and it rewrote the third paragraph of Article 113.
 
-| Obligation | Applies from | Changed? |
+| Obligation | Applies from | Changed by the Omnibus? |
 | --- | --- | --- |
-| Prohibited practices (Art. 5), AI literacy (Art. 4) | 2 February 2025 | No |
+| Prohibited practices (Art. 5) | 2 February 2025 | Date unchanged; two prohibitions added |
+| AI literacy (Art. 4) | 2 February 2025 | Date unchanged; the duty itself was softened |
 | GPAI obligations (Ch. V) | 2 August 2025 | No |
 | **Transparency duties (Art. 50)** | **2 August 2026** | **No — this did not move** |
+| Art. 50(2) machine-readable marking, for systems already on the market | 2 December 2026 | New three-month transition |
 | High-risk, standalone Annex III systems | 2 December 2027 | Deferred from 2 August 2026 |
-| High-risk, Annex I embedded products | 2 August 2028 | Deferred |
+| High-risk, Annex I embedded products | 2 August 2028 | Deferred from 2 August 2027 |
 
-The Omnibus also added prohibitions relating to non-consensual intimate imagery and CSAM, applying
-from 2 December 2026.
+Two changes deserve more than a table row.
+
+**Article 4 was rewritten, not merely left alone.** It moves from a duty to *ensure* a sufficient level
+of AI literacy to a duty to *take measures supporting* it — an outcome obligation turned into an effort
+obligation, with the Commission and Member States taking on a promotion role. The amended text applies
+from 27 July 2026 with no transition. Summaries that list Article 4 as "unchanged" are reading the date,
+not the provision.
+
+**Two prohibitions were added to Article 5**: AI systems that generate or manipulate non-consensual
+intimate imagery of an identifiable person, and AI systems used to generate child sexual abuse material.
+Providers of systems already on the market have until 2 December 2026 to bring them into line.
+
+Article 99 penalties were not amended. They remain three-tiered: up to €35 million or 7% of total
+worldwide annual turnover for breaching the Article 5 prohibitions, €15 million or 3% for most other
+obligations, and €7.5 million or 1% for supplying incorrect or misleading information — whichever is
+higher, except for SMEs and start-ups, where it is whichever is lower.
 
 The practical consequence, and the reason this tool exists: an organisation with no high-risk systems
 at all can still carry live obligations today because it runs a customer-facing chatbot, while an
 organisation with a genuinely high-risk system has until late 2027. Which of those you are is a
 question about your code.
 
-Sources: [Gibson Dunn](https://www.gibsondunn.com/eu-ai-act-omnibus-agreement-postponed-high-risk-deadlines-and-other-key-changes/),
-[DLA Piper](https://knowledge.dlapiper.com/dlapiperknowledge/globalemploymentlatestdevelopments/2026/The-Digital-AI-Omnibus-Proposed-deferral-of-high-risk-AI-obligations-under-the-AI-Act),
-[Jones Walker](https://www.joneswalker.com/en/insights/blogs/ai-law-blog/yes-august-2-still-matters-the-eu-approved-a-high-risk-ai-delay-but-most-trans.html).
+Sources: [Regulation (EU) 2026/1744 (EUR-Lex)](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng),
+[European Commission — AI Omnibus enters into force](https://digital-strategy.ec.europa.eu/en/news/ai-omnibus-enters-force),
+[Freshfields — The final Digital Omnibus on AI](https://www.freshfields.com/en/our-thinking/blogs/technology-quotient/eu-ai-act-unpacked-34-the-final-digital-omnibus-on-ai-key-amendments-to-the-a-102nber),
+[Lewis Silkin — The Digital Omnibus on AI enters into force today](https://www.lewissilkin.com/insights/2026/07/27/the-digital-omnibus-on-ai-enters-into-force-today-102nedo),
+[Gibson Dunn](https://www.gibsondunn.com/eu-ai-act-omnibus-agreement-postponed-high-risk-deadlines-and-other-key-changes/),
+[Article 99 penalties](https://artificialintelligenceact.eu/article/99/).
 
 ## Known limits
 
