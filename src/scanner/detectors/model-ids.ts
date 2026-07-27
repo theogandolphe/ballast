@@ -1,6 +1,6 @@
 import type { Confidence, Finding } from '../../schema/surface.js';
 import type { Registry } from '../registry/index.js';
-import { LineMap, lexSource, type Span, spanText } from '../source.js';
+import { LineMap, lexSource, spanContaining, spanText } from '../source.js';
 import type { Detector, FileContext, FileSelector } from '../types.js';
 import { makeFinding } from '../types.js';
 import { extractImports } from './imports.js';
@@ -83,10 +83,6 @@ function importsKnownSdk(ctx: FileContext, registry: Registry): boolean {
   const lang = ctx.lang;
   if (lang === 'other') return false;
   return extractImports(ctx).some((site) => registry.sdkForImport(lang, site.specifier));
-}
-
-function spanContaining(spans: Span[], offset: number): Span | undefined {
-  return spans.find((span) => offset >= span.start && offset < span.end);
 }
 
 /** The text from the start of the line up to `offset`. */

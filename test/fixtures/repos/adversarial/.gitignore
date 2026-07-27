@@ -1,1 +1,3 @@
+# build.log is force-tracked (git add -f): the scanner test needs the file
+# to exist in order to prove this rule causes it to be skipped.
 build.log

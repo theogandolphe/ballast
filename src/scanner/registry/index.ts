@@ -30,7 +30,6 @@ export interface Registry {
   sdkForImport(lang: 'js' | 'py', specifier: string): RegistrySdk | undefined;
   sdkForEnvVar(name: string): RegistrySdk | undefined;
   matchModelIds(text: string): ModelMatch[];
-  matchModelId(text: string): ModelMatch | undefined;
   /** Uppercase vendor tokens (`OPENAI`, `COHERE`) for env-var heuristics. */
   vendorTokens: string[];
 }
@@ -130,7 +129,6 @@ export function buildRegistry(config: BallastConfig): Registry {
     sdkForImport,
     sdkForEnvVar: (name) => bestEnvVarMatch(sdks, name),
     matchModelIds,
-    matchModelId: (text) => matchModelIds(text)[0],
   };
 }
 

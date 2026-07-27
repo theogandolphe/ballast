@@ -129,7 +129,8 @@ function indexOfOrEnd(content: string, needle: string, from: number): number {
   return at === -1 ? content.length : at;
 }
 
-export function isInsideSpan(spans: Span[], offset: number): boolean {
+/** The string literal containing `offset`, if any. Spans arrive sorted and disjoint. */
+export function spanContaining(spans: Span[], offset: number): Span | undefined {
   let low = 0;
   let high = spans.length - 1;
   while (low <= high) {
@@ -138,9 +139,13 @@ export function isInsideSpan(spans: Span[], offset: number): boolean {
     if (!span) break;
     if (offset < span.start) high = mid - 1;
     else if (offset >= span.end) low = mid + 1;
-    else return true;
+    else return span;
   }
-  return false;
+  return undefined;
+}
+
+export function isInsideSpan(spans: Span[], offset: number): boolean {
+  return spanContaining(spans, offset) !== undefined;
 }
 
 /** Offset-to-line lookup for a single file, built once per detector run. */

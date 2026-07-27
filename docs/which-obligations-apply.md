@@ -18,6 +18,21 @@ classify a codebase. If it is wrong, the tool is wrong in the same way, and one 
 - **2026-08-02** — AI Act Art. 50, AI Act Art. 50(1), AI Act Art. 50(2), AI Act Art. 50(3), AI Act Art. 50(4)
 - **2026-12-02** — AI Act Art. 5 (intimate imagery and CSAM)
 - **2027-12-02** — AI Act Art. 6, AI Act Art. 6(3), AI Act Annex III, AI Act Art. 9, AI Act Art. 10, AI Act Art. 11, AI Act Annex IV, AI Act Art. 12, AI Act Art. 13, AI Act Art. 14, AI Act Art. 15, AI Act Art. 16, AI Act Art. 17, AI Act Art. 26, AI Act Art. 27, AI Act Art. 43, AI Act Art. 47, AI Act Art. 49
+- **2028-08-02** — high-risk AI embedded as a safety component in products regulated under Annex I
+
+Three qualifications the dates above do not carry on their own:
+
+- **Art. 50(2) has a transition.** The machine-readable marking of synthetic audio, image, video and
+  text applies from 2026-08-02 for systems placed on the market from that date, but generative systems
+  **already on the market get until 2026-12-02**. Every other Article 50 duty applies from 2026-08-02
+  with no transition.
+- **Art. 4 kept its date and changed its substance.** The Digital Omnibus on AI rewrote it from a duty
+  to *ensure* a sufficient level of AI literacy into a duty to *take measures supporting* it, effective
+  2026-07-27. The 2025-02-02 date above is when the article started applying, not when the current
+  wording did.
+- **The 2027-12-02 block moved.** Those obligations were due 2026-08-02 before the Omnibus deferred
+  them ([Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng)). A summary
+  written before 2026-07-27 will tell you otherwise, and most of the ones currently online were.
 
 ## Find your system
 

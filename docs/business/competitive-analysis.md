@@ -1,6 +1,6 @@
 # Competitive Analysis
 
-*Written 28 July 2026. Vendor positioning verified against public sources listed at the end. Funding figures are as publicly reported and may lag.*
+*Written 28 July 2026. Every vendor claim and every competing project below was checked against a primary source — company press release, GitHub repository, or package registry — on that date; the sources are listed at the end. Funding figures are as publicly reported and may lag. Star counts are a snapshot and will be wrong by the time you read this.*
 
 ## The two axes that matter
 
