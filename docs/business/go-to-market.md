@@ -28,6 +28,8 @@ The reason this comes first is that a link is a durable asset and a launch is an
 
 **2. Show HN and Lobsters, two to three weeks later.** Framed honestly: "I mapped which AI Act obligation applies to which kind of system, then built a CLI that checks the mechanically checkable ones." The technically interesting claim — a deterministic, LLM-free, zero-cost CI check for governance drift — is the hook, not the regulation. The comments will attack the accuracy of static analysis, and they will be right; the correct response is to agree specifically and point at the documented limitations.
 
+The other certainty about those comments is that someone will link Systima Comply, Regula, or Warden within the first hour. The post must name them itself, above the fold, and say plainly what each does better — Systima's AST-based detection in particular. Being the person who already knew about the alternatives and said so is a credibility position. Being the person who claimed an empty field and got corrected in public is not, and it is not recoverable in the same thread.
+
 **3. GitHub Marketplace Action, same week.** The distance between "interesting" and "installed" has to be one file. A copy-pasteable workflow snippet is the single highest-leverage artifact in this plan.
 
 **4. Conference CFPs, submitted at launch for talks six months out.** FOSDEM, EuroPython, and the European platform-engineering circuit. The talk is "Compliance as a build artifact", and it is a talk about CI design that happens to be about regulation.

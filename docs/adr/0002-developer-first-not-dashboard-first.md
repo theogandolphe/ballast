@@ -5,7 +5,9 @@
 
 ## Context
 
-Every AI governance product on the market begins with a web application: an inventory of AI systems, a set of questionnaires, dashboards for a compliance officer, and a workflow for chasing engineers for answers. This design assumes the authoritative record of an AI system lives in the platform, and that the code is a downstream detail someone will describe accurately when asked.
+Every *commercial* AI governance product on the market begins with a web application: an inventory of AI systems, a set of questionnaires, dashboards for a compliance officer, and a workflow for chasing engineers for answers. This design assumes the authoritative record of an AI system lives in the platform, and that the code is a downstream detail someone will describe accurately when asked.
+
+The open-source tools that have appeared since early 2026 — Systima Comply, Regula, Warden, AIR Blackbox — already reject that assumption, so this decision is no longer a contrarian one. It is table stakes for the half of the market that is not selling to a Chief Risk Officer. What follows is therefore an argument about *where the record of authority lives*, not about whether a CLI is a reasonable thing to ship.
 
 That assumption is decaying. AI surface is no longer a handful of models owned by a data science team; it is SDK calls, model identifiers, prompts, and tool definitions spread through ordinary application code, changed weekly by product engineers who have never opened the governance platform. A record maintained by interview drifts from reality at the rate the code changes, and nothing in the platform can detect that drift, because the platform cannot see the code.
 

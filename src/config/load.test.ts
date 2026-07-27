@@ -55,6 +55,18 @@ describe('loadConfig', () => {
     await expect(loadConfig(root)).rejects.toThrow(/ballast\.config\.yaml is not valid/);
   });
 
+  it('blames the config, not itself, when the YAML will not parse', async () => {
+    // A syntax error used to reach the CLI boundary as an unrecognized throw
+    // and print a stack trace under "please report this at ...". The user's
+    // typo is not a bug in Ballast, and telling them it is wastes both parties.
+    await writeFile(
+      path.join(root, 'ballast.config.yaml'),
+      'schemaVersion: "1"\nsuppressions:\n  - match: "a\n    reason: unterminated\n',
+    );
+
+    await expect(loadConfig(root)).rejects.toThrow(/ballast\.config\.yaml is not valid YAML/);
+  });
+
   it('names the offending field so the error is actionable', async () => {
     await writeFile(
       path.join(root, 'ballast.config.yaml'),
