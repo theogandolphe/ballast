@@ -522,7 +522,7 @@ describe('createTransport', () => {
     ).rejects.toThrow(/mode: 'record'/);
   });
 
-  it('never infers replay from the environment', async () => {
+  it('will not replay without being told which cassette', async () => {
     await expect(createTransport({ mode: 'replay', repoRoot: '/repo' })).rejects.toThrow(
       /mode: 'replay'.*requires a cassette/,
     );
