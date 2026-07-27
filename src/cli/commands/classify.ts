@@ -6,6 +6,8 @@ import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import { runClassifyPipeline } from '../../agents/orchestrator.js';
 import type { SurveyorReport } from '../../agents/roles/surveyor.js';
 import { AuditLogger } from '../../agents/runtime/audit.js';
+import { TokenBudget } from '../../agents/runtime/budget.js';
+import { BudgetedTransport } from '../../agents/runtime/budgeted.js';
 import { createTransport } from '../../agents/runtime/transport.js';
 import { readManifest } from '../../artifacts/manifest.js';
 import { outputPaths } from '../../artifacts/paths.js';
@@ -54,11 +56,15 @@ export function registerClassify(program: Command): void {
         await audit.start({ command: 'classify', repoPath: root });
 
         const surface = await scanRepo(root, config, { ballastVersion: BALLAST_VERSION });
-        const transport = await createTransport({
-          mode: opts.offline ? 'replay' : undefined,
-          cassette: opts.offline,
-          repoRoot: root,
-        });
+        const budget = new TokenBudget(config.agents.maxTokenBudget);
+        const transport = new BudgetedTransport(
+          await createTransport({
+            mode: opts.offline ? 'replay' : undefined,
+            cassette: opts.offline,
+            repoRoot: root,
+          }),
+          budget,
+        );
 
         spinner.start('Surveying the code');
         const { survey, classification } = await runClassifyPipeline(
@@ -107,6 +113,7 @@ export function registerClassify(program: Command): void {
 
         p.outro(
           `Confirmed. ${ui.dim(path.relative(root, paths.classification))}\n` +
+            `${ui.dim(budget.formatCostReport())}\n` +
             `Next: ${ui.accent('ballast generate')}`,
         );
         outcome = 'ok';

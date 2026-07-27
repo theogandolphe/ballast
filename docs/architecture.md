@@ -30,7 +30,7 @@ ballast check         scanner/ + diff/       ──►  DriftReport  ──►  
 | `schema/` | Every artifact type, declared once as a Zod schema. Source of truth. |
 | `scanner/` | Deterministic static analysis. Never executes the code it reads. |
 | `knowledge/` | EU AI Act and NIST AI RMF provisions and obligations, as versioned data. |
-| `agents/runtime/` | The transport seam, structured output enforcement, audit logging, token accounting. |
+| `agents/runtime/` | The transport seam, structured output enforcement, audit logging, and the token ceiling. |
 | `agents/roles/` | Surveyor, Pilot, Drafter, Examiner. One file each. |
 | `agents/orchestrator.ts` | Pipeline sequencing, the critic loop, the compliance-matrix lookup. |
 | `artifacts/` | Serialization and markdown rendering. No business logic. |
@@ -69,6 +69,11 @@ serves from one. Three consequences fall out of this single seam:
 
 Request hashes are computed over the canonicalized request with absolute paths scrubbed to
 repo-relative, so a cassette recorded on one machine replays on another.
+
+The same seam is where `agents.maxTokenBudget` is enforced. `BudgetedTransport` wraps whichever
+transport was resolved and refuses a call whose projected cost would cross the ceiling, before the
+request is dispatched. Putting it here rather than threading a budget through the orchestrator and
+each role means the next role added to the pipeline cannot quietly escape the limit.
 
 ### The determinism contract
 

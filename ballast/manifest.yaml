@@ -583,5 +583,5 @@ components:
       sdk: anthropic
 surfaceHash: 3daf48657a45635dcce8b8116ab2464f907490334250da258c480594cd80a4d5
 provenance:
-  scannedAt: 2026-07-27T23:27:20.257Z
-  commit: bfdb678c46acaebe352b4baa9737d17497a32dc6
+  scannedAt: 2026-07-27T23:35:30.507Z
+  commit: 5054320fcf7d6189c9973a6a20898a836f5822a9

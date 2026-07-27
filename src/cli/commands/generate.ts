@@ -4,6 +4,8 @@ import * as p from '@clack/prompts';
 import type { Command } from 'commander';
 import { runGeneratePipeline } from '../../agents/orchestrator.js';
 import { AuditLogger } from '../../agents/runtime/audit.js';
+import { TokenBudget } from '../../agents/runtime/budget.js';
+import { BudgetedTransport } from '../../agents/runtime/budgeted.js';
 import { createTransport } from '../../agents/runtime/transport.js';
 import {
   renderComplianceMatrix,
@@ -74,11 +76,15 @@ export function registerGenerate(program: Command): void {
         await audit.start({ command: 'generate', repoPath: root });
 
         const surface = await scanRepo(root, config, { ballastVersion: BALLAST_VERSION });
-        const transport = await createTransport({
-          mode: opts.offline ? 'replay' : undefined,
-          cassette: opts.offline,
-          repoRoot: root,
-        });
+        const budget = new TokenBudget(config.agents.maxTokenBudget);
+        const transport = new BudgetedTransport(
+          await createTransport({
+            mode: opts.offline ? 'replay' : undefined,
+            cassette: opts.offline,
+            repoRoot: root,
+          }),
+          budget,
+        );
 
         spinner.start('Drafting');
         const result = await runGeneratePipeline(
@@ -134,7 +140,8 @@ export function registerGenerate(program: Command): void {
         }
 
         p.outro(
-          `${ui.dim('Review before relying on any of it.')} ` +
+          `${ui.dim(budget.formatCostReport())}\n` +
+            `${ui.dim('Review before relying on any of it.')} ` +
             `${ui.accent('ballast check')} keeps them honest from here.`,
         );
         outcome = 'ok';

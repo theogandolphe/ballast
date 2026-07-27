@@ -2,7 +2,7 @@
   "ballastVersion": "0.1.0",
   "repo": {
     "root": "/Users/theogandolphe/dev/Business-project",
-    "commit": "bfdb678c46acaebe352b4baa9737d17497a32dc6",
+    "commit": "5054320fcf7d6189c9973a6a20898a836f5822a9",
     "branch": "main"
   },
   "findings": [
@@ -1646,6 +1646,10 @@
       "reason": "excluded by scan.exclude"
     },
     {
+      "path": "src/agents/runtime/budgeted.test.ts",
+      "reason": "excluded by scan.exclude"
+    },
+    {
       "path": "src/agents/runtime/structured.test.ts",
       "reason": "excluded by scan.exclude"
     },
@@ -1699,7 +1703,7 @@
     }
   ],
   "stats": {
-    "filesScanned": 94,
-    "durationMs": 124
+    "filesScanned": 95,
+    "durationMs": 125
   }
 }
