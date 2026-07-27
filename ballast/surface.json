@@ -2,7 +2,7 @@
   "ballastVersion": "0.1.0",
   "repo": {
     "root": "/Users/theogandolphe/dev/Business-project",
-    "commit": "140692df1f9d68fe4dd603133e65ae2da8f01b87",
+    "commit": "2f7780002d7026923eb3b80677fac8cc121a0eab",
     "branch": "main"
   },
   "findings": [
@@ -324,7 +324,7 @@
       "detector": "env-vars",
       "category": "env-var",
       "file": "src/cli/commands/demo.ts",
-      "line": 38,
+      "line": 36,
       "evidence": "ANTHROPIC_API_KEY",
       "sdk": "anthropic",
       "confidence": "high",
@@ -335,7 +335,7 @@
       "detector": "model-ids",
       "category": "model-id",
       "file": "src/cli/commands/demo.ts",
-      "line": 72,
+      "line": 70,
       "evidence": "model: 'gpt-4o-mini'",
       "model": {
         "id": "gpt-4o-mini",
@@ -350,7 +350,7 @@
       "detector": "model-ids",
       "category": "model-id",
       "file": "src/cli/commands/demo.ts",
-      "line": 73,
+      "line": 71,
       "evidence": "gpt-4o-mini",
       "model": {
         "id": "gpt-4o-mini",
@@ -1622,7 +1622,7 @@
       "id": "1edc55593a0e8764"
     }
   ],
-  "surfaceHash": "39dc4648acdd6e7dff85a3b097491fe92f14239adfab19990d51c0060c2b007b",
+  "surfaceHash": "200631f5c1ec1179174673a9336ae3f6f747d26d4a3da639a5e44311c526cac6",
   "skipped": [
     {
       "path": "assets/demo-cassettes",
@@ -1697,6 +1697,10 @@
       "reason": "excluded by scan.exclude"
     },
     {
+      "path": "src/scanner/walk.test.ts",
+      "reason": "excluded by scan.exclude"
+    },
+    {
       "path": "test/fixtures",
       "reason": "excluded by scan.exclude"
     },
@@ -1707,6 +1711,6 @@
   ],
   "stats": {
     "filesScanned": 93,
-    "durationMs": 133
+    "durationMs": 137
   }
 }

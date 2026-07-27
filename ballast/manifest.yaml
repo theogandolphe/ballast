@@ -324,8 +324,8 @@ components:
       family: gpt-4o
       locations:
         - .github/workflows/drift-check-example.yml:42
-        - src/cli/commands/demo.ts:72
-        - src/cli/commands/demo.ts:73
+        - src/cli/commands/demo.ts:70
+        - src/cli/commands/demo.ts:71
         - src/scanner/registry/model-patterns.ts:71
       confidence: high
     - id: gpt-4o-mini-2024-07-18
@@ -581,7 +581,7 @@ components:
   credentials:
     - envVar: ANTHROPIC_API_KEY
       sdk: anthropic
-surfaceHash: 39dc4648acdd6e7dff85a3b097491fe92f14239adfab19990d51c0060c2b007b
+surfaceHash: 200631f5c1ec1179174673a9336ae3f6f747d26d4a3da639a5e44311c526cac6
 provenance:
-  scannedAt: 2026-07-27T23:00:42.155Z
-  commit: 140692df1f9d68fe4dd603133e65ae2da8f01b87
+  scannedAt: 2026-07-27T23:11:28.989Z
+  commit: 2f7780002d7026923eb3b80677fac8cc121a0eab
