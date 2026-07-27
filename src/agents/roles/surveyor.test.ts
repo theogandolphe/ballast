@@ -176,3 +176,29 @@ describe('the Surveyor path sandbox', () => {
     expect(transcript).toContain('outside the repository');
   });
 });
+
+describe('the Surveyor grep bound', () => {
+  it('rejects an absurdly long pattern rather than compiling it', async () => {
+    const root = await tempDir('ballast-grep-');
+    await writeFile(path.join(root, 'app.ts'), 'export const answer = 42;\n');
+
+    const transcript = await survey(root, [
+      toolUse('grep', { pattern: 'a'.repeat(500) }, 'grep-long'),
+    ]);
+
+    expect(transcript).toContain('too long');
+  });
+
+  it('does not hang on a catastrophic pattern against a long line', async () => {
+    // JavaScript cannot time out a regular expression, so the only defence is
+    // the length of the subject. `(a+)+$` against 50KB of "a" would run past
+    // the heat death of the universe; bounded to 2KB it returns immediately.
+    // The suite timeout is the assertion — remove the slice and this hangs.
+    const root = await tempDir('ballast-grep-');
+    await writeFile(path.join(root, 'bundle.js'), `${'a'.repeat(50_000)}b\n`);
+
+    const transcript = await survey(root, [toolUse('grep', { pattern: '(a+)+$' }, 'grep-evil')]);
+
+    expect(transcript.length).toBeGreaterThan(0);
+  });
+});

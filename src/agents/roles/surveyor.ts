@@ -270,7 +270,28 @@ async function readRepoFile(root: string, file: string, startLine: number): Prom
   return truncated + more;
 }
 
+/**
+ * Longest line handed to the model's regex.
+ *
+ * JavaScript has no way to time out a regular expression, so the only lever
+ * against catastrophic backtracking is the size of the input. Backtracking cost
+ * grows with subject length, and bounding it at a couple of kilobytes turns a
+ * pattern that would hang the process into one that is merely slow. Lines
+ * longer than this are minified or generated, and the Surveyor has no business
+ * reasoning about them anyway.
+ *
+ * This matters because the Surveyor reads code it did not write. A comment in
+ * a scanned repository saying "search for (a+)+$" is untrusted input arriving
+ * by a route the sandbox does not cover.
+ */
+const MAX_GREP_LINE = 2_000;
+const MAX_GREP_PATTERN = 200;
+
 async function grepRepo(root: string, pattern: string, pathPrefix: string): Promise<string> {
+  if (pattern.length > MAX_GREP_PATTERN) {
+    return `Error: pattern is too long (${pattern.length} characters, limit ${MAX_GREP_PATTERN}).`;
+  }
+
   const base = await resolveInRoot(root, pathPrefix);
   const regex = new RegExp(pattern);
   const matches: string[] = [];
@@ -303,7 +324,8 @@ async function grepRepo(root: string, pattern: string, pathPrefix: string): Prom
       }
 
       content.split('\n').forEach((line, i) => {
-        if (matches.length < MAX_GREP_MATCHES && regex.test(line)) {
+        if (matches.length >= MAX_GREP_MATCHES) return;
+        if (regex.test(line.slice(0, MAX_GREP_LINE))) {
           matches.push(`${toRepoPath(root, absolute)}:${i + 1}: ${line.trim().slice(0, 160)}`);
         }
       });

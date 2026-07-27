@@ -41,7 +41,10 @@ A concrete escalation beyond that baseline is a report worth making.
 
 **Denial of service.** Input that makes a scan hang or exhaust memory — catastrophic regex
 backtracking, a symlink cycle, a pathological file — matters more than it usually would, because
-`ballast check` runs on every pull request and is expected never to flake.
+`ballast check` runs on every pull request and is expected never to flake. The known bounds are the
+512KB default file cap, the capped windows in the model-id detector, and the 2KB line limit on the
+Surveyor's `grep`. JavaScript cannot time out a regular expression, so subject length is the only
+lever available; a case that defeats these bounds is a valid report.
 
 ## Not vulnerabilities
 
