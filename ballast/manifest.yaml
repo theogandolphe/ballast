@@ -97,8 +97,15 @@ components:
       vendor: Anthropic
       family: claude
       locations:
+        - src/agents/runtime/budget.test.ts:61
         - src/agents/runtime/budget.ts:37
         - src/scanner/registry/model-patterns.ts:44
+      confidence: medium
+    - id: claude-haiku-4-5-20251001
+      vendor: Anthropic
+      family: claude
+      locations:
+        - src/agents/runtime/budget.test.ts:100
       confidence: medium
     - id: claude-opus-4-1
       vendor: Anthropic
@@ -130,6 +137,12 @@ components:
       locations:
         - src/agents/runtime/budget.ts:32
       confidence: medium
+    - id: claude-opus-4-8-20260210
+      vendor: Anthropic
+      family: claude
+      locations:
+        - src/agents/runtime/budget.test.ts:102
+      confidence: medium
     - id: claude-opus-5
       vendor: Anthropic
       family: claude
@@ -153,8 +166,26 @@ components:
       vendor: Anthropic
       family: claude
       locations:
+        - src/agents/runtime/audit.test.ts:99
+        - src/agents/runtime/budget.test.ts:12
         - src/agents/runtime/budget.ts:35
+        - src/agents/runtime/structured.test.ts:93
+        - src/agents/runtime/transport.test.ts:46
         - src/schema/config.ts:62
+      confidence: high
+    - id: claude-sonnet-5-20260101
+      vendor: Anthropic
+      family: claude
+      locations:
+        - src/agents/runtime/audit.test.ts:48
+        - src/agents/runtime/budget.test.ts:103
+        - src/agents/runtime/transport.test.ts:344
+      confidence: high
+    - id: claude-sonnet-50
+      vendor: Anthropic
+      family: claude
+      locations:
+        - src/agents/runtime/budget.test.ts:109
       confidence: medium
     - id: codestral-latest
       vendor: Mistral AI
@@ -313,6 +344,7 @@ components:
       vendor: OpenAI
       family: gpt-4o
       locations:
+        - src/agents/runtime/budget.test.ts:114
         - src/scanner/detectors/detectors.test.ts:108
         - src/scanner/detectors/detectors.test.ts:112
         - src/scanner/detectors/detectors.test.ts:131
@@ -590,9 +622,14 @@ components:
       confidence: medium
     - path: src/agents/runtime/structured.ts:69
       confidence: medium
+    - path: src/agents/runtime/transport.test.ts:142
+      confidence: medium
+    - path: src/agents/runtime/transport.test.ts:149
+      confidence: medium
   credentials:
     - envVar: ANTHROPIC_API_KEY
       sdk: anthropic
-surfaceHash: 094e0707bacf0a357bdf4ae95b7b4c7957f0f5b549a2ba28e2cf281383f26808
+surfaceHash: 2fbd027646887b0ac2e5c1f932fe7b7952b5c750200313ca46387f33e051d765
 provenance:
-  scannedAt: 2026-07-27T22:12:06.351Z
+  scannedAt: 2026-07-27T22:24:51.984Z
+  commit: 91e388e9a9e4e9549abd85e3972f5b785e51a028

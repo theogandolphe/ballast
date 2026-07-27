@@ -34,6 +34,7 @@
   "files": [
     "dist",
     "assets/demo-cassettes",
+    "examples/resume-screener",
     "ballast.schema.json",
     "README.md",
     "LICENSE"

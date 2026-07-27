@@ -1,7 +1,9 @@
 {
   "ballastVersion": "0.1.0",
   "repo": {
-    "root": "/Users/theogandolphe/dev/Business-project"
+    "root": "/Users/theogandolphe/dev/Business-project",
+    "commit": "91e388e9a9e4e9549abd85e3972f5b785e51a028",
+    "branch": "main"
   },
   "findings": [
     {
@@ -23,7 +25,7 @@
       "detector": "dependencies",
       "category": "sdk-dependency",
       "file": "package.json",
-      "line": 59,
+      "line": 60,
       "evidence": "\"@anthropic-ai/sdk\": \"^0.115.0\"",
       "sdk": "anthropic",
       "confidence": "high",
@@ -126,6 +128,141 @@
       "confidence": "medium",
       "note": "input_schema",
       "id": "1c30401b3ae84a7f"
+    },
+    {
+      "detector": "model-ids",
+      "category": "model-id",
+      "file": "src/agents/runtime/audit.test.ts",
+      "line": 48,
+      "evidence": "claude-sonnet-5-20260101",
+      "model": {
+        "id": "claude-sonnet-5-20260101",
+        "vendor": "Anthropic",
+        "family": "claude"
+      },
+      "confidence": "high",
+      "note": "assigned to a model parameter",
+      "id": "66fdcd39d2c033eb"
+    },
+    {
+      "detector": "model-ids",
+      "category": "model-id",
+      "file": "src/agents/runtime/audit.test.ts",
+      "line": 99,
+      "evidence": "claude-sonnet-5",
+      "model": {
+        "id": "claude-sonnet-5",
+        "vendor": "Anthropic",
+        "family": "claude"
+      },
+      "confidence": "high",
+      "note": "assigned to a model parameter",
+      "id": "e48c03d07f392729"
+    },
+    {
+      "detector": "model-ids",
+      "category": "model-id",
+      "file": "src/agents/runtime/budget.test.ts",
+      "line": 12,
+      "evidence": "claude-sonnet-5",
+      "model": {
+        "id": "claude-sonnet-5",
+        "vendor": "Anthropic",
+        "family": "claude"
+      },
+      "confidence": "medium",
+      "note": "string literal mention",
+      "id": "faaaf2bb7a282aee"
+    },
+    {
+      "detector": "model-ids",
+      "category": "model-id",
+      "file": "src/agents/runtime/budget.test.ts",
+      "line": 61,
+      "evidence": "claude-haiku-4-5",
+      "model": {
+        "id": "claude-haiku-4-5",
+        "vendor": "Anthropic",
+        "family": "claude"
+      },
+      "confidence": "medium",
+      "note": "string literal mention",
+      "id": "1233884febaf1c50"
+    },
+    {
+      "detector": "model-ids",
+      "category": "model-id",
+      "file": "src/agents/runtime/budget.test.ts",
+      "line": 100,
+      "evidence": "claude-haiku-4-5-20251001",
+      "model": {
+        "id": "claude-haiku-4-5-20251001",
+        "vendor": "Anthropic",
+        "family": "claude"
+      },
+      "confidence": "medium",
+      "note": "string literal mention",
+      "id": "0acc32fe6f05972f"
+    },
+    {
+      "detector": "model-ids",
+      "category": "model-id",
+      "file": "src/agents/runtime/budget.test.ts",
+      "line": 102,
+      "evidence": "claude-opus-4-8-20260210",
+      "model": {
+        "id": "claude-opus-4-8-20260210",
+        "vendor": "Anthropic",
+        "family": "claude"
+      },
+      "confidence": "medium",
+      "note": "string literal mention",
+      "id": "8a7e34f38707d107"
+    },
+    {
+      "detector": "model-ids",
+      "category": "model-id",
+      "file": "src/agents/runtime/budget.test.ts",
+      "line": 103,
+      "evidence": "claude-sonnet-5-20260101",
+      "model": {
+        "id": "claude-sonnet-5-20260101",
+        "vendor": "Anthropic",
+        "family": "claude"
+      },
+      "confidence": "medium",
+      "note": "string literal mention",
+      "id": "6a70c17ae834abb5"
+    },
+    {
+      "detector": "model-ids",
+      "category": "model-id",
+      "file": "src/agents/runtime/budget.test.ts",
+      "line": 109,
+      "evidence": "claude-sonnet-50",
+      "model": {
+        "id": "claude-sonnet-50",
+        "vendor": "Anthropic",
+        "family": "claude"
+      },
+      "confidence": "medium",
+      "note": "string literal mention",
+      "id": "94f648234cd99e86"
+    },
+    {
+      "detector": "model-ids",
+      "category": "model-id",
+      "file": "src/agents/runtime/budget.test.ts",
+      "line": 114,
+      "evidence": "gpt-4o",
+      "model": {
+        "id": "gpt-4o",
+        "vendor": "OpenAI",
+        "family": "gpt-4o"
+      },
+      "confidence": "medium",
+      "note": "string literal mention",
+      "id": "3ae203512f4563d6"
     },
     {
       "detector": "model-ids",
@@ -260,6 +397,31 @@
     {
       "detector": "imports",
       "category": "import",
+      "file": "src/agents/runtime/structured.test.ts",
+      "line": 4,
+      "evidence": "import type Anthropic from '@anthropic-ai/sdk';",
+      "sdk": "anthropic",
+      "confidence": "high",
+      "id": "a8b0a7dbdd8c30b9"
+    },
+    {
+      "detector": "model-ids",
+      "category": "model-id",
+      "file": "src/agents/runtime/structured.test.ts",
+      "line": 93,
+      "evidence": "claude-sonnet-5",
+      "model": {
+        "id": "claude-sonnet-5",
+        "vendor": "Anthropic",
+        "family": "claude"
+      },
+      "confidence": "high",
+      "note": "assigned to a model parameter",
+      "id": "1e4af9ce8d7dcd43"
+    },
+    {
+      "detector": "imports",
+      "category": "import",
       "file": "src/agents/runtime/structured.ts",
       "line": 1,
       "evidence": "import type Anthropic from '@anthropic-ai/sdk';",
@@ -300,6 +462,87 @@
     {
       "detector": "imports",
       "category": "import",
+      "file": "src/agents/runtime/transport.test.ts",
+      "line": 5,
+      "evidence": "import type Anthropic from '@anthropic-ai/sdk';",
+      "sdk": "anthropic",
+      "confidence": "high",
+      "id": "b4374a7765afa596"
+    },
+    {
+      "detector": "imports",
+      "category": "import",
+      "file": "src/agents/runtime/transport.test.ts",
+      "line": 6,
+      "evidence": "import { APIError } from '@anthropic-ai/sdk';",
+      "sdk": "anthropic",
+      "confidence": "high",
+      "id": "8a425d6708c10b05"
+    },
+    {
+      "detector": "model-ids",
+      "category": "model-id",
+      "file": "src/agents/runtime/transport.test.ts",
+      "line": 46,
+      "evidence": "claude-sonnet-5",
+      "model": {
+        "id": "claude-sonnet-5",
+        "vendor": "Anthropic",
+        "family": "claude"
+      },
+      "confidence": "high",
+      "note": "assigned to a model parameter",
+      "id": "6dc3bc996d1ea2a6"
+    },
+    {
+      "detector": "tool-definitions",
+      "category": "tool-definition",
+      "file": "src/agents/runtime/transport.test.ts",
+      "line": 142,
+      "evidence": "tools: [{ name: 't', description: 'd', input_schema: { type: 'object' } }],",
+      "confidence": "medium",
+      "note": "tool array handed to a model call",
+      "id": "4c182ff6c55a0e2d"
+    },
+    {
+      "detector": "tool-definitions",
+      "category": "tool-definition",
+      "file": "src/agents/runtime/transport.test.ts",
+      "line": 149,
+      "evidence": "tools: [{ input_schema: { type: 'object' }, description: 'd', name: 't' }],",
+      "confidence": "medium",
+      "note": "tool array handed to a model call",
+      "id": "0cf37d849d76b591"
+    },
+    {
+      "detector": "model-ids",
+      "category": "model-id",
+      "file": "src/agents/runtime/transport.test.ts",
+      "line": 344,
+      "evidence": "claude-sonnet-5-20260101",
+      "model": {
+        "id": "claude-sonnet-5-20260101",
+        "vendor": "Anthropic",
+        "family": "claude"
+      },
+      "confidence": "high",
+      "note": "assigned to a model parameter",
+      "id": "f131ca94c12146b0"
+    },
+    {
+      "detector": "env-vars",
+      "category": "env-var",
+      "file": "src/agents/runtime/transport.test.ts",
+      "line": 484,
+      "evidence": "ANTHROPIC_API_KEY",
+      "sdk": "anthropic",
+      "confidence": "high",
+      "note": "process.env",
+      "id": "89ad1d5d3f8a8387"
+    },
+    {
+      "detector": "imports",
+      "category": "import",
       "file": "src/agents/runtime/transport.ts",
       "line": 1,
       "evidence": "import Anthropic, { APIError } from '@anthropic-ai/sdk';",
@@ -311,7 +554,7 @@
       "detector": "env-vars",
       "category": "env-var",
       "file": "src/agents/runtime/transport.ts",
-      "line": 144,
+      "line": 149,
       "evidence": "ANTHROPIC_API_KEY",
       "sdk": "anthropic",
       "confidence": "high",
@@ -1800,10 +2043,14 @@
       "id": "078d6177f50e8002"
     }
   ],
-  "surfaceHash": "094e0707bacf0a357bdf4ae95b7b4c7957f0f5b549a2ba28e2cf281383f26808",
+  "surfaceHash": "2fbd027646887b0ac2e5c1f932fe7b7952b5c750200313ca46387f33e051d765",
   "skipped": [
     {
       "path": "assets/demo-cassettes",
+      "reason": "excluded by scan.exclude"
+    },
+    {
+      "path": "ballast",
       "reason": "excluded by scan.exclude"
     },
     {
@@ -1820,7 +2067,7 @@
     }
   ],
   "stats": {
-    "filesScanned": 90,
-    "durationMs": 133
+    "filesScanned": 96,
+    "durationMs": 141
   }
 }

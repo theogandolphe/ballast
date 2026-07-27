@@ -85,9 +85,9 @@ export function registerDemo(program: Command): void {
 
       if (offline) {
         process.stdout.write(
-          `${pc.dim('Running offline, so the agent stages are not executed here.')}\n` +
-            `${pc.dim('Set ANTHROPIC_API_KEY and run')} ${ui.accent('ballast classify examples/resume-screener')}\n` +
-            `${pc.dim('to watch them run for real.')}\n\n`,
+          `${pc.dim('The agent stages are not run here — they need a key and cost a few cents.')}\n` +
+            `${pc.dim('To classify your own repository:')} ${ui.accent('ballast init')} ${pc.dim('then')} ${ui.accent('ballast classify')}\n` +
+            `${pc.dim('with ANTHROPIC_API_KEY set.')}\n\n`,
         );
       }
 

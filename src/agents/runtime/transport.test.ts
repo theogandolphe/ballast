@@ -100,6 +100,7 @@ describe('scrubPaths', () => {
     expect(scrubPaths('see /work/project-notes/README.md', '/work/proj')).toBe(
       'see /work/project-notes/README.md',
     );
+    expect(scrubPaths('and /work/proj-old/x.ts', '/work/proj')).toBe('and /work/proj-old/x.ts');
   });
 
   it('ignores paths outside the root', () => {
@@ -228,7 +229,12 @@ describe('ReplayTransport', () => {
   });
 
   it('still rejects a role mismatch when strict replay is off', async () => {
-    const transport = new ReplayTransport([entry({ role: 'examiner' })], 'demo.jsonl', '/repo', false);
+    const transport = new ReplayTransport(
+      [entry({ role: 'examiner' })],
+      'demo.jsonl',
+      '/repo',
+      false,
+    );
 
     const error = await captured(transport.complete(request({ role: 'surveyor' })));
 
@@ -394,7 +400,10 @@ describe('LiveTransport', () => {
   }
 
   it('retries a 429 and returns the answer the retry earned', async () => {
-    const { transport, delays, calls } = transportFor([apiError(429, 'rate limited'), apiMessage()]);
+    const { transport, delays, calls } = transportFor([
+      apiError(429, 'rate limited'),
+      apiMessage(),
+    ]);
 
     const result = await transport.complete(drafterRequest);
 
@@ -514,8 +523,8 @@ describe('createTransport', () => {
   });
 
   it('never infers replay from the environment', async () => {
-    await expect(
-      createTransport({ mode: 'replay', repoRoot: '/repo' }),
-    ).rejects.toThrow(/mode: 'replay'.*requires a cassette/);
+    await expect(createTransport({ mode: 'replay', repoRoot: '/repo' })).rejects.toThrow(
+      /mode: 'replay'.*requires a cassette/,
+    );
   });
 });
