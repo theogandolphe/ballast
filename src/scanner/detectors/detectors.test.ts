@@ -155,6 +155,47 @@ describe('model-ids detector', () => {
     expect(findings.map((f) => f.model?.id)).toEqual(['gemini-2.0-flash']);
     expect(findings[0]?.confidence).toBe('high');
   });
+
+  /**
+   * A minified bundle is one line, and both the assignment check and the
+   * evidence lookup used to walk it from the start on every match. That is
+   * quadratic in file size: a 470KB one-liner took 49 seconds, well inside the
+   * 512KB the default config admits. These two run in milliseconds now, and the
+   * suite's own timeout is the assertion — restore either unbounded scan and
+   * this test hangs rather than merely slowing down.
+   */
+  it('stays linear on a minified single-line file', async () => {
+    const quoted = await run(
+      modelIdsDetector,
+      'public/bundle.js',
+      'const a="gpt-4o";var b="claude-opus-4-1";'.repeat(12_000),
+    );
+    const unquoted = await run(
+      modelIdsDetector,
+      'config/models.yaml',
+      'a: {model: gpt-4o, alt: claude-opus-4-1}, '.repeat(11_000),
+    );
+
+    expect(new Set(quoted.map((f) => f.model?.id))).toEqual(new Set(['gpt-4o', 'claude-opus-4-1']));
+    expect(unquoted.length).toBeGreaterThan(0);
+    // Evidence is capped, so one enormous line cannot smuggle a whole file
+    // into the surface and from there into an agent's context window.
+    for (const finding of [...quoted, ...unquoted]) {
+      expect(finding.evidence.length).toBeLessThanOrEqual(200);
+    }
+  });
+
+  it('still requires a word boundary before a model key', async () => {
+    // The assignment window is capped at 200 characters, which means it can
+    // open mid-identifier. `supermodel:` must not read as `model:`.
+    const findings = await run(
+      modelIdsDetector,
+      'src/app.ts',
+      `const x = 1; ${'/* pad */'.repeat(30)} const supermodel = "gpt-4o";\n`,
+    );
+
+    expect(findings[0]?.confidence).toBe('medium');
+  });
 });
 
 describe('env-vars detector', () => {

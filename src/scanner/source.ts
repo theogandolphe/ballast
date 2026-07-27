@@ -170,7 +170,14 @@ export class LineMap {
     return low + 1;
   }
 
-  /** The full text of the line containing `offset`, without its newline. */
+  /**
+   * The line containing `offset`, without its newline, up to `maxChars`.
+   *
+   * The bound is load-bearing rather than cosmetic. Every caller passes the
+   * result to `normalizeEvidence`, which cuts it to 200 characters anyway, and
+   * a minified bundle is a single line: returning it in full would copy the
+   * whole file once per match and make the scan quadratic in file size.
+   */
   textAt(offset: number): string {
     const start = this.starts[this.lineAt(offset) - 1] ?? 0;
     const end = this.content.indexOf('\n', start);
