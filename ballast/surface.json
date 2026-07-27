@@ -2,7 +2,7 @@
   "ballastVersion": "0.1.0",
   "repo": {
     "root": "/Users/theogandolphe/dev/Business-project",
-    "commit": "2f7780002d7026923eb3b80677fac8cc121a0eab",
+    "commit": "bfdb678c46acaebe352b4baa9737d17497a32dc6",
     "branch": "main"
   },
   "findings": [
@@ -36,7 +36,7 @@
       "detector": "env-vars",
       "category": "env-var",
       "file": "scripts/record-cassettes.ts",
-      "line": 28,
+      "line": 29,
       "evidence": "ANTHROPIC_API_KEY",
       "sdk": "anthropic",
       "confidence": "high",
@@ -313,7 +313,7 @@
       "detector": "env-vars",
       "category": "env-var",
       "file": "src/agents/runtime/transport.ts",
-      "line": 149,
+      "line": 150,
       "evidence": "ANTHROPIC_API_KEY",
       "sdk": "anthropic",
       "confidence": "high",
@@ -321,21 +321,10 @@
       "id": "d6d6259276850b29"
     },
     {
-      "detector": "env-vars",
-      "category": "env-var",
-      "file": "src/cli/commands/demo.ts",
-      "line": 36,
-      "evidence": "ANTHROPIC_API_KEY",
-      "sdk": "anthropic",
-      "confidence": "high",
-      "note": "process.env",
-      "id": "e56a544995c66740"
-    },
-    {
       "detector": "model-ids",
       "category": "model-id",
       "file": "src/cli/commands/demo.ts",
-      "line": 70,
+      "line": 71,
       "evidence": "model: 'gpt-4o-mini'",
       "model": {
         "id": "gpt-4o-mini",
@@ -350,7 +339,7 @@
       "detector": "model-ids",
       "category": "model-id",
       "file": "src/cli/commands/demo.ts",
-      "line": 71,
+      "line": 72,
       "evidence": "gpt-4o-mini",
       "model": {
         "id": "gpt-4o-mini",
@@ -1622,7 +1611,7 @@
       "id": "1edc55593a0e8764"
     }
   ],
-  "surfaceHash": "200631f5c1ec1179174673a9336ae3f6f747d26d4a3da639a5e44311c526cac6",
+  "surfaceHash": "3daf48657a45635dcce8b8116ab2464f907490334250da258c480594cd80a4d5",
   "skipped": [
     {
       "path": "assets/demo-cassettes",
@@ -1710,7 +1699,7 @@
     }
   ],
   "stats": {
-    "filesScanned": 93,
-    "durationMs": 137
+    "filesScanned": 94,
+    "durationMs": 124
   }
 }

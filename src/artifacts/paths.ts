@@ -1,10 +1,9 @@
 import path from 'node:path';
 
 /**
- * Everything Ballast writes lives in one directory, and all of it is meant to be
- * committed. Governance artifacts that live outside version control cannot be
- * reviewed, cannot be diffed, and cannot be trusted to describe the code as it
- * shipped — which is the failure mode this whole tool exists to fix.
+ * Everything Ballast writes lives in one directory, and all of it is meant to
+ * be committed — so that a governance artifact can be diffed in the pull
+ * request that changed the system it describes.
  */
 export interface OutputPaths {
   dir: string;

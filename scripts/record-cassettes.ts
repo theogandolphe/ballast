@@ -1,5 +1,6 @@
 /**
- * Records the transcripts that `ballast demo --offline` replays.
+ * Records the transcripts that `classify --offline` and `generate --offline`
+ * replay. (`ballast demo` runs only the scan and check stages and needs none.)
  *
  * Run this after changing any agent prompt: cassettes are keyed by a hash that
  * includes the prompt version, so a prompt edit invalidates them and replay

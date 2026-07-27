@@ -487,9 +487,13 @@ describe('LiveTransport', () => {
     try {
       const construct = (): LiveTransport => new LiveTransport();
 
+      // Both routes out have to be in the message. A user who hits this is
+      // deciding whether to go and find a key, and the answer depends on which
+      // command they were actually trying to run.
       expect(construct).toThrow(MissingApiKeyError);
       expect(construct).toThrow('ANTHROPIC_API_KEY is not set');
-      expect(construct).toThrow('ballast demo --offline');
+      expect(construct).toThrow('--offline');
+      expect(construct).toThrow('need no key at all');
     } finally {
       if (saved !== undefined) process.env.ANTHROPIC_API_KEY = saved;
     }
