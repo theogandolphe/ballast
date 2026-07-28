@@ -131,7 +131,11 @@ somebody updates quarterly.
 ## Working it out for your own repository
 
 ```bash
-npx ballast-cli init      # nine questions a scanner cannot answer for you
-npx ballast-cli scan      # what the code actually calls
-npx ballast-cli classify  # the proposal, with citations, for you to confirm
+git clone https://github.com/Lyspo/ballast && cd ballast && pnpm install && pnpm build
+
+node dist/cli/index.mjs init      # nine questions a scanner cannot answer for you
+node dist/cli/index.mjs scan      # what the code actually calls
+node dist/cli/index.mjs classify  # the proposal, with citations, for you to confirm
 ```
+
+Not on npm yet, so there is no `npx` shortcut to offer.

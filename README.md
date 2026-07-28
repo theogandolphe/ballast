@@ -9,7 +9,6 @@
 Ship AI with your papers in order.
 
 [![CI](https://github.com/Lyspo/ballast/actions/workflows/ci.yml/badge.svg)](https://github.com/Lyspo/ballast/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/ballast-cli.svg)](https://www.npmjs.com/package/ballast-cli)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 </div>
@@ -31,8 +30,15 @@ opens, describing a system that has since changed nine times.
 Ballast puts the line back on the hull.
 
 ```bash
-npx ballast-cli demo
+git clone https://github.com/Lyspo/ballast && cd ballast
+pnpm install && pnpm build
+node dist/cli/index.mjs demo
 ```
+
+> **Not on npm yet.** Everything below is written as `ballast <command>`; until the package is
+> published, that is `node dist/cli/index.mjs <command>` from a clone, or `pnpm link --global` once
+> to get the real binary. There is no `npx` one-liner to give you and this README is not going to
+> pretend there is.
 
 ## What it does
 
@@ -128,11 +134,15 @@ files get committed, and prompts embed source code.
 
 ## Install
 
+Not published to npm yet, so it installs from source:
+
 ```bash
-npm install -g ballast-cli
+git clone https://github.com/Lyspo/ballast && cd ballast
+pnpm install && pnpm build
+pnpm link --global      # optional: puts `ballast` on your PATH
 ```
 
-Requires Node 22 or later. `scan`, `check` and `demo` never call a model and need no key. `classify`
+Requires Node 22 or later and pnpm. `scan`, `check` and `demo` never call a model and need no key. `classify`
 and `generate` use `ANTHROPIC_API_KEY` — your own key, billed to you, typically a few cents per run.
 
 All four agents have been run against the live API end to end.
@@ -168,11 +178,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Lyspo/ballast@v1
+      - uses: Lyspo/ballast@main
 ```
 
-The action writes the drift report to the workflow summary and exposes a `verdict` output. Or call the
-CLI directly with `npx ballast-cli check` if you would rather not add an action.
+The action writes the drift report to the workflow summary and exposes a `verdict` output. Pin it to a
+tag once one exists; `@main` is honest about where it currently points.
 
 Exit codes: `0` clean, `1` material drift, `2` no committed baseline to check against.
 
