@@ -18,5 +18,9 @@ assets/demo-cassettes/.audit/
 # The audit log is per-run working output: it records who ran what and when,
 # which is exactly the sort of thing that should not land in a shared diff.
 # A pattern containing a slash is anchored to the repo root, so the bare
-# filename is what covers the bundled example's output directory as well.
+# filename is what covers a user's own output directory.
 audit-log.jsonl
+# The bundled example's log is the exception: the landing page cites it as the
+# source of its schema-retry count, and a citation nobody can open is not one.
+# It carries no prompt or response content, and records the repo path as '.'.
+!examples/resume-screener/ballast/audit-log.jsonl

@@ -73,7 +73,7 @@ export function registerGenerate(program: Command): void {
       let outcome: 'ok' | 'failed' = 'failed';
 
       try {
-        await audit.start({ command: 'generate', repoPath: root });
+        await audit.start({ command: 'generate', repoPath: '.' });
 
         const surface = await scanRepo(root, config, { ballastVersion: BALLAST_VERSION });
         const budget = new TokenBudget(config.agents.maxTokenBudget);

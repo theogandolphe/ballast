@@ -203,3 +203,22 @@ describe('AuditLogger', () => {
     expect(written[7]?.detail).toEqual({ outcome: 'failed', durationMs: 9000 });
   });
 });
+
+describe('the committed audit log', () => {
+  it('never records an absolute path', async () => {
+    // The log is written into the repository and cited by the landing page as
+    // the source of its retry count, so it gets committed. An absolute path
+    // would put the author's home directory in a public file — the same defect
+    // surface.json shipped with once.
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'ballast-audit-abs-'));
+    const logger = await AuditLogger.open({ outputDir: dir, sessionId: 's' });
+    await logger.start({ command: 'classify', repoPath: '.' });
+    await logger.close();
+
+    const raw = await readFile(path.join(dir, 'audit-log.jsonl'), 'utf8');
+    expect(raw).not.toContain(os.homedir());
+    expect(raw).toContain('"repoPath":"."');
+
+    await rm(dir, { recursive: true, force: true });
+  });
+});

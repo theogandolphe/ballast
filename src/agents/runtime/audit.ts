@@ -48,6 +48,13 @@ export class AuditLogger {
     );
   }
 
+  /**
+   * The audit log is written into the repository and meant to be committed, so
+   * `repoPath` is recorded relative and never as the absolute path it was
+   * invoked with. An absolute path bakes the author's home directory and
+   * username into a public file and tells a reader nothing the checkout does
+   * not already say. `surface.json` had the same defect.
+   */
   start(detail?: { command?: string; repoPath?: string }): Promise<void> {
     return this.write({ event: 'pipeline-start', detail });
   }

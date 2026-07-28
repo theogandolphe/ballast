@@ -53,7 +53,7 @@ export function registerClassify(program: Command): void {
       let outcome: 'ok' | 'failed' = 'failed';
 
       try {
-        await audit.start({ command: 'classify', repoPath: root });
+        await audit.start({ command: 'classify', repoPath: '.' });
 
         const surface = await scanRepo(root, config, { ballastVersion: BALLAST_VERSION });
         const budget = new TokenBudget(config.agents.maxTokenBudget);
