@@ -411,7 +411,10 @@ describe('buildComplianceMatrix', () => {
     const matrix = buildComplianceMatrix(classification('confirmed'), SURFACE, SYSTEM);
 
     expect(matrix.entries.length).toBeGreaterThan(0);
-    expect(matrix.knowledgeBaseVersion).toMatch(/^\d{4}\.\d{2}$/);
+    // Version and date both. The version is year and month, so on its own it
+    // cannot distinguish two corpora corrected in the same month — which is the
+    // drift this tool exists to catch, showing up in its own output.
+    expect(matrix.knowledgeBaseVersion).toMatch(/^\d{4}\.\d{2} \(as of \d{4}-\d{2}-\d{2}\)$/);
     for (const entry of matrix.entries) {
       expect(entry.citation.ref).toMatch(/^eu-ai-act:/);
       expect(entry.description).not.toBe('');

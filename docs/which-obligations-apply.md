@@ -31,7 +31,7 @@ currently online were written before 27 July 2026 and will tell you otherwise.
 
   Affects 18 provisions: AI Act Art. 6, AI Act Art. 6(3), AI Act Annex III, AI Act Art. 9, AI Act Art. 10, AI Act Art. 11, AI Act Annex IV, AI Act Art. 12, AI Act Art. 13, AI Act Art. 14, AI Act Art. 15, AI Act Art. 16, AI Act Art. 17, AI Act Art. 26, AI Act Art. 27, AI Act Art. 43, AI Act Art. 47, AI Act Art. 49.
 - **AI Act Art. 50** — Not deferred by the Digital Omnibus on AI. Article 50 applies from 2 August 2026 as originally legislated; only the Article 50(2) marking duty has a transitional period for systems already on the market.
-- **AI Act Art. 50(2)** — Applies from 2 August 2026. Systems already placed on the market before that date have until 2 December 2026 to implement marking; the Digital Omnibus shortened this transitional window from six months to roughly three.
+- **AI Act Art. 50(2)** — Applies from 2 August 2026. Systems already placed on the market before that date have until 2 December 2026 to implement marking — a three-month grace period the Digital Omnibus created. The original AI Act gave Article 50 no transition at all: the Article 111 grandfathering provisions cover high-risk and GPAI systems, not the transparency duties.
 - **AI Act Art. 53** — Applicable since 2 August 2025. Models placed on the market before that date have until 2 August 2027 to come into compliance. Commission enforcement powers over GPAI providers under Article 101 start on 2 August 2026.
 - **AI Act Art. 99** — The penalty regime has applied since 2 August 2025, except Article 101 fines on GPAI providers, which apply from 2 August 2026. The Digital Omnibus did not change the fine ceilings.
 

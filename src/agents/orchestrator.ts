@@ -1,4 +1,4 @@
-import { getProvision, KNOWLEDGE_BASE_VERSION, obligationsFor } from '../knowledge/index.js';
+import { getProvision, KNOWLEDGE_BASE_STAMP, obligationsFor } from '../knowledge/index.js';
 import type { Obligation } from '../knowledge/types.js';
 import type { RiskClassification } from '../schema/classification.js';
 import type { ComplianceMatrix, ComplianceMatrixEntry } from '../schema/compliance.js';
@@ -252,7 +252,7 @@ export function buildComplianceMatrix(
   return {
     schemaVersion: '1',
     surfaceHash: surface.surfaceHash,
-    knowledgeBaseVersion: KNOWLEDGE_BASE_VERSION,
+    knowledgeBaseVersion: KNOWLEDGE_BASE_STAMP,
     entries,
     summary,
     generatedAt: new Date().toISOString(),

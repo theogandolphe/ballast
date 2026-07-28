@@ -383,7 +383,7 @@ export const EU_AI_ACT_PROVISIONS: Provision[] = [
       'Providers of AI systems, including general-purpose AI systems, that generate synthetic audio, image, video or text must ensure the outputs are marked in a machine-readable format and detectable as artificially generated or manipulated. Technical solutions must be effective, interoperable, robust and reliable as far as technically feasible, taking account of the specificities and limitations of different content types and the state of the art. The duty does not apply where the system performs an assistive function for standard editing or does not substantially alter the input data.',
     applicableFrom: D_GENERAL,
     timelineNote:
-      'Applies from 2 August 2026. Systems already placed on the market before that date have until 2 December 2026 to implement marking; the Digital Omnibus shortened this transitional window from six months to roughly three.',
+      'Applies from 2 August 2026. Systems already placed on the market before that date have until 2 December 2026 to implement marking — a three-month grace period the Digital Omnibus created. The original AI Act gave Article 50 no transition at all: the Article 111 grandfathering provisions cover high-risk and GPAI systems, not the transparency duties.',
     sourceUrl: 'https://artificialintelligenceact.eu/article/50/',
   },
   {

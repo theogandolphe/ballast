@@ -26,6 +26,16 @@ export const KNOWLEDGE_BASE_VERSION = '2026.07';
 /** The date this content was last verified against primary sources. */
 export const AS_OF = '2026-07-28';
 
+/**
+ * Version and date together, which is what a committed artifact needs.
+ *
+ * The version is year and month, so two knowledge bases corrected in the same
+ * month share it. An artifact stamped only `2026.07` cannot be traced to the
+ * corpus that produced it, which is the drift this tool exists to catch,
+ * appearing in its own output.
+ */
+export const KNOWLEDGE_BASE_STAMP = `${KNOWLEDGE_BASE_VERSION} (as of ${AS_OF})`;
+
 const PROVISIONS: Provision[] = [...EU_AI_ACT_PROVISIONS, ...NIST_PROVISIONS];
 
 export const KNOWLEDGE_BASE: KnowledgeBase = {

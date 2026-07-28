@@ -237,13 +237,53 @@ World pinned by docs/business/brand-book.md; no staging challenger applies.
 
   .rule { height: 1px; background: var(--hull); border: 0; margin: clamp(3rem, 7vh, 4.5rem) 0 0; }
 
+
+  /* ---------- run ledger ---------- */
+
+  /* A log, not a table of features: fixed columns, one row per model call, the
+     role column doing the work a timestamp does in a real audit trail. */
+  .lg__wrap {
+    border: 1px solid var(--edge);
+    background: #081522;
+    overflow-x: auto;
+    margin: 1.5rem 0;
+    padding: 0.75rem 0;
+  }
+  .lg { list-style: none; margin: 0; padding: 0; min-width: 44rem; }
+  .lg__row {
+    display: grid;
+    grid-template-columns: 8.5rem 5.5rem 8rem 9rem minmax(0, 1fr);
+    gap: 0 1rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 2.05;
+    padding: 0 1.25rem;
+    white-space: nowrap;
+  }
+  .lg__row:hover { background: #0c1c2c; }
+  .lg__seq { color: var(--rope); }
+  .lg__hash { color: var(--rope); }
+  .lg__tok { color: var(--rope); text-align: right; }
+  .lg__act { color: var(--chalk); overflow: hidden; text-overflow: ellipsis; }
+  /* Roles are distinguished by letter-spacing and weight as well as tone, so the
+     column still reads when the colour does not. */
+  .lg__role { color: var(--chalk); font-weight: 500; }
+  .lg__role--examiner { color: var(--signal); }
+  .lg__ref { font-family: var(--mono); font-size: 0.9em; color: var(--chalk); }
+  .lg__total {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--rope);
+    margin: -0.5rem 0 1.5rem;
+  }
+
   /* ---------- closing ---------- */
 
   .install { font-family: var(--mono); font-size: 0.95rem; margin: 1.4rem 0; }
   .install code {
     display: block;
-    background: #081522;
-    border: 1px solid var(--edge);
+    background: transparent;
+    border: 1px dashed var(--edge);
     padding: 0.85rem 1.1rem;
     /* Commands wrap rather than scroll. A scroll container has to be reachable
        by keyboard; a wrapped one does not, and these are short enough to wrap
@@ -252,7 +292,13 @@ World pinned by docs/business/brand-book.md; no staging challenger applies.
     overflow-wrap: anywhere;
   }
 
-  .limits li { max-width: 66ch; margin-bottom: 0.6rem; }
+  .limits { list-style: none; margin: 0; padding: 0; }
+  .limits li {
+    max-width: 66ch;
+    margin-bottom: 1.1rem;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--hull);
+  }
 
   footer {
     border-top: 1px solid var(--hull);
@@ -340,7 +386,7 @@ ballast scan --write to record them, and re-run
 <main class="wrap">
 
   <section class="entry">
-    <p class="entry__label">01 · Scan</p>
+    <p class="entry__label">before the run · <span class="dim">ballast scan</span></p>
     <h2>It starts by reading what you actually shipped</h2>
     <p>
       Point it at a repository and it finds the AI: SDK dependencies, model identifiers, prompt
@@ -380,7 +426,7 @@ ballast scan --write to record them, and re-run
   <hr class="rule" />
 
   <section class="entry">
-    <p class="entry__label">02 · Classify</p>
+    <p class="entry__label">classify 06 · <span class="dim">pilot</span> · ac58f79bd1ff</p>
     <h2>Then it says what it cannot establish</h2>
     <p>
       Four agents run in sequence. A Surveyor reads the code and reports what it observed. A Pilot
@@ -413,7 +459,7 @@ ballast scan --write to record them, and re-run
   <hr class="rule" />
 
   <section class="entry">
-    <p class="entry__label">03 · Examine</p>
+    <p class="entry__label">generate 07 · <span class="dim">examiner</span> · 9e1cd854fa9f</p>
     <h2>An adversarial critic reads the draft before you do</h2>
     <p>
       A Drafter writes the risk assessment and model cards. Every substantive claim has to carry a
@@ -444,7 +490,7 @@ ballast scan --write to record them, and re-run
   <hr class="rule" />
 
   <section class="entry">
-    <p class="entry__label">04 · Check</p>
+    <p class="entry__label">after the run · <span class="dim">ballast check</span></p>
     <h2>And this is the part that stays installed</h2>
     <p>
       Everything above costs a few cents and runs when you ask. This runs on every pull request,
@@ -473,10 +519,72 @@ jobs:
     </p>
   </section>
 
+
+  <hr class="rule" />
+
+  <section class="entry" id="ledger">
+    <p class="entry__label">the whole run</p>
+    <h2>Twenty-one calls, and what each one did</h2>
+    <p>
+      Everything above is an excerpt from this. The transcripts are committed, so each row can be
+      checked against the cassette it came from, and this table is generated from those files rather
+      than typed out.
+    </p>
+
+    <!-- LEDGER:START -->
+    <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: the ledger scrolls
+         horizontally on narrow screens; WCAG 2.1.1 requires keyboard access to it. -->
+    <!-- biome-ignore lint/a11y/useSemanticElements: scroll container, not a landmark. -->
+    <div class="lg__wrap" tabindex="0" role="region" aria-label="Ledger of all model calls in the recorded run">
+      <ul class="lg">
+      <li class="lg__row"><span class="lg__seq">classify 00</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">a8f59fb833bb</span><span class="lg__tok">2,125 → 107</span><span class="lg__act">list_files(.) list_files(src)</span></li>
+      <li class="lg__row"><span class="lg__seq">classify 01</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">3dfde8c5788c</span><span class="lg__tok">2,390 → 253</span><span class="lg__act">read_file(src/server.ts) read_file(src/extraction.ts) read_file(src/ranking.ts) read_file(src/screening.ts) read_file(src/store.ts)</span></li>
+      <li class="lg__row"><span class="lg__seq">classify 02</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">d98f042ce7e8</span><span class="lg__tok">8,982 → 262</span><span class="lg__act">read_file(src/prompts/extraction.prompt.md) read_file(src/prompts/screening.prompt.md) read_file(README.md) grep(rankCandidatesForJob|ranking)</span></li>
+      <li class="lg__row"><span class="lg__seq">classify 03</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">7276674efc59</span><span class="lg__tok">10,190 → 157</span><span class="lg__act">read_file(ballast.config.yaml)</span></li>
+      <li class="lg__row"><span class="lg__seq">classify 04</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">120a2f7a33c7</span><span class="lg__tok">10,707 → 3,114</span><span class="lg__act">thinking</span></li>
+      <li class="lg__row"><span class="lg__seq">classify 05</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">8de5f55f83b4</span><span class="lg__tok">11,254 → 3,061</span><span class="lg__act">observed the repository</span></li>
+      <li class="lg__row"><span class="lg__seq">classify 06</span><span class="lg__role lg__role--pilot">pilot</span><span class="lg__hash">ac58f79bd1ff</span><span class="lg__tok">24,815 → 4,059</span><span class="lg__act">tier: high-risk · actor role: unclear</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 00</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">9a570fda56e3</span><span class="lg__tok">6,348 → 4,601</span><span class="lg__act">risk assessment · Resume Screener</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 01</span><span class="lg__role lg__role--examiner">examiner</span><span class="lg__hash">14321be0849d</span><span class="lg__tok">9,313 → 644</span><span class="lg__act">approve</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 02</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">aa201cb5e93c</span><span class="lg__tok">6,273 → 2,849</span><span class="lg__act">model card · claude-sonnet-4-6</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 03</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">364627e6e551</span><span class="lg__tok">9,286 → 3,543</span><span class="lg__act">model card · claude-sonnet-4-6</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 04</span><span class="lg__role lg__role--examiner">examiner</span><span class="lg__hash">42b9e2974c1e</span><span class="lg__tok">8,185 → 759</span><span class="lg__act">approve</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 05</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">39d3170846f7</span><span class="lg__tok">6,269 → 2,359</span><span class="lg__act">model card · gpt-4o (as used in src/extraction.ts:7, Resume Screener)</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 06</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">4bd276b609a0</span><span class="lg__tok">8,763 → 2,954</span><span class="lg__act">model card · gpt-4o (as used in src/extraction.ts:7, Resume Screener)</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 07</span><span class="lg__role lg__role--examiner">examiner</span><span class="lg__hash">9e1cd854fa9f</span><span class="lg__tok">7,479 → 1,091</span><span class="lg__act">revise · 2 blocking</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 08</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">723913fb00d8</span><span class="lg__tok">10,004 → 3,298</span><span class="lg__act">model card · gpt-4o</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 09</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">6a65ded92f85</span><span class="lg__tok">13,430 → 3,347</span><span class="lg__act">model card · gpt-4o</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 10</span><span class="lg__role lg__role--examiner">examiner</span><span class="lg__hash">85e2967c3dca</span><span class="lg__tok">7,926 → 629</span><span class="lg__act">approve</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 11</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">ead8a4eeb80f</span><span class="lg__tok">6,272 → 1,621</span><span class="lg__act">model card · text-embedding-3-small</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 12</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">b5d0393a72ad</span><span class="lg__tok">7,590 → 1,393</span><span class="lg__act">model card · text-embedding-3-small</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 13</span><span class="lg__role lg__role--examiner">examiner</span><span class="lg__hash">86b394f4379f</span><span class="lg__tok">5,818 → 633</span><span class="lg__act">approve</span></li>
+      </ul>
+    </div>
+
+    <p class="lg__total">21 calls · 183,419 in → 40,734 out · ~$1.16 · 4 schema retries · 5 examinations · 1 redraft</p>
+    <!-- LEDGER:END -->
+
+    <p>
+      The four schema retries are worth a sentence. Each is a model card the Drafter returned in a
+      shape the schema rejected, three problems at a time. Nothing downstream saw them: the call was
+      re-sent with the validation errors attached, and the corrected reply is what reached the
+      document. A prompt asking nicely for valid output would have produced four malformed cards and
+      no record that it had.
+    </p>
+    <p class="muted">
+      Rows <span class="lg__ref">generate 05</span> and <span class="lg__ref">06</span> show the
+      other half of that. Asked to write the card for <code>gpt-4o</code>, the model answered with
+      <code>gpt-4o (as used in src/extraction.ts:7, Resume Screener)</code> — helpful, and wrong,
+      because that string becomes a filename. The pipeline pins the identifier the caller already
+      knew and ignores the decorated one, so the file on disk is <code>gpt-4o.md</code>. The ledger
+      shows what the model said rather than what the code kept, which is the point of keeping one.
+    </p>
+  </section>
+
   <hr class="rule" />
 
   <section class="entry">
-    <p class="entry__label">05 · Run it</p>
+    <p class="entry__label">run it yourself</p>
     <h2>Two commands, no account</h2>
     <div class="install">
       <code>git clone https://github.com/Lyspo/ballast &amp;&amp; cd ballast
@@ -505,7 +613,7 @@ node dist/cli/index.mjs scan --write</code>
   <hr class="rule" />
 
   <section class="entry">
-    <p class="entry__label">06 · Limits</p>
+    <p class="entry__label">limits</p>
     <h2>What it is not</h2>
     <ul class="limits">
       <li>

@@ -56,7 +56,8 @@
     "cassettes:record": "tsx scripts/record-cassettes.ts",
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "docs:emit": "tsx scripts/emit-obligation-map.ts",
-    "generate": "pnpm schema:emit && pnpm docs:emit"
+    "generate": "pnpm schema:emit && pnpm docs:emit && pnpm ledger:emit",
+    "ledger:emit": "tsx scripts/emit-run-ledger.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",

@@ -2,7 +2,7 @@
   "ballastVersion": "0.1.0",
   "repo": {
     "root": ".",
-    "commit": "12fe2399791b37069d769844cb3baa0283c2c180",
+    "commit": "23d93024c103553c7f5787b8bb97efad8389be00",
     "branch": "main"
   },
   "findings": [
@@ -25,7 +25,7 @@
       "detector": "dependencies",
       "category": "sdk-dependency",
       "file": "package.json",
-      "line": 62,
+      "line": 63,
       "evidence": "\"@anthropic-ai/sdk\": \"^0.115.0\"",
       "sdk": "anthropic",
       "confidence": "high",
@@ -1611,7 +1611,7 @@
       "id": "1edc55593a0e8764"
     }
   ],
-  "surfaceHash": "3daf48657a45635dcce8b8116ab2464f907490334250da258c480594cd80a4d5",
+  "surfaceHash": "60066cb8870139f8cea73a561ac464083f75aad93093959e7ecefa9c73d8538d",
   "skipped": [
     {
       "path": ".DS_Store",
@@ -1715,7 +1715,7 @@
     }
   ],
   "stats": {
-    "filesScanned": 103,
-    "durationMs": 131
+    "filesScanned": 104,
+    "durationMs": 112
   }
 }
