@@ -104,6 +104,12 @@ const cost = (totals.input / 1e6) * 3 + (totals.output / 1e6) * 15;
 
 // The whole block, container included, so the summary sits outside the scroll
 // area and lines up with the prose either side of it.
+// Derived, not asserted. An earlier version hard-coded "4 schema retries · 5
+// examinations · 1 redraft" into this template; when the cassettes were
+// re-recorded those numbers silently became fiction on a page whose whole claim
+// is that its figures come from the run. Only what the transcript proves.
+const examinations = generate.filter((e) => e.role === 'examiner').length;
+
 const fragment = `<!-- biome-ignore lint/a11y/noNoninteractiveTabindex: the ledger scrolls
          horizontally on narrow screens; WCAG 2.1.1 requires keyboard access to it. -->
     <!-- biome-ignore lint/a11y/useSemanticElements: scroll container, not a landmark. -->
@@ -114,7 +120,7 @@ ${rows(generate, 'generate')}
       </ul>
     </div>
 
-    <p class="lg__total">${totals.calls} calls · ${n(totals.input)} in → ${n(totals.output)} out · ~$${cost.toFixed(2)} · 4 schema retries · 5 examinations · 1 redraft</p>`;
+    <p class="lg__total">${totals.calls} calls · ${n(totals.input)} in → ${n(totals.output)} out · ~$${cost.toFixed(2)} · ${examinations} examinations</p>`;
 
 // Inlined rather than written as a separate file: the published page has no
 // build step and no fetch, so the fragment has nowhere else to live.

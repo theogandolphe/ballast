@@ -408,101 +408,65 @@ ballast scan --write to record them, and re-run
   <hr class="rule" />
 
   <section class="entry">
-    <p class="entry__label">classify 06 · <span class="dim">pilot</span> · ac58f79bd1ff</p>
-    <h2>Then it says what it cannot establish</h2>
+    <p class="entry__label">classify 06 · <span class="dim">pilot</span></p>
+    <h2>Then it shows what its answer rests on</h2>
     <p>
       Four agents run in sequence. A Surveyor reads the code and reports what it observed. A Pilot
       classifies the system against the AI Act, citing provisions. The interesting part is not the
-      answer it gave. It is the answer it declined to give.
+      tier it assigned — it is what it did with a question the code cannot settle.
     </p>
     <p>
-      Asked whether this team is a <em>provider</em> or a <em>deployer</em>, a distinction that
-      decides which obligations attach, it returned <code>unclear</code>:
+      Asked whether this team is a <em>provider</em> or a <em>deployer</em> — a distinction that
+      decides which obligations attach — it committed to <code>provider</code>, and recorded exactly
+      what that rested on:
     </p>
     <blockquote>
       <p>
-        The evidence does not establish whether the Talent Platform team operates this system for
-        its own hiring (deployer) or supplies it as a product to other employers under its own name
-        (provider). The “Owner: Talent Platform team” and generic API design (no tenant/company
-        scoping visible in the excerpts) suggest it could be a multi-tenant SaaS product offered to
-        employer customers.
+        The system is assumed to be placed on the market as the team's own product/service (making
+        them a provider of the composed high-risk system), though the precise
+        commercial/organisational relationship between the Talent Platform team and any end-using
+        employer was not specified.
       </p>
-      <cite>Pilot agent · assets/demo-cassettes/classify.jsonl</cite>
+      <cite>Pilot agent, assumptions · assets/demo-cassettes/classify.jsonl</cite>
     </blockquote>
     <p class="muted">
-      Guessing there would have been easy and invisible. The compliance matrix is assembled from the
-      tier and the role, so a confident wrong answer produces a clean, specific, wrong obligation
-      list. Every citation the Pilot emitted resolves to a real provision: its output schema will not
-      accept a string that is not in the knowledge base, so a fabricated article number fails
-      validation instead of reaching a document.
+      The same uncertainty appears again in its open questions, phrased as the fact that would change
+      the answer. A refusal is useless to someone who needs a starting position; an unlabelled guess
+      is worse than useless. This makes the call, names the assumption under it, and says what would
+      overturn it. Every citation it emitted resolves to a real provision — seventeen of them, zero
+      unresolved — because the output schema rejects any string that is not a knowledge-base id.
     </p>
+
   </section>
 
-  <hr class="rule" />
+    <hr class="rule" />
 
   <section class="entry">
-    <p class="entry__label">generate 07 · <span class="dim">examiner</span> · 9e1cd854fa9f</p>
-    <h2>An adversarial critic reads the draft before you do</h2>
+    <p class="entry__label">generate · <span class="dim">drafter, examiner</span></p>
+    <h2>Two guards, catching different failures</h2>
     <p>
-      A Drafter writes the risk assessment and model cards. Every substantive claim has to carry a
+      A Drafter writes the risk assessment and model cards. Every substantive claim must carry a
       reference to a finding, a questionnaire answer, or a provision. Then an Examiner attacks the
-      draft, and it opens the references rather than trusting them.
+      draft, opening the references rather than trusting them.
     </p>
-    <blockquote>
-      <p>
-        The evidence cited for this claim is <code>a6d395677fdb99c4</code> (OPENAI_API_KEY env var
-        reference) and <code>34b1bea77ae3f6bb</code> (claude-sonnet-4-6 model-id) — neither finding
-        actually demonstrates the data flow from extraction output into screening input or the
-        auto-reject rule.
-      </p>
-      <cite>Examiner agent, blocking · assets/demo-cassettes/generate.jsonl</cite>
-    </blockquote>
     <p>
-      The document was sent back and redrafted. A governance document full of real finding
-      identifiers attached to the wrong sentences is exactly the artifact that survives review and
-      should not.
+      On this run the Examiner approved all four documents, with advisory notes and nothing it would
+      block on. Stated plainly rather than dressed up: the adversarial pass found nothing.
+    </p>
+    <p>
+      The schema layer did stop things. <strong>Three validation retries</strong>, each a model card
+      returned in a shape the schema rejected. Nothing downstream saw them — the call was re-sent with
+      the errors attached, and the corrected reply is what reached the document.
     </p>
     <p class="muted">
-      Objections that survive the revision budget are printed and carried into the document's open
-      questions rather than dropped. And a classification is written as <em>proposed</em> until a
-      named person accepts it. <code>generate</code> refuses to run before that.
+      Both guards exist because they catch different failures. The schema catches malformed output,
+      deterministically and for free. The Examiner catches <em>well-formed and unsupported</em>, which
+      no schema can express — and on a run where the Drafter behaves, it correctly finds nothing.
     </p>
+
   </section>
 
-  <hr class="rule" />
-
-  <section class="entry">
-    <p class="entry__label">after the run · <span class="dim">ballast check</span></p>
-    <h2>And this is the part that stays installed</h2>
-    <p>
-      Everything above costs a few cents and runs when you ask. This runs on every pull request,
-      calls no model, needs no API key, and cannot flake:
-    </p>
-    <figure>
-      <pre class="out"><span class="dim">name: AI governance
-on: pull_request
-
-jobs:
-  ballast:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: <span class="sig">Lyspo/ballast@main</span></span></pre>
-      <figcaption>
-        A deterministic diff of the current AI surface against the baseline you committed. Exit
-        codes carry meaning: <code>0</code> clean, <code>1</code> material drift, <code>2</code> no
-        baseline to check against.
-      </figcaption>
-    </figure>
-    <p class="muted">
-      Moving a prompt file does not fail your build. A new model, a new AI dependency or a new tool
-      definition does. Those change what the system is, and therefore what it owes. A check that
-      fires on every refactor gets disabled within a week, and a disabled check protects nobody.
-    </p>
-  </section>
-
-
-  <hr class="rule" />
+    <hr class="rule" />
 
   <section class="entry" id="ledger">
     <p class="entry__label">the whole run</p>
@@ -519,47 +483,37 @@ jobs:
     <!-- biome-ignore lint/a11y/useSemanticElements: scroll container, not a landmark. -->
     <div class="lg__wrap" tabindex="0" role="region" aria-label="Ledger of all model calls in the recorded run">
       <ul class="lg">
-      <li class="lg__row"><span class="lg__seq">classify 00</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">a8f59fb833bb</span><span class="lg__tok">2,125 → 107</span><span class="lg__act">list_files(.) list_files(src)</span></li>
-      <li class="lg__row"><span class="lg__seq">classify 01</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">3dfde8c5788c</span><span class="lg__tok">2,390 → 253</span><span class="lg__act">read_file(src/server.ts) read_file(src/extraction.ts) read_file(src/ranking.ts) read_file(src/screening.ts) read_file(src/store.ts)</span></li>
-      <li class="lg__row"><span class="lg__seq">classify 02</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">d98f042ce7e8</span><span class="lg__tok">8,982 → 262</span><span class="lg__act">read_file(src/prompts/extraction.prompt.md) read_file(src/prompts/screening.prompt.md) read_file(README.md) grep(rankCandidatesForJob|ranking)</span></li>
-      <li class="lg__row"><span class="lg__seq">classify 03</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">7276674efc59</span><span class="lg__tok">10,190 → 157</span><span class="lg__act">read_file(ballast.config.yaml)</span></li>
-      <li class="lg__row"><span class="lg__seq">classify 04</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">120a2f7a33c7</span><span class="lg__tok">10,707 → 3,114</span><span class="lg__act">thinking</span></li>
-      <li class="lg__row"><span class="lg__seq">classify 05</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">8de5f55f83b4</span><span class="lg__tok">11,254 → 3,061</span><span class="lg__act">observed the repository</span></li>
-      <li class="lg__row"><span class="lg__seq">classify 06</span><span class="lg__role lg__role--pilot">pilot</span><span class="lg__hash">ac58f79bd1ff</span><span class="lg__tok">24,815 → 4,059</span><span class="lg__act">tier: high-risk · actor role: unclear</span></li>
-      <li class="lg__row"><span class="lg__seq">generate 00</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">9a570fda56e3</span><span class="lg__tok">6,348 → 4,601</span><span class="lg__act">risk assessment · Resume Screener</span></li>
-      <li class="lg__row"><span class="lg__seq">generate 01</span><span class="lg__role lg__role--examiner">examiner</span><span class="lg__hash">14321be0849d</span><span class="lg__tok">9,313 → 644</span><span class="lg__act">approve</span></li>
-      <li class="lg__row"><span class="lg__seq">generate 02</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">aa201cb5e93c</span><span class="lg__tok">6,273 → 2,849</span><span class="lg__act">model card · claude-sonnet-4-6</span></li>
-      <li class="lg__row"><span class="lg__seq">generate 03</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">364627e6e551</span><span class="lg__tok">9,286 → 3,543</span><span class="lg__act">model card · claude-sonnet-4-6</span></li>
-      <li class="lg__row"><span class="lg__seq">generate 04</span><span class="lg__role lg__role--examiner">examiner</span><span class="lg__hash">42b9e2974c1e</span><span class="lg__tok">8,185 → 759</span><span class="lg__act">approve</span></li>
-      <li class="lg__row"><span class="lg__seq">generate 05</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">39d3170846f7</span><span class="lg__tok">6,269 → 2,359</span><span class="lg__act">model card · gpt-4o (as used in src/extraction.ts:7, Resume Screener)</span></li>
-      <li class="lg__row"><span class="lg__seq">generate 06</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">4bd276b609a0</span><span class="lg__tok">8,763 → 2,954</span><span class="lg__act">model card · gpt-4o (as used in src/extraction.ts:7, Resume Screener)</span></li>
-      <li class="lg__row"><span class="lg__seq">generate 07</span><span class="lg__role lg__role--examiner">examiner</span><span class="lg__hash">9e1cd854fa9f</span><span class="lg__tok">7,479 → 1,091</span><span class="lg__act">revise · 2 blocking</span></li>
-      <li class="lg__row"><span class="lg__seq">generate 08</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">723913fb00d8</span><span class="lg__tok">10,004 → 3,298</span><span class="lg__act">model card · gpt-4o</span></li>
-      <li class="lg__row"><span class="lg__seq">generate 09</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">6a65ded92f85</span><span class="lg__tok">13,430 → 3,347</span><span class="lg__act">model card · gpt-4o</span></li>
-      <li class="lg__row"><span class="lg__seq">generate 10</span><span class="lg__role lg__role--examiner">examiner</span><span class="lg__hash">85e2967c3dca</span><span class="lg__tok">7,926 → 629</span><span class="lg__act">approve</span></li>
-      <li class="lg__row"><span class="lg__seq">generate 11</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">ead8a4eeb80f</span><span class="lg__tok">6,272 → 1,621</span><span class="lg__act">model card · text-embedding-3-small</span></li>
-      <li class="lg__row"><span class="lg__seq">generate 12</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">b5d0393a72ad</span><span class="lg__tok">7,590 → 1,393</span><span class="lg__act">model card · text-embedding-3-small</span></li>
-      <li class="lg__row"><span class="lg__seq">generate 13</span><span class="lg__role lg__role--examiner">examiner</span><span class="lg__hash">86b394f4379f</span><span class="lg__tok">5,818 → 633</span><span class="lg__act">approve</span></li>
+      <li class="lg__row"><span class="lg__seq">classify 00</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">a8f59fb833bb</span><span class="lg__tok">2,125 → 215</span><span class="lg__act">list_files(.) read_file(src/extraction.ts) read_file(src/ranking.ts) read_file(src/screening.ts)</span></li>
+      <li class="lg__row"><span class="lg__seq">classify 01</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">8db33131f3e2</span><span class="lg__tok">6,909 → 308</span><span class="lg__act">list_files(src) read_file(src/prompts/extraction.prompt.md) read_file(src/prompts/screening.prompt.md) read_file(README.md) read_file(ballast.config.yaml)</span></li>
+      <li class="lg__row"><span class="lg__seq">classify 02</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">396f321232fe</span><span class="lg__tok">8,573 → 139</span><span class="lg__act">read_file(src/server.ts) read_file(src/store.ts)</span></li>
+      <li class="lg__row"><span class="lg__seq">classify 03</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">b251a3c0740f</span><span class="lg__tok">10,561 → 107</span><span class="lg__act">grep(rankCandidatesForJob|ranking)</span></li>
+      <li class="lg__row"><span class="lg__seq">classify 04</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">a5665cbc0e30</span><span class="lg__tok">10,698 → 94</span><span class="lg__act">grep(console\.|logger|log\()</span></li>
+      <li class="lg__row"><span class="lg__seq">classify 05</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">0ebd184f0e3c</span><span class="lg__tok">10,841 → 3,151</span><span class="lg__act">thinking</span></li>
+      <li class="lg__row"><span class="lg__seq">classify 06</span><span class="lg__role lg__role--surveyor">surveyor</span><span class="lg__hash">f6766de8e5d3</span><span class="lg__tok">11,388 → 3,152</span><span class="lg__act">observed the repository</span></li>
+      <li class="lg__row"><span class="lg__seq">classify 07</span><span class="lg__role lg__role--pilot">pilot</span><span class="lg__hash">f79d87205b6f</span><span class="lg__tok">24,887 → 3,888</span><span class="lg__act">tier: high-risk · actor role: provider</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 00</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">5ae5bf2ad244</span><span class="lg__tok">6,198 → 5,484</span><span class="lg__act">risk assessment · Resume Screener</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 01</span><span class="lg__role lg__role--examiner">examiner</span><span class="lg__hash">aea098250e29</span><span class="lg__tok">10,149 → 601</span><span class="lg__act">approve</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 02</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">1304bbe5e8a0</span><span class="lg__tok">6,123 → 2,920</span><span class="lg__act">model card · claude-sonnet-4-6</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 03</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">28ed97d01daf</span><span class="lg__tok">9,188 → 3,570</span><span class="lg__act">model card · claude-sonnet-4-6</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 04</span><span class="lg__role lg__role--examiner">examiner</span><span class="lg__hash">edb33a2edaa9</span><span class="lg__tok">8,051 → 674</span><span class="lg__act">approve</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 05</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">8bf4b457cd25</span><span class="lg__tok">6,119 → 1,935</span><span class="lg__act">model card · gpt-4o (via OpenAI API, src/extraction.ts:7)</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 06</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">69531e1ae088</span><span class="lg__tok">8,156 → 2,764</span><span class="lg__act">model card · gpt-4o (via OpenAI API, src/extraction.ts:7)</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 07</span><span class="lg__role lg__role--examiner">examiner</span><span class="lg__hash">882957479137</span><span class="lg__tok">7,128 → 1,007</span><span class="lg__act">approve</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 08</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">bfcfe56a654d</span><span class="lg__tok">6,122 → 1,882</span><span class="lg__act">model card · text-embedding-3-small</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 09</span><span class="lg__role lg__role--drafter">drafter</span><span class="lg__hash">1acbdc68db16</span><span class="lg__tok">8,150 → 2,381</span><span class="lg__act">model card · text-embedding-3-small</span></li>
+      <li class="lg__row"><span class="lg__seq">generate 10</span><span class="lg__role lg__role--examiner">examiner</span><span class="lg__hash">40a0d4367ac1</span><span class="lg__tok">6,809 → 509</span><span class="lg__act">approve</span></li>
       </ul>
     </div>
 
-    <p class="lg__total">21 calls · 183,419 in → 40,734 out · ~$1.16 · 4 schema retries · 5 examinations · 1 redraft</p>
+    <p class="lg__total">19 calls · 168,175 in → 34,781 out · ~$1.03 · 4 examinations</p>
     <!-- LEDGER:END -->
 
     <p>
-      The four schema retries are worth a sentence. Each is a model card the Drafter returned in a
-      shape the schema rejected, three problems at a time. Nothing downstream saw them: the call was
-      re-sent with the validation errors attached, and the corrected reply is what reached the
-      document. A prompt asking nicely for valid output would have produced four malformed cards and
-      no record that it had.
-    </p>
-    <p class="muted">
-      Rows <span class="lg__ref">generate 05</span> and <span class="lg__ref">06</span> show the
-      other half of that. Asked to write the card for <code>gpt-4o</code>, the model answered with
-      <code>gpt-4o (as used in src/extraction.ts:7, Resume Screener)</code> — helpful, and wrong,
-      because that string becomes a filename. The pipeline pins the identifier the caller already
-      knew and ignores the decorated one, so the file on disk is <code>gpt-4o.md</code>. The ledger
-      shows what the model said rather than what the code kept, which is the point of keeping one.
+      Three schema retries do not appear above, because the cassette records what the model returned
+      and a retry is the pipeline's response to it. They are in the audit log this run wrote: each is
+      a model card the Drafter returned in a shape the schema rejected, re-sent with the validation
+      errors attached, the corrected reply being what reached the document. A prompt asking nicely for
+      well-formed output would have produced three malformed cards and no record that it had.
     </p>
   </section>
 
