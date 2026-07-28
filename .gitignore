@@ -11,5 +11,9 @@ coverage/
 # never to open it, and the assertion needs the file to exist.
 !test/fixtures/repos/adversarial/.env
 
+# The recorder writes an audit log beside the cassettes. It is a byproduct of
+# recording, not an artifact anyone should read — the shipped cassettes are.
+assets/demo-cassettes/.audit/
+
 # Live-recorded working output. Committed cassettes live in assets/ and test/.
 /ballast/audit-log.jsonl

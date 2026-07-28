@@ -11,24 +11,31 @@ Every product in this category can be placed on two questions, and the pair expl
 **Where does it live?** A hosted platform that describes AI systems from the outside — or inside the repository, alongside the code it describes.
 
 ```
-                     in-repo / CLI
-                           │
-    Systima Comply ●       │
-    AIR Blackbox ●  BALLAST│
-    Regula ●     ●         │        (Giskard leans here,
-    Warden ●   mcp-eu-     │         but tests behaviour,
-             ai-act ●      │         not governance artifacts)
-                           │              ●
-  engineering ─────────────┼───────────────────────── compliance
-  buyer                    │                            buyer
-                           │
-      Fairlearn ●          │   ● Credo AI   ● Holistic AI
-      AIF360   ●           │   ● Modulos    ● OneTrust
-                  Vanta ●  │   ● IBM watsonx.governance
-                  Drata ●  │   ● Mitratech  ● ServiceNow  ● Truyo
-                           │
-                      platform / SaaS
+                         in-repo / CLI / library
+                                    │
+   Systima Comply ●                 │
+   AIR Blackbox   ●                 │
+   Regula         ●                 │
+   Warden         ●                 │
+   mcp-eu-ai-act  ●                 │
+   Giskard        ●                 │   This quadrant is empty, and
+   Fairlearn      ●                 │   not by accident: nobody has
+   AIF360         ●                 │   sold an in-repo tool to a
+                        BALLAST ●   │   compliance buyer.
+                                    │
+ engineering ───────────────────────┼─────────────────────────── compliance
+ buyer                              │                                 buyer
+                                    │
+                                    │  ● Credo AI      ● Holistic AI
+                       Vanta ●      │  ● Modulos       ● OneTrust
+                       Drata ●      │  ● IBM watsonx.governance
+                                    │  ● Mitratech     ● ServiceNow
+                                    │  ● Truyo
+                                    │
+                             platform / SaaS
 ```
+
+Two things the picture makes obvious. The upper-left is crowded — Ballast sits inside a cluster, not beside an empty space. And the upper-right is bare, which is the buyer gap drawn rather than argued: Ballast's revenue plan requires walking a product from the left of that axis to the right, and the diagram contains no example of anyone having done it.
 
 ## We are late to the upper-left quadrant
 

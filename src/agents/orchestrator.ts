@@ -174,6 +174,7 @@ async function withExaminer<T>(
       documentKind,
       draft: current,
       surface: ctx.surface,
+      system: ctx.system,
       classification: ctx.classification,
       survey: ctx.survey,
       transport: deps.transport,

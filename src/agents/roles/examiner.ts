@@ -1,6 +1,7 @@
 import type Anthropic from '@anthropic-ai/sdk';
 import type { RiskClassification } from '../../schema/classification.js';
 import { ExaminerReport } from '../../schema/documents.js';
+import type { SystemContext } from '../../schema/manifest.js';
 import type { AISurface } from '../../schema/surface.js';
 import { EXAMINER_PROMPT_VERSION, EXAMINER_SYSTEM } from '../prompts/examiner.js';
 import type { AuditLogger } from '../runtime/audit.js';
@@ -13,6 +14,15 @@ export interface ExaminerOptions {
   documentKind: string;
   draft: unknown;
   surface: AISurface;
+  /**
+   * The questionnaire answers. The Drafter is told it may cite these as
+   * `config:<field>`, so the Examiner has to see them too — a critic judging
+   * against a smaller evidence set than the writer was given will call true
+   * statements fabricated, which costs a revision and pressures the Drafter to
+   * delete something correct. A live run did exactly that before this was
+   * passed through.
+   */
+  system: SystemContext;
   classification: RiskClassification;
   survey: SurveyorReport;
   transport: ModelTransport;
@@ -32,6 +42,11 @@ ${JSON.stringify(opts.draft, null, 2)}
 
 Findings:
 ${opts.surface.findings.map((f) => `${f.id}  [${f.category}, ${f.confidence}]  ${f.file}${f.line ? `:${f.line}` : ''}  ${f.evidence.slice(0, 100)}`).join('\n')}
+
+Configuration answers, citable as \`config:<field>\`:
+${Object.entries(opts.system)
+  .map(([k, v]) => `config:${k} = ${Array.isArray(v) ? v.join(', ') : String(v)}`)
+  .join('\n')}
 
 # Confirmed classification
 

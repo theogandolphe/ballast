@@ -304,6 +304,29 @@ describe('runGeneratePipeline', () => {
     );
   });
 
+  it('shows the Examiner the same config answers the Drafter may cite', async () => {
+    // The Drafter is told it may cite `config:<field>`. A live run had the
+    // Examiner flag one of those citations as fabricated, correctly, because
+    // its own brief listed only findings. A critic judging against a smaller
+    // evidence set than the writer was given accuses true statements of being
+    // invented, spends a revision doing it, and pressures the Drafter into
+    // deleting something correct.
+    const transport = new ScriptedTransport({
+      drafter: [DRAFT_ASSESSMENT, MODEL_CARD],
+      examiner: [APPROVE],
+    });
+
+    await runGeneratePipeline(deps(transport), input());
+
+    const examinerBrief = JSON.stringify(
+      transport.requests.find((r) => r.role === 'examiner')?.messages ?? [],
+    );
+
+    expect(examinerBrief).toContain('config:decisionImpact = automated-decision');
+    expect(examinerBrief).toContain('config:userFacing = false');
+    expect(examinerBrief).toContain('config:domain = employment');
+  });
+
   it('does not clutter the document with advisory objections', async () => {
     const transport = new ScriptedTransport({
       drafter: [DRAFT_ASSESSMENT, MODEL_CARD],
