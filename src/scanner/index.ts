@@ -74,7 +74,11 @@ export async function scanRepo(
 
   return {
     ballastVersion: opts.ballastVersion,
-    repo: { root: absoluteRoot, ...(await readGitInfo(absoluteRoot)) },
+    // '.' rather than the absolute path. `surface.json` is meant to be
+    // committed, and an absolute path bakes the author's home directory and
+    // username into a public file while telling a reader nothing they cannot
+    // get from the checkout they are already standing in.
+    repo: { root: '.', ...(await readGitInfo(absoluteRoot)) },
     findings,
     // Findings and nothing else. A newer Ballast, a different clock or a
     // slower machine must not look like a change to the AI surface.

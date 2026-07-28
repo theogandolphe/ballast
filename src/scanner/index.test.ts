@@ -1,3 +1,4 @@
+import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -195,5 +196,19 @@ describe('the determinism contract', () => {
     const ids = surface.findings.map((f) => f.id);
 
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe('scanRepo and the committed surface', () => {
+  it('never records an absolute path in a file meant to be committed', async () => {
+    // surface.json goes into the repository. Baking in the author's home
+    // directory leaks a username and a directory layout into a public file and
+    // tells a reader nothing the checkout does not already say.
+    const surface = await scanRepo(fixture('js-openai-app'), DEFAULT_CONFIG, {
+      ballastVersion: 'test',
+    });
+
+    expect(surface.repo.root).toBe('.');
+    expect(JSON.stringify(surface)).not.toContain(homedir());
   });
 });

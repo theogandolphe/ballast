@@ -1,7 +1,7 @@
 {
   "ballastVersion": "0.1.0",
   "repo": {
-    "root": "/Users/theogandolphe/dev/Business-project/examples/resume-screener"
+    "root": "."
   },
   "findings": [
     {
@@ -250,6 +250,6 @@
   "skipped": [],
   "stats": {
     "filesScanned": 12,
-    "durationMs": 39
+    "durationMs": 36
   }
 }

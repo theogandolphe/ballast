@@ -8,7 +8,7 @@ attach to the thing we built, and how long have we got. The answer turns on a ha
 the system — whether people interact with it, whether it decides something about a person, and whether
 you built the model or are calling someone else's.
 
-This page is generated from the same data [Ballast](https://github.com/theogandolphe/ballast) uses to
+This page is generated from the same data [Ballast](https://github.com/Lyspo/ballast) uses to
 classify a codebase. If it is wrong, the tool is wrong in the same way, and one edit fixes both.
 
 ## The dates

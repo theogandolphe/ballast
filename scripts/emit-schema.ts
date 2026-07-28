@@ -17,7 +17,7 @@ const out = path.join(repoRoot, 'ballast.schema.json');
 
 const schema = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
-  $id: 'https://raw.githubusercontent.com/theogandolphe/ballast/main/ballast.schema.json',
+  $id: 'https://raw.githubusercontent.com/Lyspo/ballast/main/ballast.schema.json',
   title: 'Ballast AI Manifest',
   description:
     'The declared AI surface of a repository: models, SDK dependencies, prompts, ' +

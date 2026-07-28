@@ -8,7 +8,7 @@
 
 Ship AI with your papers in order.
 
-[![CI](https://github.com/theogandolphe/ballast/actions/workflows/ci.yml/badge.svg)](https://github.com/theogandolphe/ballast/actions/workflows/ci.yml)
+[![CI](https://github.com/Lyspo/ballast/actions/workflows/ci.yml/badge.svg)](https://github.com/Lyspo/ballast/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/ballast-cli.svg)](https://www.npmjs.com/package/ballast-cli)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -168,7 +168,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: theogandolphe/ballast@v1
+      - uses: Lyspo/ballast@v1
 ```
 
 The action writes the drift report to the workflow summary and exposes a `verdict` output. Or call the
