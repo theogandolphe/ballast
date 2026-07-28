@@ -2,7 +2,7 @@
   "ballastVersion": "0.1.0",
   "repo": {
     "root": ".",
-    "commit": "ea05dc35c74a3fa7c5c0f10dbb97b61a04dacdf8",
+    "commit": "e332cc4c5980b75c9c97f3d2b8c8d03495524ca9",
     "branch": "main"
   },
   "findings": [
@@ -1634,6 +1634,10 @@
       "reason": "lockfile (present, body not parsed)"
     },
     {
+      "path": "site/.vercel",
+      "reason": "ignored by .gitignore"
+    },
+    {
       "path": "src/agents/orchestrator.test.ts",
       "reason": "excluded by scan.exclude"
     },
@@ -1704,10 +1708,14 @@
     {
       "path": "test/integration/lifecycle.test.ts",
       "reason": "excluded by scan.exclude"
+    },
+    {
+      "path": "test/workflows.test.ts",
+      "reason": "excluded by scan.exclude"
     }
   ],
   "stats": {
-    "filesScanned": 97,
-    "durationMs": 133
+    "filesScanned": 103,
+    "durationMs": 134
   }
 }

@@ -1,0 +1,516 @@
+<!doctype html>
+<!--
+DIRECTION CONTRACT
+
+THESIS: This page is the record of one real run, read top to bottom, not a pitch with
+screenshots. It refuses the category default — hero, three feature cards, logo wall — because
+every competitor can restate a feature and none can show an agent declining to guess.
+
+OWN-WORLD: Ink-navy ground, chalk text, hairline hull rules, one signal-orange load line per
+viewport and never on ornament. IBM Plex Mono for anything the tool actually emitted, Plex Sans
+for prose. Plotted line work, no fills, no shadows, no nautical kitsch.
+
+STORY: An engineer arrives asked whether their feature is compliant. They watch a scan find 22
+things, a classifier refuse to answer a question it could not establish, and a critic open two
+citations and find they do not support the claim. They leave to read the repository.
+
+FIRST VIEWPORT: Mark at 88px top-left of a centred column; wordmark and tagline under it; one
+sentence of what it is; two actions. The load line runs full-bleed across the fold and draws
+itself once, left to right. Primary action sits immediately above that line.
+
+FORM: Audit trail — candidate 7 of 7 on my ordered list, the least category-default and the only
+one built on evidence a competitor cannot copy. Surface seed key fbe969c9, assigned index 7.
+World pinned by docs/business/brand-book.md; no staging challenger applies.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ballast · compliance-as-code for AI systems</title>
+<meta name="description" content="An open-source CLI that scans your repository for its AI surface, classifies it against the EU AI Act, drafts the governance documents, and fails CI when the code and the paperwork disagree." />
+<link rel="icon" href="/mark.svg" type="image/svg+xml" />
+<meta property="og:title" content="Ballast — ship AI with your papers in order" />
+<meta property="og:description" content="Governance documents derived from your code and verified in CI. Open source, MIT." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0b1b2b;
+    --hull: #132d45;
+    --signal: #f25c1f;
+    --chalk: #f4f1ea;
+    --rope: #8a8272;
+    --alarm: #b3261e;
+    --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    --col: 68rem;
+    --step: 1.5rem;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--chalk);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: var(--col); margin: 0 auto; padding: 0 var(--step); }
+
+  a { color: var(--chalk); text-underline-offset: 3px; text-decoration-color: var(--rope); }
+  a:hover { text-decoration-color: var(--signal); }
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+  }
+
+  /* ---------- masthead ---------- */
+
+  header {
+    padding: clamp(2.5rem, 8vh, 5rem) 0 0;
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+  @media (max-width: 900px) { header { grid-template-columns: 1fr; } }
+
+  /* The proof sits in the first viewport, not three scrolls down. */
+  .fold-proof { align-self: end; }
+  .fold-proof .out { margin: 0; }
+  @media (max-width: 900px) { .fold-proof { align-self: start; } }
+
+  .mark { display: block; width: 88px; height: 88px; color: var(--chalk); }
+  .mark .load { color: var(--signal); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mark .load-inner {
+      stroke-dasharray: 16;
+      stroke-dashoffset: 16;
+      animation: draw 420ms cubic-bezier(0.16, 1, 0.3, 1) 180ms forwards;
+    }
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  .wordmark {
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: clamp(2.6rem, 8vw, 4rem);
+    letter-spacing: 0.02em;
+    margin: 1.6rem 0 0;
+    line-height: 1;
+  }
+
+  .tagline {
+    font-family: var(--mono);
+    color: var(--signal);
+    font-size: clamp(0.95rem, 2.4vw, 1.1rem);
+    letter-spacing: 0.02em;
+    margin: 0.9rem 0 0;
+  }
+
+  .lede {
+    font-size: clamp(1.15rem, 2.6vw, 1.4rem);
+    line-height: 1.5;
+    max-width: 38ch;
+    margin: 2.2rem 0 0;
+    color: var(--chalk);
+  }
+
+  .lede em { font-style: normal; color: var(--signal); }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 2.4rem 0 3rem; }
+
+  .btn {
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    text-decoration: none;
+    padding: 0.7rem 1.15rem;
+    border: 1px solid var(--hull);
+    color: var(--chalk);
+    background: transparent;
+    transition: border-color 140ms ease-out, color 140ms ease-out;
+  }
+  .btn:hover { border-color: var(--rope); }
+  .btn--primary { border-color: var(--signal); color: var(--signal); }
+  .btn--primary:hover { border-color: var(--signal); background: var(--signal); color: var(--ink); }
+
+  /* The load line. Full-bleed hairline; the orange run reaches the edge of the
+     reading column and stops — the mark says how far, not how much. */
+  .loadline { position: relative; height: 1px; background: var(--hull); margin-top: 2.5rem; }
+  .loadline::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(46%, calc(50% + var(--col) / 2 - 34rem));
+    min-width: 8rem;
+    background: var(--signal);
+    transform-origin: left;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .loadline::after { animation: extend 620ms cubic-bezier(0.16, 1, 0.3, 1) 260ms both; }
+  }
+  @keyframes extend { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  /* ---------- record entries ---------- */
+
+  main { padding: 0 0 2rem; }
+
+  .entry { padding: clamp(3rem, 7vh, 4.5rem) 0 0; }
+
+  .entry__label {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--rope);
+    margin: 0 0 0.9rem;
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 4vw, 2.1rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin: 0 0 1rem;
+    max-width: 26ch;
+    font-weight: 600;
+  }
+
+  .entry p { max-width: 68ch; margin: 0 0 1rem; }
+  .muted { color: var(--rope); }
+
+  /* Verbatim tool output. Monospace here is the artifact, not a costume. */
+  .out {
+    font-family: var(--mono);
+    font-size: 0.83rem;
+    line-height: 1.7;
+    background: #081522;
+    border: 1px solid var(--hull);
+    padding: 1.1rem 1.25rem;
+    overflow-x: auto;
+    margin: 1.5rem 0;
+    white-space: pre;
+    color: var(--chalk);
+  }
+  .out .dim { color: var(--rope); }
+  .out .sig { color: var(--signal); }
+  .out .red { color: #e2695f; }
+
+  figure { margin: 1.5rem 0; }
+  figcaption {
+    font-size: 0.85rem;
+    color: var(--rope);
+    margin-top: 0.6rem;
+    max-width: 68ch;
+  }
+
+  /* A quoted agent. The rule is a hairline; the speaker is named. */
+  blockquote {
+    margin: 1.5rem 0;
+    padding: 0 0 0 1.25rem;
+    border-left: 1px solid var(--hull);
+    max-width: 62ch;
+  }
+  blockquote p { font-size: 1.02rem; }
+  blockquote cite {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-style: normal;
+    color: var(--rope);
+    margin-top: 0.7rem;
+  }
+
+  .rule { height: 1px; background: var(--hull); border: 0; margin: clamp(3rem, 7vh, 4.5rem) 0 0; }
+
+  /* ---------- closing ---------- */
+
+  .install { font-family: var(--mono); font-size: 0.95rem; margin: 1.4rem 0; }
+  .install code {
+    display: block;
+    background: #081522;
+    border: 1px solid var(--hull);
+    padding: 0.85rem 1.1rem;
+    overflow-x: auto;
+  }
+
+  .limits li { max-width: 66ch; margin-bottom: 0.6rem; }
+
+  footer {
+    border-top: 1px solid var(--hull);
+    margin-top: clamp(3rem, 8vh, 5rem);
+    padding: 2rem 0 3.5rem;
+    font-family: var(--mono);
+    font-size: 0.83rem;
+    color: var(--rope);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.6rem;
+    align-items: baseline;
+  }
+  footer a { color: var(--rope); }
+  footer a:hover { color: var(--chalk); }
+  footer .spacer { flex: 1 1 auto; }
+
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    .out { font-size: 0.72rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+    <!-- 24-unit grid, 2-unit stroke. Circle 16u; line extends 4u past each side.
+         The segment inside the circle is the load line and is the only orange. -->
+    <svg class="mark" viewBox="0 0 24 24" role="img" aria-label="Ballast">
+      <title>Ballast</title>
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+        <circle cx="12" cy="12" r="8" />
+        <line x1="0" y1="12" x2="4" y2="12" />
+        <line x1="20" y1="12" x2="24" y2="12" />
+      </g>
+      <g class="load" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+        <line class="load-inner" x1="4" y1="12" x2="20" y2="12" />
+      </g>
+    </svg>
+
+    <h1 class="wordmark">ballast</h1>
+    <p class="tagline">Ship AI with your papers in order.</p>
+
+    <p class="lede">
+      An open-source CLI that derives your AI governance documents from the code itself,
+      then <em>fails the build</em> when the two stop agreeing.
+    </p>
+
+    <div class="actions">
+      <a class="btn btn--primary" href="https://github.com/Lyspo/ballast">Read the source</a>
+      <a class="btn" href="https://github.com/Lyspo/ballast/blob/main/docs/example-run.md">See a real run</a>
+    </div>
+    </div>
+
+    <div class="fold-proof">
+      <pre class="out"><span class="dim">$</span> ballast check .
+
+<span class="red">Governance drift — 1 material change</span>
+
+  <span class="red">!</span> New model gpt-4o-mini is called but not declared.
+    src/screening.ts:133
+
+<span class="dim">──────────────────────────────────────────────</span>
+The AI surface of this repository changed without
+the manifest being updated. Review the changes,
+then run <span class="sig">ballast scan --write</span> to record them,
+and re-run <span class="sig">ballast classify</span>.
+
+<span class="dim">exit 1</span></pre>
+    </div>
+  </header>
+</div>
+
+<div class="loadline" aria-hidden="true"></div>
+
+<main class="wrap">
+
+  <section class="entry">
+    <p class="entry__label">01 · Scan</p>
+    <h2>It starts by reading what you actually shipped</h2>
+    <p>
+      Point it at a repository and it finds the AI: SDK dependencies, model identifiers, prompt
+      files, tool definitions, the credentials each one expects. No configuration, no API key,
+      nothing to sign up to.
+    </p>
+    <figure>
+      <pre class="out"><span class="dim">$</span> ballast scan examples/resume-screener
+
+<span class="dim">── Models ───────────────────────────────────────────────</span>
+  <span class="sig">gpt-4o</span>                  src/extraction.ts:7
+  <span class="sig">text-embedding-3-small</span>  src/ranking.ts:7
+  <span class="sig">claude-sonnet-4-6</span>       src/screening.ts:9
+
+<span class="dim">── Tool definitions ─────────────────────────────────────</span>
+  parameters: {                          src/extraction.ts:35
+  input_schema: {                        src/screening.ts:64
+
+<span class="dim">─────────────────────────────────────────────────────────</span>
+22 findings across 7 files   <span class="dim">surface 50ab968c8fed</span>
+1 finding marked low confidence — heuristic matches worth a look.</pre>
+      <figcaption>
+        Verbatim output. The example is a 300-line Express service that scores job applications. Under
+        Annex III of the EU AI Act that makes it a high-risk system, whether or not anyone involved
+        considered the question.
+      </figcaption>
+    </figure>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="entry">
+    <p class="entry__label">02 · Classify</p>
+    <h2>Then it says what it cannot establish</h2>
+    <p>
+      Four agents run in sequence. A Surveyor reads the code and reports what it observed. A Pilot
+      classifies the system against the AI Act, citing provisions. The interesting part is not the
+      answer it gave. It is the answer it declined to give.
+    </p>
+    <p>
+      Asked whether this team is a <em>provider</em> or a <em>deployer</em>, a distinction that
+      decides which obligations attach, it returned <code>unclear</code>:
+    </p>
+    <blockquote>
+      <p>
+        The evidence does not establish whether the Talent Platform team operates this system for
+        its own hiring (deployer) or supplies it as a product to other employers under its own name
+        (provider). The “Owner: Talent Platform team” and generic API design (no tenant/company
+        scoping visible in the excerpts) suggest it could be a multi-tenant SaaS product offered to
+        employer customers.
+      </p>
+      <cite>Pilot agent · assets/demo-cassettes/classify.jsonl</cite>
+    </blockquote>
+    <p class="muted">
+      Guessing there would have been easy and invisible. The compliance matrix is assembled from the
+      tier and the role, so a confident wrong answer produces a clean, specific, wrong obligation
+      list. Every citation the Pilot emitted resolves to a real provision: its output schema will not
+      accept a string that is not in the knowledge base, so a fabricated article number fails
+      validation instead of reaching a document.
+    </p>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="entry">
+    <p class="entry__label">03 · Examine</p>
+    <h2>An adversarial critic reads the draft before you do</h2>
+    <p>
+      A Drafter writes the risk assessment and model cards. Every substantive claim has to carry a
+      reference to a finding, a questionnaire answer, or a provision. Then an Examiner attacks the
+      draft, and it opens the references rather than trusting them.
+    </p>
+    <blockquote>
+      <p>
+        The evidence cited for this claim is <code>a6d395677fdb99c4</code> (OPENAI_API_KEY env var
+        reference) and <code>34b1bea77ae3f6bb</code> (claude-sonnet-4-6 model-id) — neither finding
+        actually demonstrates the data flow from extraction output into screening input or the
+        auto-reject rule.
+      </p>
+      <cite>Examiner agent, blocking · assets/demo-cassettes/generate.jsonl</cite>
+    </blockquote>
+    <p>
+      The document was sent back and redrafted. A governance document full of real finding
+      identifiers attached to the wrong sentences is exactly the artifact that survives review and
+      should not.
+    </p>
+    <p class="muted">
+      Objections that survive the revision budget are printed and carried into the document's open
+      questions rather than dropped. And a classification is written as <em>proposed</em> until a
+      named person accepts it. <code>generate</code> refuses to run before that.
+    </p>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="entry">
+    <p class="entry__label">04 · Check</p>
+    <h2>And this is the part that stays installed</h2>
+    <p>
+      Everything above costs a few cents and runs when you ask. This runs on every pull request,
+      calls no model, needs no API key, and cannot flake:
+    </p>
+    <figure>
+      <pre class="out"><span class="dim">name: AI governance
+on: pull_request
+
+jobs:
+  ballast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: <span class="sig">Lyspo/ballast@v1</span></span></pre>
+      <figcaption>
+        A deterministic diff of the current AI surface against the baseline you committed. Exit
+        codes carry meaning: <code>0</code> clean, <code>1</code> material drift, <code>2</code> no
+        baseline to check against.
+      </figcaption>
+    </figure>
+    <p class="muted">
+      Moving a prompt file does not fail your build. A new model, a new AI dependency or a new tool
+      definition does. Those change what the system is, and therefore what it owes. A check that
+      fires on every refactor gets disabled within a week, and a disabled check protects nobody.
+    </p>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="entry">
+    <p class="entry__label">05 · Run it</p>
+    <h2>Two commands, no account</h2>
+    <div class="install">
+      <code>npx ballast-cli demo</code>
+    </div>
+    <p class="muted">
+      Runs against a bundled example. Needs nothing. Then, on your own repository:
+    </p>
+    <div class="install">
+      <code>npx ballast-cli init &amp;&amp; npx ballast-cli scan --write</code>
+    </div>
+    <p class="muted">
+      <code>scan</code>, <code>check</code> and <code>demo</code> never call a model.
+      <code>classify</code> and <code>generate</code> use your own Anthropic key and print what the
+      run cost when they finish.
+    </p>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="entry">
+    <p class="entry__label">06 · Limits</p>
+    <h2>What it is not</h2>
+    <ul class="limits">
+      <li>
+        <strong>This is not legal advice</strong>, and Ballast never says you are compliant. It
+        reports what it found and which provisions appear to apply, so that the conversation with
+        someone who does give legal advice starts from facts about your code.
+      </li>
+      <li>
+        It reads source and a questionnaire. It cannot see your production behaviour, training data,
+        evaluation results or operational process, and it says so in the documents it writes rather
+        than writing around the gap.
+      </li>
+      <li>
+        <strong>It is not first.</strong> Systima Comply, AIR Blackbox, Regula and others already
+        scan code against the AI Act, and at least one detects frameworks with a real AST where
+        Ballast uses line matching. What differs here is what happens after the scan.
+      </li>
+      <li>
+        Pre-1.0, one maintainer, no users and no revenue. The
+        <a href="https://github.com/Lyspo/ballast/blob/main/docs/business/competitive-analysis.md">competitive
+        analysis</a> in the repository argues all of this against itself.
+      </li>
+    </ul>
+  </section>
+
+</main>
+
+<div class="wrap">
+  <footer>
+    <span>MIT</span>
+    <a href="https://github.com/Lyspo/ballast">github.com/Lyspo/ballast</a>
+    <a href="https://github.com/Lyspo/ballast/blob/main/docs/which-obligations-apply.md">Which obligations apply</a>
+    <span class="spacer"></span>
+    <span>Knowledge base 2026.07</span>
+  </footer>
+</div>
+
+</body>
+</html>
