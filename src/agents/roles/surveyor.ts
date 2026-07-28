@@ -101,6 +101,22 @@ export interface SurveyorOptions {
   audit: AuditLogger;
   model: string;
   maxTurns: number;
+  /**
+   * Ballast's own output directory, hidden from the agent's tools.
+   *
+   * Two reasons, and the first is the serious one. A repository that has run
+   * Ballast before contains a risk assessment and a classification about the
+   * very system being surveyed. An agent that reads them is not observing the
+   * code any more, it is rediscovering an earlier model's conclusions and
+   * reporting them back as fresh evidence — the Examiner downstream has no way
+   * to tell the difference, and each run would harden the last run's guesses
+   * into fact.
+   *
+   * The second is practical: it keeps a recorded session replayable after its
+   * own output has been committed, which is exactly what the tool asks users
+   * to do.
+   */
+  outputDir?: string;
 }
 
 /**
@@ -114,6 +130,7 @@ export interface SurveyorOptions {
  */
 export async function runSurveyor(opts: SurveyorOptions): Promise<SurveyorReport> {
   const { root, surface, transport, audit, model, maxTurns } = opts;
+  const hidden = hiddenNames(opts.outputDir);
 
   const messages: Anthropic.MessageParam[] = [{ role: 'user', content: buildBrief(surface) }];
 
@@ -139,7 +156,7 @@ export async function runSurveyor(opts: SurveyorOptions): Promise<SurveyorReport
     const results: Anthropic.ToolResultBlockParam[] = [];
     for (const use of toolUses) {
       const startedAt = performance.now();
-      const output = await runTool(root, use);
+      const output = await runTool(root, use, hidden);
       await audit.logToolCall({
         role: 'surveyor',
         tool: use.name,
@@ -191,17 +208,21 @@ ${inventory}
 Read the code around these findings and establish how the system actually behaves. Use the tools; do not guess.`;
 }
 
-async function runTool(root: string, use: Anthropic.ToolUseBlock): Promise<string> {
+async function runTool(
+  root: string,
+  use: Anthropic.ToolUseBlock,
+  hidden: string[],
+): Promise<string> {
   const input = use.input as Record<string, unknown>;
 
   try {
     switch (use.name) {
       case 'list_files':
-        return await listFiles(root, String(input.dir ?? '.'));
+        return await listFiles(root, String(input.dir ?? '.'), hidden);
       case 'read_file':
         return await readRepoFile(root, String(input.file), Number(input.startLine ?? 1));
       case 'grep':
-        return await grepRepo(root, String(input.pattern), String(input.pathPrefix ?? '.'));
+        return await grepRepo(root, String(input.pattern), String(input.pathPrefix ?? '.'), hidden);
       default:
         return `Error: unknown tool ${use.name}`;
     }
@@ -230,13 +251,18 @@ async function resolveInRoot(root: string, relative: string): Promise<string> {
 
 const NEVER_TRAVERSED = ['node_modules', '.git', 'dist', '.venv', '__pycache__'];
 
-async function listFiles(root: string, dir: string): Promise<string> {
+/** `NEVER_TRAVERSED` plus the caller's Ballast output directory. */
+function hiddenNames(outputDir: string | undefined): string[] {
+  return outputDir ? [...NEVER_TRAVERSED, outputDir] : NEVER_TRAVERSED;
+}
+
+async function listFiles(root: string, dir: string, hidden: string[]): Promise<string> {
   const absolute = await resolveInRoot(root, dir);
   const entries = await readdir(absolute, { withFileTypes: true });
 
   const lines = await Promise.all(
     entries
-      .filter((e) => !NEVER_TRAVERSED.includes(e.name))
+      .filter((e) => !hidden.includes(e.name))
       .map(async (entry) => {
         if (entry.isDirectory()) return `${entry.name}/`;
         // Named but never followed: `stat` on a symlink reports the target,
@@ -287,7 +313,12 @@ async function readRepoFile(root: string, file: string, startLine: number): Prom
 const MAX_GREP_LINE = 2_000;
 const MAX_GREP_PATTERN = 200;
 
-async function grepRepo(root: string, pattern: string, pathPrefix: string): Promise<string> {
+async function grepRepo(
+  root: string,
+  pattern: string,
+  pathPrefix: string,
+  hidden: string[],
+): Promise<string> {
   if (pattern.length > MAX_GREP_PATTERN) {
     return `Error: pattern is too long (${pattern.length} characters, limit ${MAX_GREP_PATTERN}).`;
   }
@@ -302,7 +333,7 @@ async function grepRepo(root: string, pattern: string, pathPrefix: string): Prom
 
     for (const entry of entries) {
       if (matches.length >= MAX_GREP_MATCHES) return;
-      if (NEVER_TRAVERSED.includes(entry.name)) continue;
+      if (hidden.includes(entry.name)) continue;
       // A symlink out of the tree would put text from outside the repository
       // into the agent's context, which is the thing the sandbox exists to stop.
       if (entry.isSymbolicLink()) continue;

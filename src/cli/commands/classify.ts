@@ -76,6 +76,7 @@ export function registerClassify(program: Command): void {
             sessionId,
             maxSurveyorTurns: config.agents.maxSurveyorTurns,
             maxCriticIterations: config.agents.maxCriticIterations,
+            outputDir: config.output.dir,
             onProgress: (message) => spinner.message(message),
           },
           { surface, system },

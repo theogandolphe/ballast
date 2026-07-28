@@ -61,6 +61,7 @@ const deps = {
   sessionId: audit.sessionId,
   maxSurveyorTurns: config.agents.maxSurveyorTurns,
   maxCriticIterations: config.agents.maxCriticIterations,
+  outputDir: config.output.dir,
   onProgress: (message: string) => console.log(`  ${message}`),
 };
 

@@ -202,3 +202,45 @@ describe('the Surveyor grep bound', () => {
     expect(transcript.length).toBeGreaterThan(0);
   });
 });
+
+describe("the Surveyor and Ballast's own output", () => {
+  it('hides the output directory from list_files', async () => {
+    // A repo that has run Ballast before holds a risk assessment about the very
+    // system being surveyed. An agent that reads it stops observing the code and
+    // starts recycling an earlier model's conclusions as fresh evidence, which
+    // the Examiner downstream cannot distinguish from an observation.
+    const root = await tempDir('ballast-selfout-');
+    await mkdir(path.join(root, 'ballast'));
+    await writeFile(path.join(root, 'ballast', 'risk-assessment.md'), '# Prior conclusions\n');
+    await writeFile(path.join(root, 'app.ts'), 'export const answer = 42;\n');
+
+    const audit = await AuditLogger.open({ outputDir: await tempDir('ballast-audit-') });
+    const { transport, requests } = scriptedTransport([
+      toolUse('list_files', { dir: '.' }, 'ls-1'),
+    ]);
+    await runSurveyor({
+      root,
+      surface: SURFACE,
+      transport,
+      audit,
+      model: 'claude-sonnet-5',
+      maxTurns: 4,
+      outputDir: 'ballast',
+    });
+    await audit.close();
+
+    const transcript = JSON.stringify(requests.at(-1)?.messages ?? []);
+    expect(transcript).toContain('app.ts');
+    expect(transcript).not.toContain('ballast/');
+  });
+
+  it('still lists the output directory when the caller does not name one', async () => {
+    const root = await tempDir('ballast-selfout-');
+    await mkdir(path.join(root, 'ballast'));
+    await writeFile(path.join(root, 'app.ts'), 'export const answer = 42;\n');
+
+    const transcript = await survey(root, [toolUse('list_files', { dir: '.' }, 'ls-2')]);
+
+    expect(transcript).toContain('ballast/');
+  });
+});

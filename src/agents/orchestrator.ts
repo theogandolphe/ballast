@@ -20,6 +20,8 @@ export interface PipelineDeps {
   sessionId: string;
   maxSurveyorTurns: number;
   maxCriticIterations: number;
+  /** Ballast's output directory, hidden from the Surveyor's tools. */
+  outputDir?: string;
   onProgress?: (message: string) => void;
 }
 
@@ -48,6 +50,7 @@ export async function runClassifyPipeline(
     audit: deps.audit,
     model: deps.model,
     maxTurns: deps.maxSurveyorTurns,
+    outputDir: deps.outputDir,
   });
 
   deps.onProgress?.('Pilot is classifying the system');

@@ -96,6 +96,7 @@ export function registerGenerate(program: Command): void {
             sessionId: audit.sessionId,
             maxSurveyorTurns: config.agents.maxSurveyorTurns,
             maxCriticIterations: config.agents.maxCriticIterations,
+            outputDir: config.output.dir,
             onProgress: (message) => spinner.message(message),
           },
           {

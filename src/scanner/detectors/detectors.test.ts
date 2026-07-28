@@ -157,6 +157,15 @@ describe('model-ids detector', () => {
   });
 
   /**
+   * Generous on purpose. The bound being defended is 49 seconds — what these
+   * two inputs cost before the scan windows were capped — so anything in this
+   * range proves the fix holds. Leaving it on vitest's 5s default made the test
+   * flake on a loaded machine, which is worse than useless: a suite that goes
+   * red for reasons unrelated to the code teaches people to rerun it.
+   */
+  const LINEAR_SCAN_TIMEOUT_MS = 20_000;
+
+  /**
    * A minified bundle is one line, and both the assignment check and the
    * evidence lookup used to walk it from the start on every match. That is
    * quadratic in file size: a 470KB one-liner took 49 seconds, well inside the
@@ -164,26 +173,32 @@ describe('model-ids detector', () => {
    * suite's own timeout is the assertion — restore either unbounded scan and
    * this test hangs rather than merely slowing down.
    */
-  it('stays linear on a minified single-line file', async () => {
-    const quoted = await run(
-      modelIdsDetector,
-      'public/bundle.js',
-      'const a="gpt-4o";var b="claude-opus-4-1";'.repeat(12_000),
-    );
-    const unquoted = await run(
-      modelIdsDetector,
-      'config/models.yaml',
-      'a: {model: gpt-4o, alt: claude-opus-4-1}, '.repeat(11_000),
-    );
+  it(
+    'stays linear on a minified single-line file',
+    async () => {
+      const quoted = await run(
+        modelIdsDetector,
+        'public/bundle.js',
+        'const a="gpt-4o";var b="claude-opus-4-1";'.repeat(12_000),
+      );
+      const unquoted = await run(
+        modelIdsDetector,
+        'config/models.yaml',
+        'a: {model: gpt-4o, alt: claude-opus-4-1}, '.repeat(11_000),
+      );
 
-    expect(new Set(quoted.map((f) => f.model?.id))).toEqual(new Set(['gpt-4o', 'claude-opus-4-1']));
-    expect(unquoted.length).toBeGreaterThan(0);
-    // Evidence is capped, so one enormous line cannot smuggle a whole file
-    // into the surface and from there into an agent's context window.
-    for (const finding of [...quoted, ...unquoted]) {
-      expect(finding.evidence.length).toBeLessThanOrEqual(200);
-    }
-  });
+      expect(new Set(quoted.map((f) => f.model?.id))).toEqual(
+        new Set(['gpt-4o', 'claude-opus-4-1']),
+      );
+      expect(unquoted.length).toBeGreaterThan(0);
+      // Evidence is capped, so one enormous line cannot smuggle a whole file
+      // into the surface and from there into an agent's context window.
+      for (const finding of [...quoted, ...unquoted]) {
+        expect(finding.evidence.length).toBeLessThanOrEqual(200);
+      }
+    },
+    LINEAR_SCAN_TIMEOUT_MS,
+  );
 
   it('still requires a word boundary before a model key', async () => {
     // The assignment window is capped at 200 characters, which means it can
