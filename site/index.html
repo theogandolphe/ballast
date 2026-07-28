@@ -158,6 +158,78 @@ World pinned by docs/business/brand-book.md; no staging challenger applies.
   }
   @keyframes extend { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
+
+  /* ---------- the load line ---------- */
+
+  /* Fixed at the viewport's waterline. Content scrolls through it; the line
+     never moves, which is the whole point of a load line. Without JS it is
+     still a drawn rule and the page reads exactly the same. */
+  .waterline {
+    position: fixed;
+    left: 0; right: 0;
+    top: 50vh;
+    height: 1px;
+    background: var(--signal);
+    z-index: 3;
+    pointer-events: none;
+  }
+  .waterline::before,
+  .waterline::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    width: 1px; height: 9px;
+    background: var(--signal);
+  }
+  .waterline::before { left: 0; }
+  .waterline::after { right: 0; }
+
+  /* The draught reading, stamped as the cargo passes. */
+  .draught {
+    position: fixed;
+    top: 50vh;
+    left: max(1.5rem, calc(50% - var(--col) / 2 - 0.5rem));
+    transform: translateY(-1.5rem);
+    z-index: 4;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--signal);
+    pointer-events: none;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 220ms ease-out;
+  }
+  .draught[data-on] { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .draught { transition: none; } }
+  /* Below the reading column there is no gutter to stamp into. */
+  @media (max-width: 1180px) { .draught { display: none; } }
+
+  /* Receipts: figures a reader can check against the ledger below. */
+  .receipts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.5rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin: 1.75rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--rule);
+  }
+  .receipts b { color: var(--ink); font-weight: 600; }
+
+  .fig {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin: 0 0 0.5rem;
+  }
+
   /* ---------- entries ---------- */
 
   main { padding: 0 0 2rem; }
@@ -306,6 +378,9 @@ World pinned by docs/business/brand-book.md; no staging challenger applies.
 </head>
 <body>
 
+<div class="waterline" aria-hidden="true"></div>
+<div class="draught" id="draught" aria-hidden="true"></div>
+
 <div class="wrap">
   <header>
     <div>
@@ -329,6 +404,14 @@ World pinned by docs/business/brand-book.md; no staging challenger applies.
     <p class="lede">
       An open-source CLI that derives your AI governance documents from the code itself,
       then <em>fails the build</em> when the two stop agreeing.
+    </p>
+
+    <p class="receipts">
+      <span><b>19</b> model calls</span>
+      <span><b>17</b> citations</span>
+      <span><b>0</b> unresolved</span>
+      <span><b>3</b> schema retries</span>
+      <span><b>$1.03</b></span>
     </p>
 
     <div class="actions">
@@ -367,7 +450,7 @@ ballast scan --write to record them, and re-run
 
 <main class="wrap">
 
-  <section class="entry">
+  <section class="entry" data-stage="surveyor">
     <p class="entry__label">before the run · <span class="dim">ballast scan</span></p>
     <h2>It starts by reading what you actually shipped</h2>
     <p>
@@ -376,6 +459,7 @@ ballast scan --write to record them, and re-run
       nothing to sign up to.
     </p>
     <figure>
+      <p class="fig">Fig. 1 — ballast scan · examples/resume-screener</p>
       <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-scrollable
            overflow container, per WCAG 2.1.1. -->
       <!-- biome-ignore lint/a11y/useSemanticElements: scroll container, not a landmark. -->
@@ -407,7 +491,7 @@ ballast scan --write to record them, and re-run
 
   <hr class="rule" />
 
-  <section class="entry">
+  <section class="entry" data-stage="pilot">
     <p class="entry__label">classify 06 · <span class="dim">pilot</span></p>
     <h2>Then it shows what its answer rests on</h2>
     <p>
@@ -441,7 +525,7 @@ ballast scan --write to record them, and re-run
 
     <hr class="rule" />
 
-  <section class="entry">
+  <section class="entry" data-stage="drafter">
     <p class="entry__label">generate · <span class="dim">drafter, examiner</span></p>
     <h2>Two guards, catching different failures</h2>
     <p>
@@ -468,7 +552,7 @@ ballast scan --write to record them, and re-run
 
     <hr class="rule" />
 
-  <section class="entry" id="ledger">
+  <section class="entry" id="ledger" data-stage="examiner">
     <p class="entry__label">the whole run</p>
     <h2>Twenty-one calls, and what each one did</h2>
     <p>
@@ -506,6 +590,7 @@ ballast scan --write to record them, and re-run
     </div>
 
     <p class="lg__total">19 calls · 168,175 in → 34,781 out · ~$1.03 · 4 examinations</p>
+    <script id="draughts" type="application/json">{"surveyor":"07 calls · 68,261 tok · $0.29","pilot":"08 calls · 97,036 tok · $0.42","drafter":"18 calls · 195,638 tok · $1.00","examiner":"19 calls · 202,956 tok · $1.03"}</script>
     <!-- LEDGER:END -->
 
     <p>
@@ -586,6 +671,58 @@ node dist/cli/index.mjs scan --write</code>
     <span>Knowledge base 2026.07</span>
   </footer>
 </div>
+
+
+<script>
+  // The load line stays put; the cargo moves through it. Each entry declares
+  // which agent it belongs to, and whichever entry the line is currently
+  // crossing stamps what the run had consumed by the end of that agent's turn.
+  // Every figure comes from the committed transcripts via the ledger generator,
+  // so a reader can add up the rows in the ledger and get the same numbers.
+  //
+  // A direct hit test rather than an IntersectionObserver on a zero-height
+  // centre band: the band approach misses when a jump lands mid-section without
+  // crossing an edge, which leaves a stale reading beside the wrong content —
+  // worse than no reading at all on a page about not overstating things.
+  (() => {
+    var el = document.getElementById('draught');
+    var data = document.getElementById('draughts');
+    if (!el || !data) return;
+
+    var readings;
+    try { readings = JSON.parse(data.textContent); } catch { return; }
+
+    var sections = [].slice.call(document.querySelectorAll('[data-stage]'));
+    if (!sections.length) return;
+
+    var current = null;
+
+    var update = () => {
+      var line = window.innerHeight / 2;
+      var stage = null;
+      var i = 0;
+      var r = null;
+      for (i = 0; i < sections.length; i++) {
+        r = sections[i].getBoundingClientRect();
+        if (r.top <= line && r.bottom > line) { stage = sections[i].getAttribute('data-stage'); break; }
+      }
+      if (stage === current) return;
+      current = stage;
+      var text = stage && readings[stage];
+      if (text) { el.textContent = text; el.setAttribute('data-on', ''); }
+      else { el.removeAttribute('data-on'); }
+    };
+
+    // Called straight from the scroll handler rather than through
+    // requestAnimationFrame: four getBoundingClientRect reads per event is
+    // nothing, and rAF does not run in every context this page might be
+    // rendered in — an inactive tab or a static snapshot leaves the reading
+    // frozen beside the wrong section, which is worse than showing none.
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  })();
+</script>
 
 </body>
 </html>

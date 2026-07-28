@@ -110,6 +110,40 @@ const cost = (totals.input / 1e6) * 3 + (totals.output / 1e6) * 15;
 // is that its figures come from the run. Only what the transcript proves.
 const examinations = generate.filter((e) => e.role === 'examiner').length;
 
+/**
+ * Draught readings: what the run had consumed by the end of each stage.
+ *
+ * These are stamped in the left gutter as the page scrolls through the load
+ * line. They exist to be checked — a reader can add up the ledger rows below
+ * and get the same numbers — so they are computed here rather than chosen for
+ * how they look.
+ */
+function draughts(): string {
+  const all = [...classify, ...generate];
+  let cin = 0;
+  let cout = 0;
+  const at: Record<string, string> = {};
+  // Indexing a tuple-less array is `T | undefined` under noUncheckedIndexedAccess.
+  // `all` is exactly these two arrays concatenated, so the lookup cannot miss —
+  // but asserting that with `!` would be the kind of claim this project keeps
+  // telling other people not to make.
+  const stageOf = (i: number): string =>
+    (i < classify.length ? classify[i]?.role : generate[i - classify.length]?.role) ?? 'unknown';
+
+  all.forEach((e, i) => {
+    cin += e.response.usage.inputTokens;
+    cout += e.response.usage.outputTokens;
+    const next = i + 1 < all.length ? stageOf(i + 1) : null;
+    // Record at each role boundary: the last call before the baton passes.
+    if (next !== stageOf(i)) {
+      const cost = (cin / 1e6) * 3 + (cout / 1e6) * 15;
+      at[stageOf(i)] =
+        `${String(i + 1).padStart(2, '0')} calls · ${n(cin + cout)} tok · $${cost.toFixed(2)}`;
+    }
+  });
+  return JSON.stringify(at);
+}
+
 const fragment = `<!-- biome-ignore lint/a11y/noNoninteractiveTabindex: the ledger scrolls
          horizontally on narrow screens; WCAG 2.1.1 requires keyboard access to it. -->
     <!-- biome-ignore lint/a11y/useSemanticElements: scroll container, not a landmark. -->
@@ -120,7 +154,8 @@ ${rows(generate, 'generate')}
       </ul>
     </div>
 
-    <p class="lg__total">${totals.calls} calls · ${n(totals.input)} in → ${n(totals.output)} out · ~$${cost.toFixed(2)} · ${examinations} examinations</p>`;
+    <p class="lg__total">${totals.calls} calls · ${n(totals.input)} in → ${n(totals.output)} out · ~$${cost.toFixed(2)} · ${examinations} examinations</p>
+    <script id="draughts" type="application/json">${draughts()}</script>`;
 
 // Inlined rather than written as a separate file: the published page has no
 // build step and no fetch, so the fragment has nowhere else to live.
