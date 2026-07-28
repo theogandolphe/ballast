@@ -146,10 +146,11 @@ Requires Node 22 or later and pnpm. `scan`, `check` and `demo` never call a mode
 and `generate` use `ANTHROPIC_API_KEY` — your own key, billed to you, typically a few cents per run.
 
 All four agents have been run against the live API end to end.
-[docs/example-run.md](docs/example-run.md) walks through it: 21 model calls, roughly $1.16, the Pilot
-refusing to guess whether the team is a provider or a deployer, and the Examiner opening two of the
-Drafter's citations and finding they do not support the sentence attached to them. Both transcripts and the documents they produced are committed, so the whole
-run replays with no key:
+[docs/example-run.md](docs/example-run.md) walks through it: 19 model calls, roughly $1.03, the Pilot
+committing to `provider` and recording in the same breath that the commercial relationship "was not
+specified", and the schema layer bouncing three malformed model cards before any of them reached a
+document. Both transcripts and the documents they produced are committed, so the whole run replays
+with no key:
 
 ```bash
 ballast classify examples/resume-screener --offline assets/demo-cassettes/classify.jsonl
