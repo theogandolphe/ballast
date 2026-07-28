@@ -133,6 +133,10 @@ npm install -g ballast-cli
 Requires Node 22 or later. `scan`, `check` and `demo` never call a model and need no key. `classify`
 and `generate` use `ANTHROPIC_API_KEY` — your own key, billed to you, typically a few cents per run.
 
+The agent stages have been exercised live: [docs/example-run.md](docs/example-run.md) walks through a
+real Surveyor run against the bundled example, with the transcript committed. The Pilot, Drafter and
+Examiner are covered by tests against scripted transports rather than by a recorded live run.
+
 To make the agent stages replayable offline for others, record a session once against the bundled
 example:
 
@@ -196,6 +200,8 @@ do, so that the conversation with someone who does give legal advice starts from
 
 ## Documentation
 
+- [A real Surveyor run](docs/example-run.md) — unedited output from the agent reading the bundled
+  example, with the full transcript committed alongside it
 - [Which obligations apply to your system, and when](docs/which-obligations-apply.md) — a plain-English
   map of the four shapes most software teams actually are, generated from the same knowledge base the
   classifier uses, so the article and the tool cannot disagree
