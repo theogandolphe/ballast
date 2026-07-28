@@ -136,9 +136,9 @@ Requires Node 22 or later. `scan`, `check` and `demo` never call a model and nee
 and `generate` use `ANTHROPIC_API_KEY` — your own key, billed to you, typically a few cents per run.
 
 All four agents have been run against the live API end to end.
-[docs/example-run.md](docs/example-run.md) walks through it: 22 model calls, roughly $1.33, and the
-Examiner catching the Drafter twice — once for overstating a finding, once for writing an open
-question as settled fact. Both transcripts and the documents they produced are committed, so the whole
+[docs/example-run.md](docs/example-run.md) walks through it: 21 model calls, roughly $1.16, the Pilot
+refusing to guess whether the team is a provider or a deployer, and the Examiner opening two of the
+Drafter's citations and finding they do not support the sentence attached to them. Both transcripts and the documents they produced are committed, so the whole
 run replays with no key:
 
 ```bash

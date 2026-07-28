@@ -14,43 +14,31 @@
 
 ## Intended use
 
-Within this repository, text-embedding-3-small is called only inside src/ranking.ts (ba4356b9cba2366a), imported alongside `cosineSimilarity` from the `ai` SDK package (9aca3b09f2fe7d90, fcdc0ed848a0deef). The function that uses it, rankCandidatesForJob, embeds a job specification and a set of candidate resumes, then computes cosine similarity between the job embedding and each resume embedding to produce a sorted list of {applicationId, similarity} pairs. This is a similarity-ranking step, distinct from the extraction (gpt-4o) and screening (claude-sonnet-4-6) calls elsewhere in the pipeline.
+Within this repository, text-embedding-3-small is used only inside rankCandidatesForJob() (src/ranking.ts:7, ba4356b9cba2366a). The function embeds a job spec and candidate resume texts, then computes cosine similarity between them using the `cosineSimilarity` helper imported from the `ai` package (src/ranking.ts:1, 9aca3b09f2fe7d90) to produce a ranked list of {applicationId, similarity} pairs. The stated system purpose describes ranking applicants by similarity to an ideal profile (config:purpose), and this function is the only code implementing that similarity-ranking capability.
 
 ### Out of scope
 
-rankCandidatesForJob has no call site anywhere in the repository (confirmed by the Surveyor via grep) — it is not wired into src/server.ts, src/store.ts, or any HTTP route. This document cannot say whether it runs in production, what triggers it, who consumes its output, or whether its similarity scores feed into the auto-reject decision, a recruiter dashboard, or nothing at all. Treating this function as an active part of the production decision path would be unsupported by the code; treating it as inert would also be unsupported, since dead code in a repository can still be deployed and invoked by infrastructure not visible here. Both possibilities should be treated as open questions, not resolved facts.
+rankCandidatesForJob() has no call site anywhere in the repository as read — it is not invoked from server.ts or any other file found (see "NOT established" list). This model is therefore not confirmed to run in the live request path at all. Any use of this embedding model to actually influence a real ranking or hiring decision in production is not evidenced by the code and should not be assumed. If this function is ever wired into a live endpoint, it would add a further profiling capability (ranking applicants against each other and against a job spec) that has not been assessed as part of this classification and would need separate review.
 
 ## Inputs and outputs
 
-**Inputs.** Raw text: a job specification and one or more candidate resume texts, passed as plain strings into the embedding call (src/ranking.ts:7 region, ba4356b9cba2366a). The same personal data present in resumes generally (name, email, phone, employment history, education history, years of experience, free-text content that may reveal age, gender, nationality, or employment gaps) would be embedded if resume text is passed in, since ranking.ts operates on the same resume text the rest of the pipeline receives.
+**Inputs.** Job specification text and candidate resume text, submitted as strings to the embeddings call (src/ranking.ts:5-7, using OPENAI_API_KEY, 48aef8f1de7bdb5b). Resume text originates from the POST /applications request body per the observed data flow, so inputs include personal data such as name, contact details, employment and education history if present in the free-text resume.
 
-**Outputs.** Vector embeddings for the job spec and each resume, reduced via `cosineSimilarity` (9aca3b09f2fe7d90) to a single similarity score per candidate. The function returns an array of {applicationId, similarity} sorted by similarity. This output is not observed to be persisted to the Application record (src/store.ts) or returned from any API route — the Surveyor found no wiring into server.ts or store.ts.
+**Outputs.** Numeric embedding vectors for the job spec and for each candidate resume, reduced to a single cosine-similarity score per candidate via the `ai` package's cosineSimilarity function. The function's return value is a sorted array of {applicationId, similarity}. No caller consumes this output in the current codebase, so its ultimate destination (API response, storage, UI) is unknown.
 
 ## Human oversight
 
-No human-in-the-loop step is present in src/ranking.ts itself, consistent with the rest of the pipeline (no human review found for either the extraction or screening model calls). Because the function is not wired into any route, there is no observable point in this repository where a human — or any other code — consumes its output at all.
+No human review step is present in or around rankCandidatesForJob() or any caller of it, because no caller was found in the repository. More broadly, no human review of any model output — extraction, screening, or ranking — was found anywhere in the request path (server.ts:53-57).
 
 ## Limitations
 
-- No call site for this embedding function exists anywhere in the current codebase; whether or how it runs in production is unknown from the code alone.
-- No evaluation of embedding/ranking quality (e.g., precision of similarity scores against known-good rankings) was found in the repository.
-- No logging of embedding calls, inputs, or resulting similarity scores was found beyond generic console.error on unhandled exceptions (src/server.ts:74).
-- No fallback or retry logic was found for OpenAI API failures affecting this call; a thrown error would propagate as a generic 500 if this path is ever invoked via a route not present in this repo.
-- Because this function is not connected to the screening or auto-reject decision path in the visible code, this model card cannot describe its actual effect, if any, on applicant outcomes.
+- The function is defined but has no confirmed call site anywhere in the repository (server.ts or elsewhere), so it is not established that this model is used in the running system's request path.
+- No caller consumes the function's output in the codebase as read, so the ultimate destination and use of any similarity ranking it produces is unknown.
+- No evaluation, logging, or monitoring of embedding quality or ranking accuracy was found anywhere in the repository.
+- If the function is invoked, resume text containing personal data would be sent to OpenAI's API; this data flow has not been reviewed because the code path is not currently active.
 
 ## Known risks
 
-- If rankCandidatesForJob is invoked elsewhere (e.g., by code not present in this repository) to rank or shortlist applicants by similarity to a job spec, that would be a second automated-decision surface using personal data (resume text) without any human review step visible in this codebase, structurally similar to the screening path.
-- Cosine similarity to an 'ideal' job-spec embedding is a proxy for fit that can reward superficial lexical/semantic overlap with the job description rather than substantive qualification, but no evidence in this repo shows the similarity score is used for any decision, so this risk is speculative pending clarification of where/if this function is called.
-
-## Scope of this card
-
-This card describes only how text-embedding-3-small is used inside this repository's ranking.ts module, not the model's general capabilities as marketed by OpenAI. Readers should treat this as a narrow, code-grounded description, not a general-purpose model evaluation.
-
-text-embedding-3-small is referenced only at src/ranking.ts:7 and is not called from any other file in the repository. `ba4356b9cba2366a`
-
-## Relationship to the rest of the pipeline
-
-The extraction (gpt-4o) and screening (claude-sonnet-4-6) calls form the observed decision pipeline: resume text is parsed into a structured profile, then scored and thresholded into an advance/reject recommendation returned via the API. The embedding-based ranking function is architecturally separate and, per the Surveyor's grep-confirmed finding, has no call site connecting it to that pipeline, to src/server.ts, or to src/store.ts.
-
-The extraction and screening calls are wired into the Application record and HTTP response; the ranking function is not. `9aca3b09f2fe7d90` `ba4356b9cba2366a`
+- Because no caller or output consumer exists in the repository, there is no way to verify what would happen to a similarity ranking if this function were invoked — e.g. whether it would feed an auto-reject-style rule the way screening.ts does for the Anthropic-based score, or whether a human would see it first.
+- If wired into a live endpoint, this function would add a further profiling capability (ranking applicants against each other and against a job spec) that has not been assessed as part of the current high-risk classification and would require separate review.
+- Resume text (potentially containing name, contact details, employment and education history) would be sent to a third-party API (OpenAI) if this function is activated, without any confirmed review of that data flow.

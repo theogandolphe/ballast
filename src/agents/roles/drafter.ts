@@ -84,7 +84,12 @@ export async function draftModelCard(
     maxTokens: 6144,
   });
 
-  return { ...value, locations: locations.length ? locations : value.locations };
+  // The model id is ours, not the model's. Asked to write a card for `gpt-4o`,
+  // one run returned `gpt-4o (src/extraction.ts:7)` — helpful-looking, and it
+  // became the filename, so the card landed beside the real one instead of
+  // replacing it. Nothing downstream should depend on an agent echoing an
+  // identifier back unchanged when the caller already knows it.
+  return { ...value, modelId, locations: locations.length ? locations : value.locations };
 }
 
 /**

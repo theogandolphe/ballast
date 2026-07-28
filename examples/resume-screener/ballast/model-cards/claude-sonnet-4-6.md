@@ -14,35 +14,61 @@
 
 ## Intended use
 
-Within this repository, claude-sonnet-4-6 is called from src/screening.ts (model id at src/screening.ts:9, via the @anthropic-ai/sdk client imported at src/screening.ts:2, using ANTHROPIC_API_KEY from src/screening.ts:7) to perform one task: score a single candidate's fit for a role. The call passes the extracted structured profile (produced by a separate GPT-4o extraction step), the raw resume text, and the job specification into a system prompt (src/screening.ts:38, screening.prompt.md at b039e55dd7df0c92) that instructs the model to act as a screening assistant supporting a talent acquisition team and not to infer or penalize based on protected characteristics. The call forces a tool call (submitScreeningResultTool, tool definition at src/screening.ts:64, wired in at src/screening.ts:108) so the model must return a fit score, a recommendation (advance/reject), a rationale, strengths, and concerns in a fixed schema rather than free text. The output is validated against ScreeningOutputSchema (zod) before use.
+Within this repository, claude-sonnet-4-6 (src/screening.ts:9) is called once per job application to perform the screening step of the Resume Screener. The extracted candidate profile (from a prior gpt-4o extraction call), the full resume text, and the job specification are rendered into a prompt template (src/prompts/screening.prompt.md, screening.ts:38) and sent to the model with a forced tool call (tools: [submitScreeningResultTool], screening.ts:108; input_schema at screening.ts:64). The model must return a fit score, a recommendation ('advance' or 'reject'), a rationale, strengths and concerns. The output is parsed with the ScreeningOutputSchema zod schema (screening.ts:30-36); a malformed or missing tool call throws and propagates to the generic error handler (screening.ts:115-117). The model's own recommendation is then subject to a deterministic override: if the score is below 40, the recommendation is forced to 'reject' regardless of what the model returned (screening.ts:16, 120-121). The resulting score, recommendation, rationale, strengths, concerns, and an autoRejected flag are written to the Application record and returned directly in the HTTP response (server.ts:55-57), with no human review step found anywhere in the request path.
 
 ### Out of scope
 
-This model call is not intended, and not used in this repository, for: direct interaction with applicants (decision impact is automated-decision and the system is not user-facing per config:decisionImpact, config:userFacing); generating rejection or advancement communications sent to candidates; final hiring decisions without further process; or any use where its score/recommendation is treated as authoritative without the deterministic override and, per the confirmed classification, without the human oversight required for a high-risk employment system under Art. 14. It is also not used for emotion inference or social scoring — the prompt and schema are scoped to job-fit scoring against a job spec, not to inferring emotional or behavioural traits.
+This model card covers only the screening use of claude-sonnet-4-6 as called from screening.ts. It does not cover the extraction step (which uses OpenAI gpt-4o, extraction.ts:7) or the unused ranking step (which uses OpenAI text-embedding-3-small, ranking.ts:7). Use of this model call to make a final, unreviewed hiring decision, or to screen candidates for jobs/jurisdictions other than the EU/UK role descriptions it was evaluated against, is out of scope of what the code and prompt were built to do, since no evidence of testing beyond this one prompt/schema path was found. There is no fallback model or retry logic if the Anthropic API call fails or times out (finding: error-handling safeguard, screening.ts); the request fails outright.
 
 ## Inputs and outputs
 
-**Inputs.** Per the screening call: extracted candidate profile (name, email, phone, employment history, education history, years of experience — from the prior GPT-4o extraction step), full free-text resume content, and job specification text. The full resume text may contain age, gender, nationality, employment gaps, or other characteristics the candidate chose to mention, per the personal-data-in-prompts finding. Input is only reached after request-body validation (jobId present, resumeText ≥ 50 chars).
+**Inputs.** A rendered prompt (screening.prompt.md, screening.ts:38) containing: the structured candidate profile produced by the extraction step (name, email, phone, years of experience, title, skills, education), the full raw resume text, and the job spec/role description supplied in the request. Personal data present in this input can include full name, email address, phone number, employment history, education history, and — depending on what the applicant wrote in free-form resume text — age, gender, or nationality; the system prompt instructs the model to ignore these if present (Observed behaviour: Personal data in prompts). The call is made with tool_choice forced to submitScreeningResultTool (screening.ts:108).
 
-**Outputs.** A structured object (parsed via ScreeningOutputSchema) containing: a numeric fit score, a recommendation (advance/reject), a rationale, strengths, and concerns, returned via the forced submitScreeningResultTool tool call (src/screening.ts:64, 108; code throws if the model does not call the tool). This output is then subject to a deterministic override: scores below AUTO_REJECT_THRESHOLD=40 (src/screening.ts:16, 120-121) force the recommendation to 'reject' regardless of what the model returned. The final ScreeningResult (including an autoRejected flag) is stored on the Application record (src/server.ts:55) and returned in the POST /applications HTTP response as the 'screening' field.
+**Outputs.** A single tool call conforming to input_schema (screening.ts:64), parsed against ScreeningOutputSchema (screening.ts:30-36): a numeric fit score, a recommendation ('advance' or 'reject'), a rationale, and lists of strengths and concerns. This output is not returned to the applicant verbatim as a chat response — it is stored on the Application record and included in the API's JSON response body (server.ts:55-57). If the score is below 40, the recommendation field is overwritten to 'reject' in application code after the model call returns (screening.ts:16, 120-121), so the value ultimately stored may not match what the model produced.
 
 ## Human oversight
 
-No human review of this model's output was found anywhere in the pipeline: the Surveyor found 'human review: none found' for the screening call, and no code path routes the score, recommendation, or rationale to a human before the API response is returned (src/server.ts:55-57). Below-threshold scores are auto-rejected via a hardcoded threshold override (src/screening.ts:16, 120-121) rather than being escalated for review. Whether a human reviews the recommendation downstream of this API (e.g., in a recruiter UI outside this repository) could not be determined from the code. Per the confirmed EU AI Act classification, this absence of human oversight is a significant gap against Article 14 for a high-risk employment AI system, and applicable once Annex III/Article 6 obligations take effect (currently deferred to 2 December 2027).
+No human oversight of this model's output was found in the repository. The route handler (server.ts:35-61) contains no review, approval, or hold step between the model's tool-call output and the value written to the Application record / returned in the HTTP response. The score-based auto-reject override (screening.ts:16, 120-121) is itself an automated rule with no human check, and it can override the model's own 'advance' recommendation. No recruiter UI, notification step, or review queue exists anywhere in this codebase to confirm whether a human sees the recommendation before an applicant is rejected (not established by the code: whether any human ever reviews the recommendation after the API response is sent). No logging or evaluation of model output quality/accuracy was found beyond console.error on exceptions (server.ts:74; not established by the code: evaluation/monitoring).
 
 ## Limitations
 
-- No evaluation of claude-sonnet-4-6's scoring accuracy against ground-truth resumes or outcomes was found in this repository.
-- No logging of individual screening calls, prompts, scores, or model versions was found beyond console.error on unhandled exceptions (src/server.ts:74) — there is no audit trail of what the model was given or what it returned for a given applicant.
-- No retry or fallback logic was found if the Anthropic API call fails or times out; a thrown error propagates to a generic 500 response (src/server.ts error middleware).
-- The fairness instruction in the screening prompt (src/screening.ts:38) is a prompt-level instruction only — no code-level check verifies the model actually disregarded protected characteristics present in the raw resume text passed to it.
-- Confidence in the exact prompt wording is low (finding 3f76cfda24ed5c3b is marked confidence: low), so this description of the model's instructions is based on a partial view of the system prompt.
-- The screening call receives the full free-text resume, which may contain protected characteristics (age, gender, nationality, employment gaps) — the fairness instruction asks the model not to use these, but nothing in the code strips or redacts them before the call, and no test was found that verifies non-use.
+- No evidence of systematic evaluation of this model's screening accuracy was found — no eval harness, monitoring, or logging of prompts/outputs exists beyond console.error on exceptions (server.ts:74).
+- Whether the auto-reject threshold (40) or the scoring rubric in the screening prompt has been reviewed or approved by any process outside the code is not discoverable from source alone.
+- No fallback model or retry logic exists if the Anthropic API call fails or times out; failures propagate as thrown errors to a generic 500 handler.
+- The prompt confidence for the system prompt text is rated low by the surveyor (finding 3f76cfda24ed5c3b), meaning the exact wording used in production could not be fully confirmed from the read source.
+- Whether any human ever reviews the model's recommendation or the resulting Application record before an applicant is affected could not be established from the repository — no recruiter UI, notification, or review queue was found.
 
 ## Known risks
 
-- A below-threshold score forces an automatic 'reject' recommendation with no human review, so a scoring error or an idiosyncratic model judgment on a single call silently removes a candidate from consideration (src/screening.ts:16, 120-121; human review: none found).
-- For scores at or above threshold, the recommendation returned to the caller is the model's own output with no code-level human check — the same single-call, no-review structure applies to advancement decisions as to rejections.
-- The model receives full free-text resume content that may include protected characteristics; despite an explicit fairness instruction in the prompt, there is no code-level control verifying or enforcing that the model's score is independent of that information.
-- This is a high-risk AI system under the EU AI Act (Annex III, employment) per the confirmed classification; Article 14 human oversight and Article 12 logging obligations are not currently met by the code calling this model, and no evidence of a compensating downstream process was found in this repository.
-- The rationale, strengths and concerns text returned by the model is stored and returned via API but not evaluated for accuracy or consistency across candidates — there is no mechanism found to detect if similar profiles receive inconsistent scores or rationales.
+- The model's recommendation can be silently overridden: scores below 40 are forced to 'reject' in code regardless of the model's own output, and this override happens with no human check (screening.ts:16, 120-121).
+- The model's score and recommendation are written directly to the Application record and returned in the API response with no review, approval, or hold step in the route handler (server.ts:35-61), so a scoring error or model misjudgment removes a candidate from consideration without any confirmed human check.
+- The prompt sent to the model contains personal data (name, email, phone, employment and education history, and potentially age, gender, or nationality if present in free-form resume text), so a screening call inherently involves processing special-category-adjacent personal data of a job applicant through a third-party model API.
+- Because this is Annex III(4) profiling of a natural person for employment screening, an unreviewed 'reject' recommendation from this model constitutes an automated adverse decision about a job applicant within the meaning of the EU AI Act's high-risk employment category (eu-ai-act:annex-iii, eu-ai-act:art-6-3).
+
+## Model identification
+
+claude-sonnet-4-6, called via the @anthropic-ai/sdk package (package.json:14, ^0.115.0), imported in src/screening.ts:2 and instantiated with model id 'claude-sonnet-4-6' at src/screening.ts:9. Authenticated via ANTHROPIC_API_KEY (src/screening.ts:7; .env.example:5).
+
+The model id claude-sonnet-4-6 is hardcoded in src/screening.ts:9. `34b1bea77ae3f6bb`
+
+The SDK dependency is @anthropic-ai/sdk ^0.115.0. `2a4a6449eddc9a48`
+
+Authentication uses ANTHROPIC_API_KEY read in screening.ts and declared in .env.example. `b2aff9b6021bcfab` `bd7b8c27d957ed76`
+
+## Role in the decision pipeline
+
+This model produces the score and recommendation that drives an automated employment decision. The screening call happens after the extraction call (OpenAI gpt-4o) and its output is the direct input to a deterministic auto-reject rule; nothing downstream of this call routes the result to a person before it reaches the applicant-facing response.
+
+The extracted profile, resume text, and job spec are combined into a prompt sent to claude-sonnet-4-6 with a forced tool call, producing score, recommendation, rationale, strengths and concerns. `b039e55dd7df0c92` `3f76cfda24ed5c3b` `af3e839faa7cfb5a` `490a73551cf24b5a`
+
+Scores below 40 are forcibly converted to 'reject' in code, overriding the model's own recommendation, with no human step at this point. `caaa7cd9e7f17796` `config:decisionImpact`
+
+The result is written to the Application record and returned in the HTTP response with no review, approval, or hold step in the route handler. `config:userFacing` `config:decisionImpact`
+
+## Guardrails around the model call
+
+Two code-level guardrails constrain the model's output shape, but neither guardrail addresses the substance of the score or recommendation the model produces, and neither involves a person.
+
+Output is forced through a specific tool call (submitScreeningResultTool) and validated against ScreeningOutputSchema; a missing or malformed tool call throws rather than silently proceeding. `af3e839faa7cfb5a` `490a73551cf24b5a`
+
+There is no fallback model or retry if the Anthropic call fails or times out; failures propagate to a generic 500 handler that only logs to console. `caaa7cd9e7f17796`

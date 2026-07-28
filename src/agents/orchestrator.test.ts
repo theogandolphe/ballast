@@ -372,6 +372,20 @@ describe('runGeneratePipeline', () => {
     expect(transport.callsFor('examiner')).toBe(6);
   });
 
+  it('keeps the model id the caller asked for, not the one the agent echoed back', async () => {
+    // A live run returned `gpt-4o (src/extraction.ts:7)` as the modelId. That
+    // becomes the card's filename, so the file landed beside the real one
+    // rather than replacing it, and the stale card survived the next run.
+    const transport = new ScriptedTransport({
+      drafter: [DRAFT_ASSESSMENT, { ...MODEL_CARD, modelId: 'gpt-4o (src/screen.ts:1)' }],
+      examiner: [APPROVE],
+    });
+
+    const result = await runGeneratePipeline(deps(transport), input());
+
+    expect(result.modelCards[0]?.modelId).toBe('gpt-4o');
+  });
+
   it('writes one model card per distinct model in the surface', async () => {
     const surface: AISurface = {
       ...SURFACE,

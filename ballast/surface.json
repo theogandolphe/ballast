@@ -2,7 +2,7 @@
   "ballastVersion": "0.1.0",
   "repo": {
     "root": "/Users/theogandolphe/dev/Business-project",
-    "commit": "1ca694899aa362ead51550c39b6e51eb324fc663",
+    "commit": "ebc323860d9aa32a76e5c1664cb6ee994f89d8a6",
     "branch": "main"
   },
   "findings": [
@@ -1708,6 +1708,6 @@
   ],
   "stats": {
     "filesScanned": 97,
-    "durationMs": 530
+    "durationMs": 120
   }
 }

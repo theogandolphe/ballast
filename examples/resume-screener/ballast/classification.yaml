@@ -6,197 +6,202 @@ classification:
   surfaceHash: 50ab968c8fed6ea75d8b57162dc5af73b25a2b35a9b99cafc0de15ed97c06dd8
   euAiAct:
     tier: high-risk
-    annexIiiCategory: employment
+    annexIiiCategory: "employment — Annex III(4): recruitment/selection of natural persons, including
+      screening/filtering applications"
     rationale: >-
-      This system falls squarely within Annex III employment/worker management: it screens inbound
-      job applications, scores/ranks candidates, and produces a recommendation that determines
-      whether a real person advances or is rejected. The Article 6(3)
-      narrow-procedural-task/preparatory-work derogation does not apply for two independent reasons:
-      (1) the system profiles natural persons — it extracts structured personal attributes from
-      free-text resumes and scores candidates against an 'ideal profile', which is squarely
-      'profiling of natural persons' and Art. 6(3) states profiling is always high-risk; (2) even
-      setting profiling aside, the code shows no human review at any point in the pipeline (Surveyor
-      found 'human review: none found' for both model calls, and no code path routes any
-      recommendation to a human before the API response is returned) and below-threshold
-      applications are auto-rejected with the model's own recommendation overridden by a hardcoded
-      threshold. This is a fully automated decision that materially influences the outcome for the
-      applicant — not a case of a human already having done the substantive review and the AI merely
-      assisting or doing prep work. The 'unclear whether a downstream recruiter UI reviews this'
-      point is real but the evidence in front of me (this codebase) shows no such review, and the
-      owners themselves describe decision impact as 'automated-decision' with 'no' for direct user
-      interaction — consistent with the applicant never seeing a human in the loop. I classify on
-      the evidence I have, flagging the unresolved integration question as a fact that could change
-      the analysis if a genuine human reviewer exists downstream and meaningfully exercises judgment
-      (which would still not remove the profiling trigger under Art 6(3), since profiling makes the
-      system high-risk regardless).
+      The system's stated purpose is to score, rank and reject job applicants automatically. This
+      falls squarely within Annex III's employment category (recruitment and selection of natural
+      persons, including screening applications). The Article 6(3) narrow-task derogation does not
+      apply: the system does not perform a purely procedural task, does not merely improve the
+      result of a prior human activity, and does not do preparatory work for a human assessment —
+      the code path in server.ts and screening.ts shows the model's fit score and recommendation
+      being written directly to the Application record and returned in the API response with no
+      review, approval, or hold step found anywhere in the repo. Beyond that, the extraction step
+      (extraction.ts) builds a structured profile of each candidate (skills, experience, education,
+      contact details) and the screening step computes a fit score and recommendation from that
+      profile against a role description — this is profiling of a natural person for the purpose of
+      Article 6(3)'s carve-out, and the Article 6(3) derogation explicitly states that a system
+      performing profiling is always high-risk regardless of how narrow the task looks.
 
 
-      Given high-risk classification, the full Chapter III Section 2 obligation set applies once the
-      relevant Annex III/Article 6 provisions come into effect (currently deferred to 2 December
-      2027 per the Digital Omnibus): risk management system (Art 9), data governance for the
-      training/extraction and scoring pipeline (Art 10), technical documentation (Art 11/Annex IV),
-      logging (Art 12 — currently absent per Surveyor findings, a real gap), transparency to
-      deployers (Art 13), human oversight design (Art 14 — currently absent, the most significant
-      gap found), accuracy/robustness/cybersecurity (Art 15), and the full provider checklist (Art
-      16/17) plus registration (Art 49) and possibly a fundamental rights impact assessment (Art 27)
-      if the deploying entity is a public body or otherwise in scope. The Talent Platform team is
-      best understood as the provider (they built and are placing this system into service for use
-      in hiring, under their own architecture and prompts) — if a separate company deploys this
-      product to screen its own applicants, that company would be the deployer with Art 26
-      obligations (informing workers, ensuring human oversight, keeping logs).
+      The most consequential fact is the auto-reject rule: applications scoring below 40 are forced
+      to 'reject' in code (screening.ts:16, 120-121), overriding whatever the model itself
+      recommended, and the owners confirm this is an "automated-decision" with no further human
+      review before rejection. The Surveyor found no human-in-the-loop anywhere in the request path
+      (server.ts:53-57), no recruiter UI, notification, or review queue in the repository, and no
+      logging/evaluation of model quality. This combination — Annex III domain, profiling of
+      applicants, and a fully automated adverse decision with no confirmed human review — is the
+      paradigm case the high-risk tier is built for.
 
 
-      No Article 5 prohibited practice is triggered: this is not social scoring in the Art 5(1)(c)
-      sense (no cross-context detrimental treatment based on general social behaviour), not emotion
-      inference (Art 5(1)(f) targets inferring emotions, not extracting resume facts or fit scores),
-      and the fairness instruction in the system prompt cuts against a finding of
-      manipulative/deceptive intent under 5(1)(a). Article 50 transparency duties are not clearly
-      triggered on the facts given — applicants do not interact with the system directly (owners
-      state 'no'), and it does not generate synthetic content for public consumption; it is an
-      internal-facing scoring tool whose output is consumed via API, not a chatbot or content
-      generator within the meaning of Art 50(1)/(2). GPAI chapter obligations (Art 53/55) do not
-      apply: the team calls third-party hosted models (OpenAI, Anthropic) via API rather than
-      placing a general-purpose model on the market themselves.
+      The unused rankCandidatesForJob() function (ranking.ts) is dead code with no call site found;
+      it does not change the classification since the live path already establishes high-risk, but
+      it is noted as a further profiling capability that would need to be assessed if it is ever
+      wired up.
+
+
+      Because Article 6/Annex III high-risk obligations (Arts 9-17, 26-27, 43, 47, 49) only become
+      legally binding from 2 December 2027 per the Digital Omnibus deferral, the system is
+      classified now as high-risk under the Act's substantive criteria, but the compliance clock for
+      the associated provider/deployer obligations has not yet started running. The team is
+      nonetheless well advised to treat the classification as live for build purposes given
+      production status and EU/UK user base.
+
+
+      On actor role: the evidence describes the Talent Platform team building and operating a system
+      under its own name/product ("Resume Screener") that is used by an unspecified employer client
+      base to screen applicants — this looks like a provider placing an AI system on the market for
+      use by (unknown) deploying organisations, but the Surveyor could not determine whether the
+      Talent Platform team is itself the employer using the tool internally (deployer) or a vendor
+      supplying it to other employers (provider). Both roles carry high-risk obligations, so the
+      tier is unaffected, but which specific obligation set (Art 16 vs Art 26) applies depends on
+      this unresolved fact.
     citations:
       - framework: eu-ai-act
         ref: eu-ai-act:annex-iii
         label: AI Act Annex III
-        relevance: Employment/worker management (screening and rejecting job applicants) is one of the eight
-          enumerated Annex III high-risk domains.
+        relevance: Employment/recruitment screening and ranking of applicants is explicitly listed as a
+          presumptively high-risk Annex III use-case area.
       - framework: eu-ai-act
         ref: eu-ai-act:art-6
         label: AI Act Art. 6
-        relevance: Establishes the two-path test for high-risk classification; this system qualifies via the
-          Annex III standalone-system path (Art 6(2)).
+        relevance: Establishes the two-path classification test; this system is a standalone system whose
+          intended purpose (screening job applications) falls within an Annex III area under Art
+          6(2).
       - framework: eu-ai-act
         ref: eu-ai-act:art-6-3
         label: AI Act Art. 6(3)
-        relevance: The derogation for narrow procedural/preparatory tasks does not apply because the system
-          profiles applicants (extracting and scoring personal attributes) and profiling is always
-          high-risk under this provision; there is also no human review found in the code that would
-          independently exempt it.
+        relevance: The narrow-task/preparatory-work derogation does not rescue this system because it
+          performs profiling of natural persons (structured trait extraction + fit scoring), which
+          the provision states is always high-risk, and because the auto-reject step forecloses
+          rather than merely prepares for human review.
       - framework: eu-ai-act
         ref: eu-ai-act:art-9
         label: AI Act Art. 9
-        relevance: Requires a risk management system for the screening/ranking pipeline once high-risk
-          obligations apply.
+        relevance: As a high-risk employment system, a risk management process covering the auto-reject
+          threshold and model failure modes would be required once obligations apply.
       - framework: eu-ai-act
         ref: eu-ai-act:art-10
         label: AI Act Art. 10
-        relevance: Requires data governance over the personal data (name, email, employment/education
-          history, free-text resume content) flowing through extraction and scoring.
-      - framework: eu-ai-act
-        ref: eu-ai-act:art-12
-        label: AI Act Art. 12
-        relevance: Requires logging capability; Surveyor found no audit trail of model calls, prompts or
-          scores beyond generic error logging.
+        relevance: Data governance requirements would apply to the resume text and extracted candidate data
+          used to drive scoring decisions.
       - framework: eu-ai-act
         ref: eu-ai-act:art-14
         label: AI Act Art. 14
-        relevance: Requires effective human oversight; Surveyor found no code path routing recommendations
-          to a human before the auto-reject or API response.
-      - framework: eu-ai-act
-        ref: eu-ai-act:art-16
-        label: AI Act Art. 16
-        relevance: Sets out the provider's compliance checklist (QMS, documentation, conformity assessment,
-          registration) that would apply to the Talent Platform team as provider.
+        relevance: "Human oversight is the central gap identified in the evidence: no reviewer, approval
+          step, or override exists between model output and the automated reject decision, which Art
+          14 requires for high-risk systems."
       - framework: eu-ai-act
         ref: eu-ai-act:art-26
         label: AI Act Art. 26
-        relevance: Sets out deployer obligations (human oversight assignment, worker notification, log
-          retention) applicable to whichever organisation deploys this tool against real applicants.
+        relevance: If the Talent Platform team is a deployer using this on behalf of employer clients, Art
+          26 requires assigning human oversight and informing affected applicants that an AI system
+          is used in the decision — neither is evidenced here.
       - framework: eu-ai-act
-        ref: eu-ai-act:art-99
-        label: AI Act Art. 99
-        relevance: Establishes the penalty tier (up to EUR15M/3%) that attaches to non-compliance with the
-          high-risk provider/deployer obligations identified above.
+        ref: eu-ai-act:art-27
+        label: AI Act Art. 27
+        relevance: Automated screening/rejection of job applicants is the kind of decision for which a
+          fundamental rights impact assessment is contemplated given the significant impact on
+          individuals' access to employment.
+      - framework: eu-ai-act
+        ref: eu-ai-act:art-12
+        label: AI Act Art. 12
+        relevance: Record-keeping/logging obligations would require capturing the automated screening
+          events; the Surveyor found only console.error on exceptions, with no logging of
+          prompts/outputs or decisions.
     gpai:
       applies: false
       systemic: false
-      rationale: The system calls third-party hosted foundation models (OpenAI gpt-4o,
-        text-embedding-3-small; Anthropic claude-sonnet-4-6) via API. It does not train, fine-tune,
-        or place a general-purpose AI model on the market itself, so Article 53/55 GPAI provider
-        obligations do not attach to the Talent Platform team.
+      rationale: The system integrates third-party foundation models (OpenAI gpt-4o,
+        text-embedding-3-small; Anthropic claude-sonnet-4-6) via API calls; it does not itself
+        develop or place a general-purpose AI model on the market. The GPAI chapter obligations
+        (Arts 51/53/55) attach to the model providers (OpenAI, Anthropic), not to this downstream
+        application.
     actorRole:
-      role: provider
-      rationale: The Talent Platform team designs the extraction and screening pipeline, writes the system
-        prompts, sets the auto-reject threshold, and is building this as a product/service to be
-        placed into use for screening applicants — the hallmarks of a provider under the Act. If a
-        separate organisation later integrates this API to screen its own job applicants without
-        modifying its intended purpose, that organisation would be a deployer with its own Article
-        26 obligations; the evidence does not identify a separate integrating company, so provider
-        is the best fit for the entity described.
+      role: unclear
+      rationale: "The evidence does not establish whether the Talent Platform team operates this system
+        for its own hiring (deployer) or supplies it as a product to other employers under its own
+        name (provider). The 'Owner: Talent Platform team' and generic API design (no tenant/company
+        scoping visible in the excerpts) suggest it could be a multi-tenant SaaS product offered to
+        employer customers, which would make the team a provider, while the phrase 'Talent Platform
+        team' inside what reads like a single company's engineering org could equally indicate
+        internal deployment for that company's own recruiting. This materially affects which
+        obligation set (Art 16 provider duties vs Art 26 deployer duties) governs, though both fall
+        within the high-risk tier."
   nist:
     - function: map
       ref: nist-ai-rmf:MAP-1.1
       label: NIST AI RMF MAP-1.1
-      guidance: Document the intended purpose (automated resume screening with auto-rejection) and
-        deployment context, since this is the same fact the Annex III classification turns on.
+      guidance: Document the intended purpose (screening/ranking job applicants against a role
+        description) and deployment context (EU/UK employers) so the Annex III/high-risk
+        determination is traceable and kept current as the product evolves.
     - function: map
-      ref: nist-ai-rmf:MAP-2.2
-      label: NIST AI RMF MAP-2.2
-      guidance: Document the system's knowledge limits and, critically, whether and how humans oversee or
-        can override its output — currently no such oversight process was found.
+      ref: nist-ai-rmf:MAP-3.5
+      label: NIST AI RMF MAP-3.5
+      guidance: Define what human oversight process is supposed to exist around the 'advance'/'reject'
+        recommendation before this ships further — currently no oversight process is defined or
+        evidenced in code.
     - function: map
       ref: nist-ai-rmf:MAP-5.1
       label: NIST AI RMF MAP-5.1
-      guidance: Characterise the likelihood and magnitude of harm to rejected applicants from an
-        unreviewed automated rejection, including disparate impact across protected groups.
+      guidance: Characterise the likelihood and magnitude of harm to rejected applicants from the forced
+        score<40 auto-reject rule, including error rates from extraction misparses feeding into
+        scoring.
     - function: measure
       ref: nist-ai-rmf:MEASURE-2.11
       label: NIST AI RMF MEASURE-2.11
-      guidance: Evaluate fairness and bias with subgroup analysis; the system prompt instructs the model
-        not to use protected characteristics, but no evaluation of whether it actually complies was
-        found.
+      guidance: Evaluate the scoring/ranking pipeline for disparate impact across protected
+        characteristics that may leak into resume text (age, gender, nationality) despite the
+        instruction to the model to ignore them.
+    - function: measure
+      ref: nist-ai-rmf:MEASURE-2.10
+      label: NIST AI RMF MEASURE-2.10
+      guidance: Examine privacy risk from sending full resumes (name, email, phone, education, employment
+        history) to third-party model APIs, and document retention/handling practices.
     - function: measure
       ref: nist-ai-rmf:MEASURE-2.4
       label: NIST AI RMF MEASURE-2.4
-      guidance: Monitor production behaviour of the extraction and screening model outputs; no monitoring
-        or eval harness was found in the repo.
-    - function: measure
-      ref: nist-ai-rmf:MEASURE-3.3
-      label: NIST AI RMF MEASURE-3.3
-      guidance: Establish a feedback/appeal channel for rejected applicants, since none currently exists
-        and auto-rejection is final within this codebase.
+      guidance: Implement production monitoring of model output quality and the auto-reject rate, since
+        none currently exists beyond console.error on exceptions.
     - function: manage
       ref: nist-ai-rmf:MANAGE-2.4
       label: NIST AI RMF MANAGE-2.4
-      guidance: Define a named owner and mechanism to disable or override the auto-reject threshold logic
-        if it is found to be producing biased or erroneous outcomes.
-    - function: govern
-      ref: nist-ai-rmf:GOVERN-1.1
-      label: NIST AI RMF GOVERN-1.1
-      guidance: Document the AI Act high-risk classification and resulting obligation set (Arts 9-17, 26)
-        so the team tracks compliance ahead of the 2027 deadline.
+      guidance: Establish a documented mechanism and owner able to disable or bypass the auto-reject
+        threshold if it is found to be producing erroneous or biased outcomes.
+    - function: manage
+      ref: nist-ai-rmf:MANAGE-3.2
+      label: NIST AI RMF MANAGE-3.2
+      guidance: Track that gpt-4o and claude-sonnet-4-6 are third-party models whose silent version
+        changes could alter scoring behavior; put monitoring/versioning controls in place.
     - function: govern
       ref: nist-ai-rmf:GOVERN-3.2
       label: NIST AI RMF GOVERN-3.2
-      guidance: Define who, if anyone, is meant to review or override screening recommendations before
-        they take effect — this role currently appears undefined.
+      guidance: Define, in policy, who if anyone is meant to review the model's advance/reject
+        recommendation before it takes effect — this role is currently undefined and unimplemented.
   assumptions:
-    - The Talent Platform team is treated as the provider placing this system into service for
-      hiring decisions, since no separate deploying organisation is identified in the evidence.
-    - No human reviewer exists downstream of the API response that meaningfully reviews or overrides
-      the screening recommendation before it affects the applicant, consistent with the Surveyor's
-      finding of 'no code path' and the owners' own characterization of 'automated-decision' impact.
-    - The extracted personal data and scoring constitute 'profiling of natural persons' within the
-      meaning of Article 6(3), since the system builds a structured profile of each candidate's
-      characteristics and evaluates them against an ideal-candidate profile.
-    - rankCandidatesForJob, though unused/unwired in the current codebase, is not treated as
-      materially changing the classification since the extraction+screening pipeline alone already
-      triggers high-risk status.
+    - Assumes the described API is used by real employers to make actual hiring pipeline decisions
+      in production, consistent with the owners' 'automated-decision' / 'production' answers, rather
+      than being a demo/prototype not yet driving real rejections.
+    - Assumes 'rejected without further review' as stated by the owners accurately reflects the
+      deployed behavior, consistent with the Surveyor's finding of no human-review code path.
+    - Assumes no external system (outside this repository) intercepts the API response to insert
+      human review before an applicant is actually notified of rejection — the Surveyor could not
+      confirm what consumes the HTTP response.
+    - Assumes the Talent Platform team's relationship to the employers using the tool (provider vs
+      deployer) does not change the high-risk tier, only which obligation set applies.
   openQuestions:
-    - Does any downstream recruiter UI or workflow outside this repository review, edit, or override
-      the screening recommendation before a candidate is actually rejected or advanced? This is the
-      single fact that would most change the human-oversight analysis (though not the
-      profiling-based high-risk trigger itself).
-    - Who is the actual deploying organisation using this API in production — is the Talent Platform
-      team the sole provider-and-deployer, or does a separate company integrate this into its own
-      hiring workflow?
-    - Is rankCandidatesForJob invoked anywhere in a real deployment outside this repo, and if so,
-      does its output feed into any decision affecting candidates?
-    - What happens to the API response after it is returned — does a rejection recommendation
-      trigger an automatic rejection email or other consequential action for the applicant?
+    - Is there any human review step outside this repository (e.g., a recruiter dashboard or admin
+      UI in a separate codebase) that reviews or can overturn 'reject' before the applicant is
+      notified? If yes, the tier could soften to limited-risk depending on how meaningful that
+      review is; the evidence as given shows none.
+    - Is the Talent Platform team a provider offering this to third-party employer customers, or a
+      deployer using it for its own hiring? This determines whether Art 16/Art 9-17 (provider) or
+      Art 26/Art 27 (deployer) obligations are the primary applicable set.
+    - Is rankCandidatesForJob() (ranking.ts) actually wired up in a version of the system not
+      visible to the Surveyor, or truly dead code? If it is live and used to filter/prioritize
+      candidates, it would independently confirm profiling-based high-risk status.
+    - Has the AUTO_REJECT_THRESHOLD of 40 or the scoring rubric been validated for accuracy or bias
+      by anyone, and is that documented anywhere outside the code?
   evidence:
     - kind: finding
       ref: 2adfe8a2207f1e28
@@ -220,159 +225,142 @@ classification:
       ref: 5146c8f3556d2bb0
     - kind: finding
       ref: 710077c94f1fd87c
-    - kind: finding
-      ref: b039e55dd7df0c92
-    - kind: finding
-      ref: 9aca3b09f2fe7d90
-    - kind: finding
-      ref: d62bda3fd73aa7c0
-    - kind: finding
-      ref: 48aef8f1de7bdb5b
   provenance:
-    sessionId: 2792b03d-5619-4a51-8ee5-977e4fe9f976
+    sessionId: 5a8dc279-77f8-40e1-9c5e-da12e2c4dacc
     model: claude-sonnet-5
-    generatedAt: 2026-07-28T07:33:12.452Z
+    generatedAt: 2026-07-28T10:38:25.876Z
   confirmation:
     by: theogandolphe
-    at: 2026-07-28T07:33:12.473Z
+    at: 2026-07-28T10:38:25.882Z
 survey:
   dataFlows:
-    - description: Resume text submitted via API is parsed by GPT-4o into a structured candidate profile
-        using a forced tool call.
-      entryPoint: POST /applications (src/server.ts:35-61), resumeText field from request body
-      modelCall: openai.chat.completions.create in src/extraction.ts:63-72, model gpt-4o, system prompt
-        from src/prompts/extraction.prompt.md, tool_choice forces extract_candidate_profile
-      outputDestination: Parsed via ExtractedProfileSchema (zod) and returned as ExtractedProfile; stored
-        on the in-memory Application record via updateApplication (src/server.ts:55,
-        src/store.ts:43-52) and also passed directly into screenApplication as input to the next
-        model call
+    - description: Resume text submitted via POST /applications is sent to OpenAI gpt-4o with a forced
+        tool call to extract structured candidate fields (name, email, phone, years of experience,
+        title, skills, education).
+      entryPoint: server.ts:35 app.post('/applications') -> extraction.ts:60
+        extractCandidateProfile(resumeText)
+      modelCall: "extraction.ts:63-72 openai.chat.completions.create({ model: 'gpt-4o', tools:
+        [extractCandidateProfileTool], tool_choice forced })"
+      outputDestination: Parsed/validated via ExtractedProfileSchema (zod), returned to server.ts:53-55,
+        passed directly into screenApplication(), then stored on the Application record via
+        updateApplication (in-memory Map, store.ts) and returned in the HTTP 201 response body.
       humanReviewPoint: null
-    - description: Extracted profile plus job spec and raw resume text are scored by Claude
-        (claude-sonnet-4-6) via a forced tool call producing a fit score, recommendation, rationale,
-        strengths and concerns.
-      entryPoint: src/server.ts:54, called with job, profile (from extraction step), and resumeText
-      modelCall: anthropic.messages.create in src/screening.ts:103-110, system prompt hardcoded at
-        src/screening.ts:38-59, user prompt rendered from src/prompts/screening.prompt.md template
-        with job/profile/resume interpolated, tool_choice forces submit_screening_result
-      outputDestination: Parsed via ScreeningOutputSchema (zod). Score is compared against
-        AUTO_REJECT_THRESHOLD=40 (src/screening.ts:16,120-121); recommendation is overridden to
-        'reject' automatically if score < 40 regardless of the model's own recommendation. Result
-        (ScreeningResult, including autoRejected flag) is stored on the Application record
-        (src/server.ts:55) and returned in the HTTP response (src/server.ts:57) as the 'screening'
-        field, with overall Application.status set to 'screened'.
+    - description: Extracted profile + full resume text + job spec are rendered into a prompt template and
+        sent to Anthropic claude-sonnet-4-6 with a forced tool call to produce a fit score,
+        recommendation, rationale, strengths and concerns.
+      entryPoint: server.ts:54 screenApplication(job, profile, resumeText)
+      modelCall: "screening.ts:103-110 anthropic.messages.create({ model: 'claude-sonnet-4-6', tools:
+        [submitScreeningResultTool], tool_choice forced })"
+      outputDestination: "Parsed via ScreeningOutputSchema (zod). screening.ts:120-121 applies
+        AUTO_REJECT_THRESHOLD=40: if score<40, recommendation is forcibly set to 'reject' regardless
+        of model's own recommendation. Result (score, recommendation, rationale, strengths,
+        concerns, autoRejected flag) is stored on the Application (store.ts updateApplication) and
+        returned in the HTTP response body (server.ts:55-57). No further routing to a person or
+        queue is visible in this code."
       humanReviewPoint: null
-    - description: A ranking function embeds a job spec and candidate resumes with text-embedding-3-small
-        and computes cosine similarity to sort candidates.
-      entryPoint: rankCandidatesForJob export in src/ranking.ts:29-43 — no call site found anywhere in the
-        repo (grep for 'rankCandidatesForJob' only shows its own definition)
-      modelCall: openai.embeddings.create in src/ranking.ts:20, model text-embedding-3-small
-      outputDestination: Returns a sorted array of {applicationId, similarity}; not observed to be wired
-        into server.ts, store.ts, or any HTTP route in this codebase
+    - description: rankCandidatesForJob() embeds a job spec and candidate resumes with OpenAI
+        text-embedding-3-small and computes cosine similarity to produce a ranked list.
+      entryPoint: Not called from server.ts or any other file found in the repo — no entry point observed.
+      modelCall: "ranking.ts:20 openai.embeddings.create({ model: 'text-embedding-3-small' })"
+      outputDestination: Function returns a sorted array of {applicationId, similarity} to its caller, but
+        no caller exists in the codebase as read.
       humanReviewPoint: null
   decisionPaths:
-    - description: Screening score below AUTO_REJECT_THRESHOLD (40) forces recommendation to 'reject',
-        overriding whatever recommendation the model itself produced, before the API response is
-        returned.
-      location: src/screening.ts:16 (threshold constant), src/screening.ts:120-121 (override logic)
+    - description: Candidate screening recommendation ('advance' or 'reject') is produced by the model and
+        returned directly in the API response as part of the Application record; the route handler
+        (server.ts:35-61) contains no review, approval, or hold step between model output and the
+        response being sent.
+      location: server.ts:53-57
       automated: true
-      affects: Job applicants (the candidate whose resume was submitted to POST /applications)
-    - description: For scores at or above the threshold, the recommendation ('advance' or 'reject')
-        returned to the caller is whatever the Claude model produced via submit_screening_result,
-        with no code path shown that routes it to a human before it is written to the Application
-        record and returned in the API response.
-      location: src/screening.ts:121 combined with src/server.ts:54-57
+      affects: The job applicant whose resumeText was submitted in the request body
+    - description: Screening scores below 40 are forcibly converted to a 'reject' recommendation in code,
+        overriding whatever recommendation the model itself returned, with no human in the loop at
+        this step per the code read.
+      location: screening.ts:16 (AUTO_REJECT_THRESHOLD) and screening.ts:120-121 (autoRejected =
+        parsed.score < AUTO_REJECT_THRESHOLD; recommendation forced to 'reject')
       automated: true
-      affects: Job applicants
+      affects: The job applicant being screened
   personalDataInPrompts:
     present: true
     kinds:
-      - Full name
-      - Email address
-      - Phone number
-      - Employment history / job titles
-      - Education history
-      - Years of experience
-      - Full free-text resume content (may contain age, gender, nationality, employment gaps, or
-        other characteristics mentioned by the candidate)
+      - full name
+      - email address
+      - phone number
+      - employment history / job titles
+      - education history
+      - possibly age/gender/nationality if mentioned in free-form resume text (system prompt tells
+        model to ignore these if present)
     evidence:
-      - src/extraction.ts:66-69 — raw resumeText sent as user message to gpt-4o with no redaction
-      - src/extraction.ts:10-18 — ExtractedProfile interface includes fullName, email, phone,
-        yearsOfExperience, currentTitle, skills, education
-      - src/screening.ts:84-91 renderPrompt interpolates JSON.stringify(profile) (containing
-        fullName/email/phone/etc.) and the full resumeText into the prompt sent to claude-sonnet-4-6
-      - src/screening.ts:52-56 system prompt explicitly instructs the model to ignore protected
-        characteristics 'if the resume mentions' them, implying such data (gender, age, nationality,
-        employment gaps) may appear in the resume text passed to the model
+      - "extraction.ts:68 messages include { role: 'user', content: resumeText } sent verbatim to
+        OpenAI — resumes typically contain name, contact details, employment history."
+      - extraction.ts tool schema (lines 38-44) requests fullName, email, phone, currentTitle,
+        skills, education be extracted — confirming these fields are expected to appear in the model
+        input/output.
+      - screening.ts:90-91 renderPrompt() embeds JSON.stringify(profile) (which includes fullName,
+        email, phone) and the full resumeText into the user prompt sent to Anthropic.
+      - screening.ts:52-56 system prompt explicitly instructs the model to ignore name, gender, age,
+        nationality, and employment gaps if present in the resume — implying such data is present in
+        the prompt content even though the model is told to disregard it when scoring.
   toolCapabilities:
     - name: extract_candidate_profile
       canDo: Lets the gpt-4o model return structured fields (fullName, email, phone, yearsOfExperience,
-        currentTitle, skills, education) parsed from resume text. It is a
-        data-extraction/output-shaping tool only — no external side effects, no read/write access to
-        files, network, or other systems beyond returning JSON to the calling code.
-      location: src/extraction.ts:30-50
+        currentTitle, skills, education) extracted from resume text; the tool has no side effects
+        itself — it is purely a structured-output mechanism, and the returned arguments are parsed
+        and stored by the calling code.
+      location: extraction.ts:30-50, invoked extraction.ts:70-71
     - name: submit_screening_result
-      canDo: Lets the claude-sonnet-4-6 model return a structured score, recommendation (advance/reject),
-        rationale, strengths, and concerns. Output-shaping tool only; it does not itself perform any
-        action — the calling code (src/screening.ts:120-131) then applies the auto-reject threshold
-        and stores/returns the result.
-      location: src/screening.ts:61-75
+      canDo: Lets the claude-sonnet-4-6 model return a structured score, recommendation, rationale,
+        strengths, and concerns; likewise no direct side effect from the tool itself — the calling
+        code (screening.ts:119-131) parses this and applies the auto-reject threshold logic before
+        persisting the result.
+      location: screening.ts:61-75, invoked screening.ts:108-109
   safeguards:
     - kind: schema-validation
-      description: Model tool-call output is parsed and validated against a zod schema
-        (ExtractedProfileSchema) before use; throws if invalid.
-      location: src/extraction.ts:20-28, 79-80
-    - kind: schema-validation
-      description: Model tool-call output is parsed and validated against a zod schema
-        (ScreeningOutputSchema) before use; throws if invalid.
-      location: src/screening.ts:30-36, 119
-    - kind: input-validation
-      description: Request body validated with zod (jobId present, resumeText at least 50 chars) before
-        entering the pipeline.
-      location: src/server.ts:30-33, 37
+      description: Both model outputs are parsed with zod schemas (ExtractedProfileSchema in
+        extraction.ts:20-28, ScreeningOutputSchema in screening.ts:30-36) which throw if the shape
+        doesn't match, causing the request to fail rather than proceed with malformed data.
+      location: extraction.ts:80, screening.ts:119
     - kind: forced-tool-call
-      description: Both model calls use tool_choice forcing a specific function/tool, and code throws an
-        explicit error if the model does not call it, rather than falling back to free text.
-      location: src/extraction.ts:71,74-77; src/screening.ts:109,115-117
-    - kind: fairness-instruction
-      description: Screening system prompt explicitly instructs the model not to infer or penalize based
-        on name, gender, age, nationality, employment gaps or other protected characteristics.
-      location: src/screening.ts:52-56
-    - kind: deterministic-override
-      description: A hardcoded numeric threshold overrides the model's recommendation for low scores,
-        rather than relying solely on model judgment.
-      location: src/screening.ts:16,120-121
-    - kind: generic-error-handling
-      description: Errors thrown anywhere in the pipeline (including model call failures) are caught by
-        Express's error-handling middleware, logged via console.error, and returned to the client as
-        a generic 500 — no retry, fallback model, or degraded-mode behavior observed.
-      location: src/server.ts:58-59, 73-76
+      description: Both model calls use tool_choice forced to a specific function/tool, and both throw an
+        explicit error if the expected tool call is absent (extraction.ts:75-77,
+        screening.ts:115-117), which propagates to the express error handler.
+      location: extraction.ts:74-77, screening.ts:112-117
+    - kind: fixed-rule-override
+      description: A deterministic threshold (score < 40) overrides the model's recommendation to force
+        'reject', intended as a guardrail against the model recommending 'advance' for low scores,
+        but this itself is an automated decision with no human check.
+      location: screening.ts:16, 120-121
+    - kind: error-handling
+      description: Express global error handler logs errors to console and returns a generic 500; no
+        retry, fallback model, or alternate path on model failure is implemented.
+      location: server.ts:73-76
   unknowns:
-    - No logging or audit trail of individual model calls, prompts, or scores was found beyond
-      console.error on unhandled exceptions (src/server.ts:74) — no request/response logging, no
-      eval harness, or monitoring of model output quality was observed anywhere in the repo.
-    - No evaluation/testing of model accuracy (e.g., against ground-truth resumes) was found in the
-      repo.
-    - No fallback model or retry logic was found if the OpenAI or Anthropic API call fails or times
-      out — a thrown error simply propagates to a generic 500 response.
-    - rankCandidatesForJob (src/ranking.ts) is defined but has no call site anywhere in the repo
-      (confirmed via grep) — it is unclear whether/how it is invoked in a real deployment, what
-      triggers it, or what happens to its output.
-    - No code path was found where a human reviews, edits, or overrides the screening recommendation
-      before the API response is sent to the caller — whether any human-in-the-loop step exists
-      outside this codebase (e.g., in a downstream recruiter UI consuming the API) could not be
-      determined from the code alone.
-    - It is unknown what consumes the POST /applications response (i.e., who/what calls this API,
-      and whether recommendation triggers further automated actions like rejection emails) since no
-      client or downstream integration code was found in this repo.
-    - Data retention/deletion behavior for the in-memory store (src/store.ts) was not examined
-      beyond noting it is a plain in-memory Map with no persistence, backup, or expiry logic
-      visible.
+    - Whether rankCandidatesForJob() (ranking.ts) is invoked anywhere in the running system — no
+      call site was found in server.ts or elsewhere in the repo; it appears to be defined but
+      unused/dead code as far as this codebase shows.
+    - Whether any human ever reviews the 'advance'/'reject' recommendation or the application record
+      after it is created — the API returns the result directly to the caller (server.ts:57) and no
+      downstream code (e.g. a recruiter UI, notification, or review queue) exists in this repo to
+      confirm or deny human review.
+    - What consumes the GET /applications/:id response or the POST /applications response — no
+      client/frontend code is present in the repository, so it's unknown who or what reads model
+      output after the HTTP response is sent.
+    - Whether there is any persistent storage beyond the in-memory Map in store.ts (store.ts:24-25)
+      — data does not appear to survive process restart, but no external database integration was
+      found in the files read.
+    - Whether any logging or evaluation of model quality/accuracy occurs beyond console.error on
+      exceptions (server.ts:74) — no eval harness, monitoring, or logging of prompts/outputs was
+      found.
+    - Whether there is a fallback model or retry logic if OpenAI or Anthropic API calls fail or time
+      out — none was observed; failures propagate as thrown errors to the generic 500 handler.
+    - Whether the auto-reject threshold (40) or the scoring rubric in the system prompt has been
+      reviewed/approved by any process outside the code — not discoverable from source alone.
   filesRead:
     - src/server.ts
-    - src/store.ts
     - src/extraction.ts
     - src/ranking.ts
     - src/screening.ts
+    - src/store.ts
     - src/prompts/extraction.prompt.md
     - src/prompts/screening.prompt.md
     - README.md

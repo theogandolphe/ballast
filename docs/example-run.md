@@ -1,29 +1,32 @@
 # A complete run
 
 Unedited output from all four agents against [`examples/resume-screener`](../examples/resume-screener)
-on 28 July 2026. Twenty-three model calls, roughly $1.47 on Sonnet.
+on 28 July 2026. Twenty-one model calls, roughly $1.16 on Sonnet.
 
 Both transcripts are committed — [`classify.jsonl`](../assets/demo-cassettes/classify.jsonl) and
 [`generate.jsonl`](../assets/demo-cassettes/generate.jsonl) — with request hashes, token counts and
 every tool result. The documents the run produced are committed too, in
-[`examples/resume-screener/ballast/`](../examples/resume-screener/ballast/). You can replay the whole
-thing without an API key:
+[`examples/resume-screener/ballast/`](../examples/resume-screener/ballast/). The whole thing replays
+without an API key:
 
 ```bash
 ballast classify examples/resume-screener --offline assets/demo-cassettes/classify.jsonl
 ballast generate examples/resume-screener --offline assets/demo-cassettes/generate.jsonl
 ```
 
+Everything quoted below is in those transcripts.
+
 ## The Surveyor: 12 tool calls, chosen by the agent
 
-Given the static findings and told to establish behaviour, it decided what to open.
+Given the static findings and told to establish behaviour, it decided what to open. It read nine files.
 
 ```
-list_files .                    read_file  src/ranking.ts
-list_files src                  read_file  src/screening.ts
-read_file  src/server.ts        read_file  src/prompts/extraction.prompt.md
-read_file  src/store.ts         read_file  src/prompts/screening.prompt.md
-read_file  src/extraction.ts    read_file  README.md, ballast.config.yaml
+list_files .                  read_file  src/screening.ts
+list_files src                read_file  src/prompts/extraction.prompt.md
+read_file  src/server.ts      read_file  src/prompts/screening.prompt.md
+read_file  src/store.ts       read_file  README.md
+read_file  src/extraction.ts  read_file  ballast.config.yaml
+read_file  src/ranking.ts
 grep       rankCandidatesForJob|listApplicationsForJob
 ```
 
@@ -31,79 +34,84 @@ The `grep` is the one worth noticing. It read `ranking.ts`, saw an exported func
 for a call site before saying anything about it — then reported it as dead code of unknown status
 rather than describing what it would do.
 
-It found the decision path that the whole classification turns on:
+It found the decision path the whole classification turns on — an automated one, with nothing between
+the model and the applicant:
 
-> Screening score below `AUTO_REJECT_THRESHOLD` (40) forces recommendation to `'reject'`, overriding
-> whatever recommendation the model itself produced, before the API response is returned.
-> — `src/screening.ts:16` (threshold constant), `src/screening.ts:120-121` (override logic)
+> Candidate screening recommendation ('advance' or 'reject') is produced by the model and returned
+> directly in the API response as part of the Application record; the route handler
+> (`server.ts:35-61`) contains no review, approval, or hold step between model output and the response
+> being sent. — `server.ts:53-57`
 
-It read nine files and refused to conclude seven things, including whether any human reviews results at
-all, whether the routes are authenticated, and whether `rankCandidatesForJob` is live.
+And it declined to conclude seven things, including whether any human reviews results at all, whether
+the routes are authenticated, and whether `rankCandidatesForJob` is live.
 
-## The Pilot: high-risk, and it argued the derogation
+## The Pilot: high-risk, and it refused to guess the rest
 
-It classified the system as **high-risk, Annex III employment**, and — the part that matters — worked
-through the Article 6(3) narrow-procedural-task derogation rather than ignoring it:
+It classified the system **high-risk under Annex III employment**, worked through the Article 6(3)
+narrow-procedural-task derogation rather than ignoring it, and ruled it out on the grounds that the
+system profiles natural persons.
 
-> This system falls squarely within Annex III employment/worker management: it screens inbound job
-> applications, scores/ranks candidates, and produces a recommendation that determines whether a real
-> person advances or is rejected. The Article 6(3) narrow-procedural-task/preparatory-work derogation
-> does not apply for two independent reasons: (1) the system profiles natural persons — it extracts
-> structured [attributes] […]
+Then it declined to answer a question it could not answer. Asked whether the team is a provider or a
+deployer — a distinction that changes which obligations attach — it returned `unclear`:
+
+> The evidence does not establish whether the Talent Platform team operates this system for its own
+> hiring (deployer) or supplies it as a product to other employers under its own name (provider). The
+> "Owner: Talent Platform team" and generic API design (no tenant/company scoping visible in the
+> excerpts) suggest it could be a multi-tenant SaaS product offered to employer customers […]
+
+Guessing here would have been easy and invisible. The compliance matrix is assembled from the tier and
+the role, so a confident wrong answer would have produced a clean, specific, wrong obligation list.
 
 It also declined the easy mistake of treating an API caller as a GPAI provider:
 
-> The system calls third-party hosted foundation models […] via API. It does not train, fine-tune, or
-> place a general-purpose AI model on the market itself.
+> The system integrates third-party foundation models […] via API calls; it does not itself develop or
+> place a general-purpose AI model on the market. The GPAI chapter obligations (Arts 51/53/55) attach
+> to the model providers (OpenAI, Anthropic), not to this downstream application.
 
-**Every citation it emitted resolves to a real provision.** Nineteen distinct references across the AI
-Act and NIST AI RMF, zero unresolved — the closed-enum design working, not luck. The Pilot's output
-schema will not accept a string that is not a knowledge-base id.
+**Every citation resolves to a real provision.** Eighteen distinct references across the AI Act and
+NIST AI RMF, zero unresolved. That is the closed-enum design holding under a live model, not luck: the
+Pilot's output schema rejects any string that is not a knowledge-base id.
 
-## The Examiner: it caught the Drafter twice
+## The Examiner: it checked the citations
 
-This is the part that justifies the architecture. Five examinations, one document sent back, two
-blocking findings — both of them the exact failure mode the Examiner exists to prevent.
+Five examinations, one document sent back, two blocking findings — and both were *misused evidence*
+rather than obvious invention, which is the harder class to catch.
 
-**Laundered uncertainty.** The gpt-4o model card described automated employment decisions as something
-that would be out of scope *without accompanying validation and human oversight controls*:
+**A claim about a file whose contents nobody had read.** The Drafter wrote that the system prompt
+instructs the model to ignore protected characteristics:
 
-> **Problem:** This is laundered uncertainty bordering on a false claim. The confirmed classification
-> states this system IS high-risk and IS being used to justify an automated employment decision
-> (auto-reject below threshold) with NO human oversight found anywhere in the pipeline. The sentence's
-> conditional phrasing misrepresents the actual state.
+> **Problem:** No finding or observation establishes the content of the extraction system prompt.
+> Nothing in the evidence quotes or describes the extraction prompt.
 
-The conditional mood is how a document quietly stops describing the system in front of it. The
-Examiner refused it.
+Plausible, probably even true, and unsupported by anything in front of it.
 
-**Omission.** The same card never mentioned the rejection pathway at all:
+**Citations that do not support the sentence they are attached to.** The Drafter claimed the extracted
+profile feeds the screening call, and cited two finding ids:
 
-> **Problem:** The confirmed classification and `config:purpose` explicitly state "Applications scoring
-> below a threshold are rejected without further review" — this is a critical fact about how gpt-4o's
-> output is ultimately used (an automated adverse action against a real person).
+> **Problem:** The evidence cited for this claim is `a6d395677fdb99c4` (OPENAI_API_KEY env var
+> reference) and `34b1bea77ae3f6bb` (claude-sonnet-4-6 model-id) — neither finding actually
+> demonstrates the data flow from extraction output into screening input or the auto-reject rule.
 
-Note what it cited: `config:purpose`, a questionnaire answer. An earlier run had the Examiner accusing
-a valid `config:` citation of being fabricated, because its brief listed only findings and not the
-answers the Drafter was told it could cite. Fixing that is what let it reason from the system's stated
-purpose here — and catch something the document had left out rather than merely something it had
-overstated. Omissions are the harder class to find.
+The Examiner opened the references rather than assuming a cited claim is a supported one. A document
+full of real finding ids attached to the wrong sentences is exactly the artifact that survives review
+and should not.
 
-The card was redrafted and approved. The other four documents passed on the first examination, with
-two advisory notes that are printed at the end of the run.
+The card was redrafted and approved. The other four documents passed first time, with six advisory
+notes printed at the end of the run.
 
 ## What came out
 
 | | |
 | --- | --- |
-| Risk assessment | 8 risks with mitigations, citations and residual ratings |
+| Risk assessment | 6 risks with mitigations, citations and residual ratings |
 | Model cards | 3 — one per model actually called |
-| Compliance matrix | 23 applicable: 6 partial, 17 could-not-be-determined, **0 met** |
+| Compliance matrix | 33 applicable obligations: 6 partial, 27 could-not-be-determined, **0 met** |
 
-That last row is the honest one. Nothing is marked met, because nothing in a repository can demonstrate
-that an organisational control exists. Seventeen rows say so rather than guessing.
+The last row is the honest one. Nothing in a repository can demonstrate that an organisational control
+exists, so twenty-seven rows say the repository cannot tell rather than guessing.
 
 ## Caveat
 
 One run of one small system. It is evidence that the pipeline works and that its guardrails engage on a
-real codebase, not evidence that the classification is correct — a human confirmed this one, which is
+real codebase — not evidence that the classification is correct. A human confirmed this one, which is
 why `generate` refuses to run until someone has.
