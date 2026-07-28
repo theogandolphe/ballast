@@ -51,7 +51,8 @@ jobs:
       # stops finding the Anthropic SDK we depend on, the scanner is broken in a
       # way no fixture would catch.
       - name: Dogfood — scan this repository
-        run: node dist/cli/index.mjs scan . --json | grep -q '"sdk": "anthropic"'
+        run: |
+          node dist/cli/index.mjs scan . --json | grep -q '"sdk": "anthropic"'
 
       - name: Dogfood — our own manifest must be current
         run: node dist/cli/index.mjs check .
