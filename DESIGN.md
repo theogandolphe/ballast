@@ -13,11 +13,19 @@ the bug.
 | `--signal` | `#F25C1F` | Signal Orange. The load line. Attention, never decoration. |
 | `--chalk` | `#F4F1EA` | Drafting paper. Light ground and text on dark. |
 | `--rope` | `#8A8272` | Secondary text, metadata, dim terminal output. |
-| `--alarm` | `#B3261E` | Signal Red. A failed `check`, and nothing else. |
+| `--alarm` | `#B3261E` | Signal Red. A failed `check` on a light ground. |
+| `--alarm-dark` | `#E2695F` | The same role on the near-black terminal ground, where `#B3261E` manages only 2.82:1 and is unreadable. Signal Red lightened until it passes at 5.63:1. |
+| `--edge` | `#4D6A84` | Boundaries a user must be able to see: control borders, terminal frames. Hull is 1.23:1 against Ink, which is right for a decorative hairline and wrong for the edge of a button. |
 
-**Strategy: Committed.** The ink ground carries the surface; chalk is the text; signal orange appears
-on roughly one element per viewport and is never spent on decoration. The physical scene forces the
-dark ground: this is read next to a terminal, by someone who has had a terminal open all day.
+**Strategy: Committed.** The ink ground carries the surface; chalk is the text. The physical scene
+forces the dark ground: this is read next to a terminal, by someone who has had a terminal open all
+day.
+
+Signal Orange is rationed. The brand book's rule is that if more than one element on a screen is
+orange then none of them are, so the landing page's first viewport spends it exactly three times: the
+mark's load line, the load-line rule under the fold, and the primary action. It first shipped with
+seven, including the tagline and an emphasised phrase in the lede, which is how the ration gets lost —
+one reasonable-looking use at a time. Emphasis is carried by weight; colour only reinforces it.
 
 Signal Red is reserved. If it appears anywhere that is not a failing check, that is a defect.
 
@@ -50,10 +58,17 @@ Drawn as though it came off a pen plotter. Never filled, never softened.
   the ornament. Rope borders, anchors, portholes and wheel motifs are all banned. The maritime
   inheritance shows up as the mark, as plotted line work, and as the word "seaworthy" in one place.
 - Rules are hairlines at `--hull`. Sections separate with space, not with heavy dividers.
-- Terminal output is reproduced verbatim from real runs, never mocked up to look tidier than it is.
+- **Terminal output comes from real runs and is never invented.** It may be re-wrapped to fit a
+  column and it may be cut, but a cut is marked in the output itself and the surrounding copy says
+  what was removed. Nothing may be added: not a line number, not an exit code, not a section that
+  did not print. The landing page shipped once with a line number from a file that was two lines
+  shorter than the reference, which is exactly the failure this rule exists to prevent, and it is
+  the kind a reader cannot catch.
 
 ## Motion
 
-One idea: the load line. The mark's inner segment draws left-to-right on first paint, once, at
-420ms. Nothing else animates on entry. Scroll-linked effects are limited to the hull rule that tracks
-reading position down the audit trail. All of it respects `prefers-reduced-motion`.
+One idea: the load line. The mark's inner segment draws left to right on first paint, once, at 420ms,
+and the rule beneath the fold extends behind it at 620ms. Nothing else animates, there is no
+scroll-linked motion, and the page ships no JavaScript at all. Both animations are gated on
+`prefers-reduced-motion: no-preference`, so the reduced-motion default is the finished state rather
+than a degraded one.

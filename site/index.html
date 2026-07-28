@@ -14,9 +14,10 @@ STORY: An engineer arrives asked whether their feature is compliant. They watch 
 things, a classifier refuse to answer a question it could not establish, and a critic open two
 citations and find they do not support the claim. They leave to read the repository.
 
-FIRST VIEWPORT: Mark at 88px top-left of a centred column; wordmark and tagline under it; one
-sentence of what it is; two actions. The load line runs full-bleed across the fold and draws
-itself once, left to right. Primary action sits immediately above that line.
+FIRST VIEWPORT: Two columns. Left: mark at 88px, wordmark, tagline, one sentence of what it is,
+two actions. Right, bottom-aligned: a real drift failure with the edit that caused it, so the
+mechanism is visible before anyone scrolls. The load line runs full-bleed beneath both and draws
+itself once, left to right, stopping at the edge of the reading column.
 
 FORM: Audit trail — candidate 7 of 7 on my ordered list, the least category-default and the only
 one built on evidence a competitor cannot copy. Surface seed key fbe969c9, assigned index 7.
@@ -39,10 +40,13 @@ World pinned by docs/business/brand-book.md; no staging challenger applies.
   :root {
     --ink: #0b1b2b;
     --hull: #132d45;
+    /* Control and container boundaries: 3.08:1 on ink, which WCAG 1.4.11 asks
+       for and Hull at 1.23:1 does not meet. Hull stays for decorative rules. */
+    --edge: #4d6a84;
     --signal: #f25c1f;
     --chalk: #f4f1ea;
     --rope: #8a8272;
-    --alarm: #b3261e;
+    --alarm: #b3261e;      /* light grounds only; 2.82:1 on the terminal ground */
     --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
     --col: 68rem;
@@ -111,7 +115,7 @@ World pinned by docs/business/brand-book.md; no staging challenger applies.
 
   .tagline {
     font-family: var(--mono);
-    color: var(--signal);
+    color: var(--rope);
     font-size: clamp(0.95rem, 2.4vw, 1.1rem);
     letter-spacing: 0.02em;
     margin: 0.9rem 0 0;
@@ -125,7 +129,8 @@ World pinned by docs/business/brand-book.md; no staging challenger applies.
     color: var(--chalk);
   }
 
-  .lede em { font-style: normal; color: var(--signal); }
+  /* Weight carries the emphasis; colour only reinforces it. */
+  .lede em { font-style: normal; font-weight: 600; color: var(--chalk); }
 
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 2.4rem 0 3rem; }
 
@@ -134,12 +139,12 @@ World pinned by docs/business/brand-book.md; no staging challenger applies.
     font-size: 0.95rem;
     text-decoration: none;
     padding: 0.7rem 1.15rem;
-    border: 1px solid var(--hull);
+    border: 1px solid var(--edge);
     color: var(--chalk);
     background: transparent;
     transition: border-color 140ms ease-out, color 140ms ease-out;
   }
-  .btn:hover { border-color: var(--rope); }
+  .btn:hover { border-color: var(--chalk); }
   .btn--primary { border-color: var(--signal); color: var(--signal); }
   .btn--primary:hover { border-color: var(--signal); background: var(--signal); color: var(--ink); }
 
@@ -193,7 +198,7 @@ World pinned by docs/business/brand-book.md; no staging challenger applies.
     font-size: 0.83rem;
     line-height: 1.7;
     background: #081522;
-    border: 1px solid var(--hull);
+    border: 1px solid var(--edge);
     padding: 1.1rem 1.25rem;
     overflow-x: auto;
     margin: 1.5rem 0;
@@ -203,7 +208,7 @@ World pinned by docs/business/brand-book.md; no staging challenger applies.
   .fold-proof .out { margin: 0; }
   .out .dim { color: var(--rope); }
   .out .sig { color: var(--signal); }
-  .out .red { color: #e2695f; }
+  .out .red { color: #e2695f; }  /* Signal Red lightened to 5.63:1 for the dark terminal */
 
   figure { margin: 1.5rem 0; }
   figcaption {
@@ -238,9 +243,13 @@ World pinned by docs/business/brand-book.md; no staging challenger applies.
   .install code {
     display: block;
     background: #081522;
-    border: 1px solid var(--hull);
+    border: 1px solid var(--edge);
     padding: 0.85rem 1.1rem;
-    overflow-x: auto;
+    /* Commands wrap rather than scroll. A scroll container has to be reachable
+       by keyboard; a wrapped one does not, and these are short enough to wrap
+       without becoming unreadable. */
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .limits li { max-width: 66ch; margin-bottom: 0.6rem; }
@@ -301,20 +310,27 @@ World pinned by docs/business/brand-book.md; no staging challenger applies.
     </div>
 
     <div class="fold-proof">
-      <pre class="out"><span class="dim">$</span> ballast check .
+      <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: the block scrolls
+           horizontally on narrow screens, and WCAG 2.1.1 requires that a
+           keyboard user can reach and scroll it. -->
+      <!-- biome-ignore lint/a11y/useSemanticElements: a <section> here would add
+           a landmark to the page outline for what is a scroll container. -->
+      <pre class="out" tabindex="0" role="region" aria-label="Terminal: ballast check reporting governance drift"><span class="dim">$</span> echo "const fallbackModel = 'gpt-4o-mini';" &gt;&gt; src/screening.ts
+<span class="dim">$</span> ballast check .
 
 <span class="red">Governance drift — 1 material change</span>
 
   <span class="red">!</span> New model gpt-4o-mini is called but not declared.
-    src/screening.ts:133
+    src/screening.ts:134
 
-<span class="dim">──────────────────────────────────────────────</span>
-The AI surface of this repository changed without
-the manifest being updated. Review the changes,
-then run <span class="sig">ballast scan --write</span> to record them,
-and re-run <span class="sig">ballast classify</span>.
+<span class="dim">────────────────────────────────────────────────────</span>
+The AI surface of this repository changed without the
+manifest being updated. Review the changes, then run
+ballast scan --write to record them, and re-run
+`ballast classify`.
 
-<span class="dim">exit 1</span></pre>
+<span class="dim">$ echo $?</span>
+<span class="dim">1</span></pre>
     </div>
   </header>
 </div>
@@ -332,7 +348,10 @@ and re-run <span class="sig">ballast classify</span>.
       nothing to sign up to.
     </p>
     <figure>
-      <pre class="out"><span class="dim">$</span> ballast scan examples/resume-screener
+      <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-scrollable
+           overflow container, per WCAG 2.1.1. -->
+      <!-- biome-ignore lint/a11y/useSemanticElements: scroll container, not a landmark. -->
+      <pre class="out" tabindex="0" role="region" aria-label="Terminal: ballast scan output"><span class="dim">$</span> ballast scan examples/resume-screener
 
 <span class="dim">── Models ───────────────────────────────────────────────</span>
   <span class="sig">gpt-4o</span>                  src/extraction.ts:7
@@ -340,16 +359,20 @@ and re-run <span class="sig">ballast classify</span>.
   <span class="sig">claude-sonnet-4-6</span>       src/screening.ts:9
 
 <span class="dim">── Tool definitions ─────────────────────────────────────</span>
-  parameters: {                          src/extraction.ts:35
-  input_schema: {                        src/screening.ts:64
+  parameters: { (medium)                 src/extraction.ts:35
+  input_schema: { (medium)               src/screening.ts:64
+
+<span class="dim">   … AI dependencies, Credentials, Prompts and AI imports
+   omitted here; the full output prints six sections.</span>
 
 <span class="dim">─────────────────────────────────────────────────────────</span>
 22 findings across 7 files   <span class="dim">surface 50ab968c8fed</span>
 1 finding marked low confidence — heuristic matches worth a look.</pre>
       <figcaption>
-        Verbatim output. The example is a 300-line Express service that scores job applications. Under
-        Annex III of the EU AI Act that makes it a high-risk system, whether or not anyone involved
-        considered the question.
+        Real output, with four of its six sections elided where marked. The example is a 300-line
+        Express service that scores job applications, which is the kind of system Annex III of the
+        EU AI Act covers. Whether it <em>is</em> high-risk is the question the next step answers, and
+        Ballast reports which provisions appear to apply rather than declaring you compliant or not.
       </figcaption>
     </figure>
   </section>
@@ -436,7 +459,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: <span class="sig">Lyspo/ballast@v1</span></span></pre>
+      - uses: <span class="sig">Lyspo/ballast@main</span></span></pre>
       <figcaption>
         A deterministic diff of the current AI surface against the baseline you committed. Exit
         codes carry meaning: <code>0</code> clean, <code>1</code> material drift, <code>2</code> no
@@ -456,14 +479,22 @@ jobs:
     <p class="entry__label">05 · Run it</p>
     <h2>Two commands, no account</h2>
     <div class="install">
-      <code>npx ballast-cli demo</code>
+      <code>git clone https://github.com/Lyspo/ballast &amp;&amp; cd ballast
+pnpm install &amp;&amp; pnpm build
+node dist/cli/index.mjs demo</code>
     </div>
     <p class="muted">
-      Runs against a bundled example. Needs nothing. Then, on your own repository:
+      Runs against a bundled example and needs nothing else. Then, on your own repository:
     </p>
     <div class="install">
-      <code>npx ballast-cli init &amp;&amp; npx ballast-cli scan --write</code>
+      <code>node dist/cli/index.mjs init
+node dist/cli/index.mjs scan --write</code>
     </div>
+    <p class="muted">
+      <strong>Not on npm yet.</strong> The package name is reserved and the release workflow is
+      written, but nothing has been published, so there is no <code>npx</code> one-liner to give you
+      and this page is not going to pretend otherwise.
+    </p>
     <p class="muted">
       <code>scan</code>, <code>check</code> and <code>demo</code> never call a model.
       <code>classify</code> and <code>generate</code> use your own Anthropic key and print what the
