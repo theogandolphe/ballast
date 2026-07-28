@@ -2,7 +2,7 @@
   "ballastVersion": "0.1.0",
   "repo": {
     "root": ".",
-    "commit": "665afa1caee1937ee44f15bad692481dfdce67a2",
+    "commit": "2a43f1b147c41f619bedc2bbb2c8307c0ee57f4e",
     "branch": "main"
   },
   "findings": [
@@ -1724,6 +1724,6 @@
   ],
   "stats": {
     "filesScanned": 106,
-    "durationMs": 135
+    "durationMs": 693
   }
 }

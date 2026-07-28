@@ -163,10 +163,16 @@ manifest matches the code." Terminal copy is what the CLI actually emits.
   .gauge__box { border: 1px solid var(--border); padding: 22px 24px; }
   .gauge__label { font-size: 10.5px; letter-spacing: 0.18em; color: var(--amber-dim); }
   .gauge__tank { position: relative; margin: 18px auto 0; width: 120px; height: 300px; border: 1px solid var(--border); }
+  /* Full height, slid down out of the tank and translated up as cargo loads.
+     Animating `height` would relayout on every frame, and scaling would drag
+     the 1px top edge with it — that edge is the cargo's own waterline and has
+     to stay one pixel at every fill level. Translation moves it intact. */
   .gauge__fill {
-    position: absolute; left: 0; right: 0; bottom: 0; height: 12%;
+    position: absolute; left: 0; right: 0; bottom: 0; height: 100%;
     background: rgba(255,176,0,0.16); border-top: 1px solid var(--amber);
-    transition: height 900ms cubic-bezier(0.22,1,0.36,1);
+    transform: translateY(88%);
+    will-change: transform;
+    transition: transform 900ms cubic-bezier(0.22,1,0.36,1);
   }
   @media (prefers-reduced-motion: reduce) { .gauge__fill { transition: none; } }
   /* The load line: fixed, extending past the hull on both sides exactly as the
@@ -311,8 +317,8 @@ manifest matches the code." Terminal copy is what the CLI actually emits.
     <h1>SHIP AI WITH YOUR PAPERS IN ORDER.</h1>
     <p class="lede">
       An open-source CLI that derives AI governance documents from the code itself, then fails the
-      build when the two stop agreeing. The terminal below is not a video — it replays a committed
-      run, and it takes your input.
+      build when the two stop agreeing. The terminal below is not a video. It replays a committed run,
+      and it takes your input.
     </p>
 
     <div class="term">
@@ -338,7 +344,7 @@ manifest matches the code." Terminal copy is what the CLI actually emits.
         <div class="gauge__lineLabel">LOAD<br />LINE</div>
         <div class="gauge__stars" id="starLabel">★ —</div>
       </div>
-      <div class="gauge__caption">Every star is ballast — weight that keeps an open-source hull upright.</div>
+      <div class="gauge__caption">Every star is ballast: weight that keeps an open-source hull upright.</div>
       <div class="gauge__cta"><a href="https://github.com/Lyspo/ballast">★ ADD BALLAST ON GITHUB</a></div>
     </div>
     <div class="gauge__note">LIVE FROM THE GITHUB API · NO TRACKING, ONE FETCH</div>
@@ -352,7 +358,7 @@ manifest matches the code." Terminal copy is what the CLI actually emits.
     <p class="sec__lede">
       Four agents classified a real hiring system against the EU AI Act on 2026-07-28. Both
       transcripts are committed with request hashes and token counts, so this table is generated
-      from those files rather than typed out — and every row replays offline.
+      from those files rather than typed out, and every row replays offline.
     </p>
 
     <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: the ledger scrolls
@@ -410,7 +416,7 @@ manifest matches the code." Terminal copy is what the CLI actually emits.
       </div>
       <div class="moment">
         <h3>THE BUILD IS HELD.</h3>
-        <p>One undeclared model appended to a source file. The manifest no longer describes the ship. Exit code 1 — this is the product.</p>
+        <p>One undeclared model appended to a source file. The manifest no longer describes the ship. Exit code 1. This is the product.</p>
         <div class="meta">ballast check · exit 1</div>
         <div class="acts">
           <button type="button" class="replay" data-replay="drift">▶ REPLAY</button>
@@ -428,11 +434,11 @@ manifest matches the code." Terminal copy is what the CLI actually emits.
     <div class="agents">
       <div class="agent">
         <div class="num">01</div><h3>SURVEYOR</h3>
-        <p>Reads the code. Sandboxed read, list and grep — nothing else. Reports what it could not determine.</p>
+        <p>Reads the code. Sandboxed read, list and grep, nothing else. Reports what it could not determine.</p>
       </div>
       <div class="agent">
         <div class="num">02</div><h3>PILOT</h3>
-        <p>Classifies against the AI Act and NIST AI RMF. Citations are a closed enum — invented law fails validation instead of reaching a document.</p>
+        <p>Classifies against the AI Act and NIST AI RMF. Citations are a closed enum, so invented law fails validation instead of reaching a document.</p>
       </div>
       <div class="agent">
         <div class="num">03</div><h3>DRAFTER</h3>
@@ -466,11 +472,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: <span class="hi">Lyspo/ballast@main</span></pre>
       <div class="exit">
-        <div class="exit__row"><span>0</span><span>clean — rendered quiet, never green</span></div>
-        <div class="exit__row drift"><span>1</span><span>material drift — the build is held</span></div>
+        <div class="exit__row"><span>0</span><span>clean, rendered quiet, never green</span></div>
+        <div class="exit__row drift"><span>1</span><span>material drift. the build is held</span></div>
         <div class="exit__row"><span>2</span><span>no committed baseline to check against</span></div>
         <p class="note">
-          No API key, no network, no per-run cost — a check that bills you per pull request gets
+          No API key, no network, no per-run cost. A check that bills you per pull request gets
           budgeted away, and one that needs a secret cannot run on forks.
         </p>
       </div>
@@ -492,12 +498,12 @@ node dist/cli/index.mjs demo</pre>
       <div class="prose">
         <p style="margin:0">
           <b>Not on npm yet.</b> The package name is reserved and the release workflow is written,
-          but nothing has been published — so there is no npx one-liner here, and this page is not
+          but nothing has been published, so there is no npx one-liner here, and this page is not
           going to pretend there is.
         </p>
         <p class="note">
           scan, check and demo never call a model. classify and generate use your own Anthropic key
-          and print what the run cost when they finish — typically a few cents.
+          and print what the run cost when they finish, typically a few cents.
         </p>
       </div>
     </div>
@@ -510,8 +516,8 @@ node dist/cli/index.mjs demo</pre>
     <h2>What it is not.</h2>
     <div class="limits">
       <div><b>Not legal advice.</b> Ballast never says you are compliant. It reports what it found and which provisions appear to apply, so the conversation with someone who does give legal advice starts from facts about your code.</div>
-      <div><b>Not all-seeing.</b> It reads source and a questionnaire. Production behaviour, training data, evaluation results and operational process are outside its reach — and it says so in the documents it writes rather than writing around the gap.</div>
-      <div><b>Not first.</b> At least five open-source tools already scan code against the AI Act, and one detects frameworks with a real AST where Ballast uses line matching. What differs is what happens after the scan — and the repository's own competitive analysis argues this against itself.</div>
+      <div><b>Not all-seeing.</b> It reads source and a questionnaire. Production behaviour, training data, evaluation results and operational process are outside its reach, and it says so in the documents it writes rather than writing around the gap.</div>
+      <div><b>Not first.</b> At least five open-source tools already scan code against the AI Act, and one detects frameworks with a real AST where Ballast uses line matching. What differs is what happens after the scan, and the repository's own competitive analysis argues this against itself.</div>
       <div><b>Pre-1.0.</b> One maintainer, no users, no revenue. Nothing on this page implies otherwise.</div>
     </div>
   </div>
@@ -712,7 +718,10 @@ node dist/cli/index.mjs demo</pre>
     .then((d) => {
       if (!d || typeof d.stargazers_count !== 'number') return;
       if (label) label.textContent = `★ ${d.stargazers_count.toLocaleString('en-US')}`;
-      if (fill) fill.style.height = `${(Math.min(d.stargazers_count / GOAL, 1) * 62 + 8).toFixed(1)}%`;
+      // Same 8%–70% band the design specifies, expressed as how far the cargo
+      // is slid down rather than how tall it is.
+      var pct = Math.min(d.stargazers_count / GOAL, 1) * 62 + 8;
+      if (fill) fill.style.transform = `translateY(${(100 - pct).toFixed(1)}%)`;
     })
     .catch(() => { /* offline, rate-limited or blocked: leave it resting */ });
 
