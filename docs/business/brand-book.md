@@ -10,7 +10,9 @@ The part that matters most to us is the part that went wrong. The 1876 Act gave 
 
 Fourteen years of self-declared compliance, worth nothing, because the regulated party chose where the mark went.
 
-That is the whole product argument in an anecdote. A compliance artifact whose author positions it freely is decoration. It becomes real when its position is derived from the thing it describes, by a method anyone can check. `ballast check` is the load line table: the mark can only sit where the code puts it.
+A compliance artifact whose author positions it freely is decoration. It becomes real when its position is derived from the thing it describes, by a method anyone can check.
+
+Note carefully which half of the story is ours. The *mark* — a governance record derived from code and verified in CI — is a category argument, and several other open-source projects are making it at the same time; nobody owns Plimsoll. What Ballast is claiming is the second half: Martell's freeboard tables. Not that a line should be painted, but that there is a published, dated, citable method for deciding where it goes, and a named person who signs the assignment. That is the corpus, the closed citation enum, and the human confirmation gate. It is a narrower claim than "we invented the load line," and it is the one the evidence supports.
 
 ## The name
 
@@ -20,7 +22,11 @@ It is also a good CLI name. Two syllables, types cleanly, unclaimed in developer
 
 ## Positioning statement
 
-For engineering teams shipping AI features in regulated markets, Ballast is an open-source CLI that keeps AI governance artifacts in the repository and verifies them in CI. Unlike enterprise AI governance platforms, which sell dashboards to the compliance function and describe systems from the outside, Ballast derives its documents from the code itself and fails the build when the two drift apart.
+For engineering teams shipping AI features in regulated markets, Ballast is an open-source CLI that keeps AI governance artifacts in the repository and verifies them in CI.
+
+Unlike enterprise AI governance platforms, which sell dashboards to the compliance function and describe systems from the outside, Ballast derives its documents from the code itself and fails the build when the two drift apart. Unlike the other open-source AI Act scanners, which report findings and scaffold templates, Ballast drafts the documents themselves — from a dated corpus of provisions, through an adversarial critic, and only after a named person accepts the classification.
+
+The second sentence is the one that has to be earned, and it is the one to lead with anywhere the audience is technical. The first sentence differentiates against companies most of this audience has never heard of.
 
 Tagline: **Ship AI with your papers in order.**
 

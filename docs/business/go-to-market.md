@@ -8,7 +8,7 @@ She is a senior engineer at a fifty-person European SaaS company. Six months ago
 
 She cannot check. There is no artifact in the repository that describes the AI systems the company runs. She will spend forty minutes reading law-firm blog posts written for general counsel, find no answer to her actual question, and eventually write a paragraph in a Google Doc that will be wrong within a month.
 
-Everything below is designed for the ninety minutes after that email arrives.
+Everything below is designed for the ninety minutes after that email arrives — and the plan has to assume she searches first. If she does, she finds Systima Comply on npm, and possibly Regula and Warden, before she finds Ballast. Each of them will scan her repository and tell her what it found. None of them will hand her the document she can send back to her CTO, which is the only artifact that ends the thread. That is the ninety minutes Ballast is competing for, and it is a narrower window than "she has no tool."
 
 ## Why the sequence starts with writing, not with the tool
 
@@ -26,9 +26,13 @@ The reason this comes first is that a link is a durable asset and a launch is an
 
 **1. The map, standalone.** Posted where the people who need it already are: r/devops, the AI engineering Discords, European startup Slack groups, LinkedIn — where, unusually, the compliance audience actually lives. No pitch attached.
 
-**2. Show HN and Lobsters, two to three weeks later.** Framed honestly: "I mapped which AI Act obligation applies to which kind of system, then built a CLI that checks the mechanically checkable ones." The technically interesting claim — a deterministic, LLM-free, zero-cost CI check for governance drift — is the hook, not the regulation. The comments will attack the accuracy of static analysis, and they will be right; the correct response is to agree specifically and point at the documented limitations.
+**2. Show HN and Lobsters, two to three weeks later.** Framed honestly: "I mapped which AI Act obligation applies to which kind of system, then built a CLI that drafts the documents for the ones that apply to you, and fails CI when they stop being true."
 
-The other certainty about those comments is that someone will link Systima Comply, Regula, or Warden within the first hour. The post must name them itself, above the fold, and say plainly what each does better — Systima's AST-based detection in particular. Being the person who already knew about the alternatives and said so is a credibility position. Being the person who claimed an empty field and got corrected in public is not, and it is not recoverable in the same thread.
+The hook has to be the second half of that sentence, not the first. "Deterministic zero-cost CI check for governance drift" was the line an earlier draft of this plan wanted to lead with, and it is the one line guaranteed to draw a reply linking `comply baseline` and `comply diff` inside ten minutes. Lead instead with the part that is actually unlike the alternatives — a dated corpus of provisions, an adversarial critic, and a human sign-off recorded in git — and let `check` be the reason the thing stays installed rather than the reason it is interesting.
+
+Someone will link Systima Comply, Regula, or Warden within the first hour regardless. The post must name all five itself, above the fold, and say plainly what each does better — Systima's AST-based detection in particular. Being the person who already knew about the alternatives and said so is a credibility position. Being the person who claimed an empty field and got corrected in public is not, and it is not recoverable in the same thread.
+
+The comments will also attack the accuracy of static analysis, and they will be right. The correct response is to agree specifically and point at the documented limitations rather than defend.
 
 **3. GitHub Marketplace Action, same week.** The distance between "interesting" and "installed" has to be one file. A copy-pasteable workflow snippet is the single highest-leverage artifact in this plan.
 
@@ -68,7 +72,7 @@ The dashboard is the most tempting premature build in this business, because it 
 
 - **100+ repositories running `ballast check` in CI for 30 consecutive days.** Retention, not installs. Installs measure a launch; thirty days of green checks measures a habit.
 - **10+ unsolicited requests** asking for a view across an organisation's repositories. Unsolicited is load-bearing; asking a user whether they'd like a dashboard produces a yes every time and means nothing.
-- **Three or more non-engineers filing issues.** When someone whose job title contains "compliance" or "risk" opens a GitHub issue, the second buyer has arrived on their own, which is the exact hop the business plan identifies as its largest risk.
+- **Three or more non-engineers filing issues.** When someone whose job title contains "compliance" or "risk" opens a GitHub issue, the second buyer has arrived on their own, which is the exact hop the business plan identifies as the riskiest joint in the revenue model.
 - **Someone forks it to add a dashboard.** The clearest possible signal of unmet demand, and a deadline.
 - **An auditor, law firm, or regulator references a Ballast manifest** in a client deliverable. This is the standards signal, and it is worth more than any of the others.
 

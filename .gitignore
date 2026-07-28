@@ -15,5 +15,8 @@ coverage/
 # recording, not an artifact anyone should read — the shipped cassettes are.
 assets/demo-cassettes/.audit/
 
-# Live-recorded working output. Committed cassettes live in assets/ and test/.
-/ballast/audit-log.jsonl
+# The audit log is per-run working output: it records who ran what and when,
+# which is exactly the sort of thing that should not land in a shared diff.
+# A pattern containing a slash is anchored to the repo root, so the bare
+# filename is what covers the bundled example's output directory as well.
+audit-log.jsonl

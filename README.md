@@ -77,7 +77,9 @@ Ballast is built for the engineer who was just asked whether their feature is co
 the only person who actually knows what the system does.
 
 **Ballast is late to this, and this README should say so.** The commercial platforms — Credo AI,
-Holistic AI, OneTrust, IBM watsonx.governance — sell dashboards to a Chief Risk Officer. Separately,
+Holistic AI, OneTrust, IBM watsonx.governance — sell dashboards to a Chief Risk Officer, and the
+compliance-automation vendors who already own that buyer, Vanta and Drata, are adding AI modules to
+an install base Ballast does not have. Separately,
 at least five open-source tools already read code or traffic against the AI Act: Systima Comply,
 Regula, Warden and ArkForge's MCP scanner scan source; AIR Blackbox intercepts calls at runtime. Some
 are good. Systima Comply in particular detects frameworks with a real AST where Ballast currently uses
@@ -133,9 +135,16 @@ npm install -g ballast-cli
 Requires Node 22 or later. `scan`, `check` and `demo` never call a model and need no key. `classify`
 and `generate` use `ANTHROPIC_API_KEY` — your own key, billed to you, typically a few cents per run.
 
-The agent stages have been exercised live: [docs/example-run.md](docs/example-run.md) walks through a
-real Surveyor run against the bundled example, with the transcript committed. The Pilot, Drafter and
-Examiner are covered by tests against scripted transports rather than by a recorded live run.
+All four agents have been run against the live API end to end.
+[docs/example-run.md](docs/example-run.md) walks through it: 22 model calls, roughly $1.33, and the
+Examiner catching the Drafter twice — once for overstating a finding, once for writing an open
+question as settled fact. Both transcripts and the documents they produced are committed, so the whole
+run replays with no key:
+
+```bash
+ballast classify examples/resume-screener --offline assets/demo-cassettes/classify.jsonl
+ballast generate examples/resume-screener --offline assets/demo-cassettes/generate.jsonl
+```
 
 To make the agent stages replayable offline for others, record a session once against the bundled
 example:
@@ -200,8 +209,8 @@ do, so that the conversation with someone who does give legal advice starts from
 
 ## Documentation
 
-- [A real Surveyor run](docs/example-run.md) — unedited output from the agent reading the bundled
-  example, with the full transcript committed alongside it
+- [A complete run](docs/example-run.md) — all four agents against the bundled example, unedited, with
+  both transcripts and the generated documents committed alongside
 - [Which obligations apply to your system, and when](docs/which-obligations-apply.md) — a plain-English
   map of the four shapes most software teams actually are, generated from the same knowledge base the
   classifier uses, so the article and the tool cannot disagree

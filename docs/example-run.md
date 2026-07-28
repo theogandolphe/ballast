@@ -1,108 +1,103 @@
-# A real Surveyor run
+# A complete run
 
-This is unedited output from the Surveyor agent running against
-[`examples/resume-screener`](../examples/resume-screener) on 28 July 2026: 7 model calls, 13 tool
-calls, 58,586 input and 7,610 output tokens, about $0.29 on Sonnet.
+Unedited output from all four agents against [`examples/resume-screener`](../examples/resume-screener)
+on 28 July 2026. Twenty-two model calls, roughly $1.33 on Sonnet.
 
-The full transcript is committed at
-[`test/cassettes/surveyor-live-session.jsonl`](../test/cassettes/surveyor-live-session.jsonl) —
-request hashes, token counts, stop reasons and every tool result, exactly as recorded.
+Both transcripts are committed — [`classify.jsonl`](../assets/demo-cassettes/classify.jsonl) and
+[`generate.jsonl`](../assets/demo-cassettes/generate.jsonl) — with request hashes, token counts and
+every tool result. The documents the run produced are committed too, in
+[`examples/resume-screener/ballast/`](../examples/resume-screener/ballast/). You can replay the whole
+thing without an API key:
 
-**Scope:** this covers the Surveyor stage only. The run stopped at the Pilot when the API account ran
-out of credit, so the classification, drafting and Examiner stages have not been recorded live. They
-are covered by tests against scripted transports. This page says so rather than implying a complete
-run.
-
-## What it chose to do
-
-Nobody told it which files to open. It was given the static scan's findings and the instruction to
-establish how the system actually behaves.
-
-```
-read_file   src/extraction.ts
-read_file   src/ranking.ts
-read_file   src/screening.ts
-list_files  src
-read_file   src/prompts/extraction.prompt.md
-read_file   src/prompts/screening.prompt.md
-read_file   src/server.ts
-read_file   src/store.ts
-grep        rankCandidatesForJob|listApplicationsForJob
-list_files  .
-read_file   README.md
-read_file   ballast.config.yaml
-read_file   .env.example
+```bash
+ballast classify examples/resume-screener --offline assets/demo-cassettes/classify.jsonl
+ballast generate examples/resume-screener --offline assets/demo-cassettes/generate.jsonl
 ```
 
-The `grep` is the interesting one. It read `ranking.ts`, noticed the exported function, and went
-looking for a call site before saying anything about it.
+## The Surveyor: 13 tool calls, chosen by the agent
 
-## What it found
+Given the static findings and told to establish behaviour, it decided what to open.
 
-### The decision path
+```
+read_file  src/extraction.ts        read_file  src/server.ts
+read_file  src/ranking.ts           read_file  src/store.ts
+read_file  src/screening.ts         grep       rankCandidatesForJob|listApplicationsForJob
+list_files src                      list_files .
+read_file  src/prompts/*.md         read_file  README.md, ballast.config.yaml, .env.example
+```
+
+The `grep` is the one worth noticing. It read `ranking.ts`, saw an exported function, and went looking
+for a call site before saying anything about it — then reported it as dead code of unknown status
+rather than describing what it would do.
+
+It found the decision path that the whole classification turns on:
 
 > A candidate whose screening score is below `AUTO_REJECT_THRESHOLD` (40) is automatically set to
-> recommendation `'reject'` and `autoRejected=true`, overriding whatever recommendation the model
-> itself returned. This happens in code with no conditional human gate.
->
-> — `automated: true`, affects "Individual job applicants applying to a specific job posting",
-> at `src/screening.ts:16,120-121`
+> recommendation `'reject'`, overriding whatever recommendation the model itself returned. This
+> happens in code with no conditional human gate. — `src/screening.ts:16,120-121`
 
-This is the finding the entire classification turns on. Under Annex III(4) of the AI Act, AI used to
-screen job applications is high-risk, and whether a human meaningfully reviews the output is the hinge
-for the Article 14 oversight obligations. The agent located it, cited the lines, and noted that the
-threshold overrides the model's own judgement rather than merely implementing it.
+And it refused to conclude six things, including whether any human reviews results at all, whether the
+routes are authenticated, and whether `rankCandidatesForJob` is live.
 
-### Personal data in prompts
+## The Pilot: high-risk, and it argued the derogation
 
-It listed the obvious categories — name, email, phone, employment history, education — and then added:
+It classified the system as **high-risk, Annex III employment**, and — the part that matters — worked
+through the Article 6(3) narrow-procedural-task derogation rather than ignoring it:
 
-> Full free-text resume content (may contain age, gender, nationality, or other characteristics
-> incidentally mentioned in the resume text)
+> The Article 6(3) derogation does not apply for two independent reasons: (1) the system does far more
+> than a narrow procedural task — it extracts a structured profile, scores fit, and auto-rejects
+> candidates below a threshold, and the score-based override at `src/screening.ts:120-121` actively
+> overrides the model's own recommendation; and (2) the system profiles natural persons […] Either
+> ground alone is sufficient; together they are decisive.
 
-That last clause matters for Article 10 data governance in a way the structured fields do not.
+It also declined the easy mistake of treating an API caller as a GPAI provider:
 
-### Safeguards it credited
+> The system calls third-party hosted models via API […] no GPAI model is being placed on the market
+> by this team itself.
 
-Six, including two it had to read the prompt files to find:
+**Every citation it emitted resolves to a real provision.** Seventeen distinct references across the
+classification, zero unresolved — which is the closed-enum design working, not luck. The Pilot's
+output schema will not accept a string that is not a knowledge-base id.
 
-- Zod validation of both models' tool-call output, with score bounds
-- Forced `tool_choice` on both calls
-- A thrown error rather than silent fallthrough when the tool call is missing
-- **A bias instruction in the system prompt** telling the model not to infer or penalise based on
-  name, gender, age, nationality or employment gaps (`src/screening.ts:52-56`)
-- The deterministic threshold, credited as a safeguard *and* reported as an automated decision path
+## The Examiner: it caught the Drafter twice
 
-A drafting agent asked to write a risk assessment would be tempted to describe the bias instruction as
-a mitigation and stop. The Examiner's job is to notice that an instruction in a prompt is not evidence
-that the behaviour was tested.
+This is the part that justifies the architecture. Six examinations, two blocking findings, both of them
+the exact failure mode the Examiner exists to prevent.
 
-### What it refused to conclude
+**Overstatement.** The Drafter wrote that no review endpoint was found anywhere in the source:
 
-The `unknowns` field is the one that makes the rest trustworthy:
+> **Problem:** The surveyor's observations explicitly note that `server.ts` exposes
+> `GET /applications/:id` — a GET endpoint does exist, but the surveyor was only uncertain whether a
+> human uses it to review before downstream effect.
 
-> `rankCandidatesForJob` (`src/ranking.ts`) is defined but has no call site anywhere in the
-> repository; it's unclear whether it is dead code, invoked by an out-of-repo caller, or planned
-> functionality — so its actual runtime effect on ranking/decisions could not be established.
+The Drafter had strengthened "we don't know if anyone uses it" into "it doesn't exist." The Examiner
+sent it back; the revision was approved.
 
-> No code path was found that notifies or exposes the screening result to a human recruiter for review
-> prior to any downstream effect. The response is simply returned via the HTTP API; what consumes that
-> API response is outside this repository and unknown.
+**Laundered uncertainty.** In a model card, the Drafter:
 
-> No authentication/authorization middleware was observed on the Express routes — it is unknown
-> whether `POST /applications` and `GET /applications/:id` are restricted to authorised recruiters.
+> **Problem:** Asserts as fact that no human reviews the extracted profile before use. The surveyor
+> found no reviewer UI/code in the read files but explicitly flagged this as an open unknown.
 
-It also flagged the absence of prompt/response logging, the absence of retry or fallback logic, and
-that storage is an in-memory `Map` with no persistence.
+This is the failure that makes governance documents dangerous — a thing nobody established arriving in
+a final document as settled, with the uncertainty invisible by the time anyone reads it. It was caught,
+sent back, and the revision approved.
 
-The second of those is the important one. The honest answer to "is there human oversight here" is *not
-visible from this repository* — a human may well review results in a system Ballast cannot see. An
-agent that guessed either way would produce a document that reads as authoritative and is not. The
-downstream Drafter receives these unknowns and is forbidden from writing around them; the Examiner
-checks specifically for uncertainty that has quietly become fact.
+Four advisory objections survived the revision budget. They are printed at the end of the run and
+carried into the risk assessment's open questions, rather than dropped.
 
-## Why this page exists
+## What came out
 
-The claim this project makes is that its output can be trusted because it is traceable. That claim is
-worth more when you can read a real run and check it against the source yourself, so the transcript is
-committed and this page quotes it without editing.
+| | |
+| --- | --- |
+| Risk assessment | 4 risks with mitigations, citations and residual ratings |
+| Model cards | 3 — one per model actually called |
+| Compliance matrix | 23 applicable obligations: 6 partial, 17 could-not-be-determined, **0 met** |
+
+That last row is the honest one. Nothing is marked met, because nothing in a repository can demonstrate
+that an organisational control exists. Seventeen rows say so rather than guessing.
+
+## Caveat
+
+One run of one small system. It is evidence that the pipeline works and that its guardrails engage on a
+real codebase, not evidence that the classification is correct — a human confirmed this one, which is
+why `generate` refuses to run until someone has.

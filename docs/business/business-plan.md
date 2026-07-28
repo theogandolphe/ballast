@@ -10,7 +10,7 @@ That check is the retention mechanism. It is not the differentiator, and an earl
 
 ## The problem
 
-The EU AI Act, NIST AI RMF, and ISO/IEC 42001 all ask an organisation to describe its AI systems: what models, what data, what purpose, what risks, what mitigations. Every existing tool answers this by asking a human. A compliance officer opens a questionnaire, chases an engineer on Slack, and records an answer. That answer describes the system as of the day it was given.
+The EU AI Act, NIST AI RMF, and ISO/IEC 42001 all ask an organisation to describe its AI systems: what models, what data, what purpose, what risks, what mitigations. Every tool anyone is currently *paying* for answers this by asking a human. A compliance officer opens a questionnaire, chases an engineer on Slack, and records an answer. That answer describes the system as of the day it was given.
 
 Meanwhile the system changes weekly. A model id moves from `claude-3-5-sonnet` to something newer. A tool definition is added that lets the agent write to a database. A prompt acquires a new instruction that changes what the system actually does. None of these edits are visible to the governance platform, because the governance platform lives in a different building. This is not a diligence failure; it is a structural one. **Documentation that is not derived from the artifact it documents decays at the rate the artifact changes.**
 
@@ -46,11 +46,11 @@ The champion is a senior engineer or eng lead whose manager forwarded an email f
 
 The buyer, eventually, is the person who owns that thread — a head of engineering, a CTO, or in a larger company a compliance or risk lead. Note the difference from every incumbent: they sell *assurance* to the risk function. We sell *the end of the interruption* to the engineering function. Engineering leaders do not have a compliance budget, but they absolutely have a budget for buying back their team's attention.
 
-That gap — engineers install, someone else pays — is the riskiest joint in the whole plan, and I'll return to it.
+That gap — engineers install, someone else pays — is the riskiest joint in the revenue model, and I'll return to it. It is not the largest risk overall; that one is competitive, and it is dealt with first under *How this could fail*.
 
 ## Business model
 
-Open-core, MIT licensed. The CLI is free forever, including `check`, including the knowledge base that maps provisions to detections. `classify` uses the user's own Anthropic key, which means our cost of goods on the free tier is effectively zero: we pay for npm and a docs site. A free tier with no marginal cost can grow to any size without burning capital, which is a structural advantage over every incumbent whose free tier is a sales-qualified trial.
+Open-core, MIT licensed. The CLI is free forever, including `check`, including the knowledge base that maps provisions to detections. `classify` uses the user's own Anthropic key, which means our cost of goods on the free tier is effectively zero: we pay for npm and a docs site. A free tier with no marginal cost can grow to any size without burning capital, which is a structural advantage over any incumbent whose free tier is a sales-qualified trial — and no advantage at all over the five open-source scanners, which have the same property and, being fully deterministic, do not need a key from the user in the first place.
 
 Revenue comes later and comes from the things a single repository cannot do:
 
@@ -125,3 +125,4 @@ The second version of this threat has no name and no repository: **a general-pur
 - [Gartner — Global AI Regulations Fuel Billion-Dollar Market for AI Governance Platforms (Feb 2026)](https://www.gartner.com/en/newsroom/press-releases/2026-02-17-gartner-global-ai-regulations-fuel-billion-dollar-market-for-ai-governance-platforms)
 - [OWASP CycloneDX — Machine Learning Bill of Materials](https://cyclonedx.org/capabilities/mlbom/)
 - [Eurostat — Use of artificial intelligence in enterprises (20.0% of EU enterprises, 2025)](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20251211-2)
+- [Monetizely — Free-to-paid conversion in open-source SaaS (0.5–3%, Elastic ≈1%)](https://www.getmonetizely.com/articles/whats-the-optimal-conversion-rate-from-free-to-paid-in-open-source-saas) — secondary source, cited for an order of magnitude rather than a precise figure

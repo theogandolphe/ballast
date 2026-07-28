@@ -2,7 +2,7 @@
   "ballastVersion": "0.1.0",
   "repo": {
     "root": "/Users/theogandolphe/dev/Business-project",
-    "commit": "5054320fcf7d6189c9973a6a20898a836f5822a9",
+    "commit": "14a6103c39d16b089c056d527d3eda8d3a93b6b6",
     "branch": "main"
   },
   "findings": [
@@ -1614,6 +1614,10 @@
   "surfaceHash": "3daf48657a45635dcce8b8116ab2464f907490334250da258c480594cd80a4d5",
   "skipped": [
     {
+      "path": ".DS_Store",
+      "reason": "ignored by .gitignore"
+    },
+    {
       "path": "assets/demo-cassettes",
       "reason": "excluded by scan.exclude"
     },
@@ -1703,7 +1707,7 @@
     }
   ],
   "stats": {
-    "filesScanned": 95,
-    "durationMs": 125
+    "filesScanned": 97,
+    "durationMs": 130
   }
 }

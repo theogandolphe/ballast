@@ -18,10 +18,10 @@ Every product in this category can be placed on two questions, and the pair expl
    Regula         ●                 │
    Warden         ●                 │
    mcp-eu-ai-act  ●                 │
-   Giskard        ●                 │   This quadrant is empty, and
-   Fairlearn      ●                 │   not by accident: nobody has
-   AIF360         ●                 │   sold an in-repo tool to a
-                        BALLAST ●   │   compliance buyer.
+   Giskard        ●                 │   Empty, and not by accident:
+   Fairlearn      ●                 │   nobody has sold an in-repo
+   AIF360         ●                 │   tool to a compliance buyer.
+                        BALLAST ●   │
                                     │
  engineering ───────────────────────┼─────────────────────────── compliance
  buyer                              │                                 buyer
@@ -59,11 +59,11 @@ Its weaknesses are real but they are the weaknesses of a young project rather th
 
 **What actually survives, stated conservatively:**
 
-- **Documentation is generated, not scaffolded.** Systima's `comply scaffold` writes template files with the right headings, and its companion `@systima/aiact-docs` fills an Annex IV template; Regula produces questionnaires and evidence packs. Ballast drafts a risk assessment, model cards, and a compliance matrix through an agent pipeline with an adversarial critic and a human confirmation gate that blocks generation until a person accepts the classification. That is a materially harder thing to build and a materially easier thing to get wrong.
+- **Documentation is generated, not scaffolded.** Systima's `comply scaffold` writes template files with the right headings, and its companion `@systima/aiact-docs` fills an Annex IV template; Regula produces questionnaires and evidence packs. Ballast drafts a risk assessment, model cards, and a compliance matrix through an agent pipeline with an adversarial critic and a human confirmation gate that blocks generation until a person accepts the classification. That is a materially harder thing to build and a materially easier thing to get wrong. It is also the whole of the remaining differentiation, so it is worth stating what it is not: a barrier. Any of the five could build it, and the inputs they would need — a public regulation and a commodity model — are available to them on the same terms as to us.
 - **Closed-enum citations.** The Pilot cannot emit an article number that is not in the bundled knowledge base, because the output schema is an enum built from it. Worth being honest about what this is: a mitigation for a risk Ballast *creates* by putting a model in the loop at all. The deterministic pattern matchers cannot hallucinate law because they never reason about it. The trade is that they also cannot classify a system their patterns do not cover, and Ballast can.
-- **Knowledge base depth and provenance.** 38 EU AI Act provisions and 48 derived obligations, each with an `applicableFrom` date and a source URL, versioned and dated. None of the five publishes a comparable dated corpus. This is the asset, and it is the one that compounds.
+- **Knowledge base provenance.** 38 EU AI Act provisions and 48 derived obligations, each with an `applicableFrom` date and a source URL, versioned in git. None of the five publishes a comparable dated corpus. Two honest caveats on the number: 38 provisions is a curated subset of a regulation with 113 articles and 13 annexes, so this is not depth in any absolute sense, and it is not comparable to Regula's 419 detection patterns, which count a different thing. Building the corpus was weeks of careful reading, not years — a determined competitor reproduces it in a quarter. What is harder to reproduce is keeping it correct through the next three Omnibus-scale amendments, which is a maintenance commitment rather than an asset, and it only compounds if the maintenance actually happens.
 
-That is a narrower claim than "the quadrant is empty," and it is the one that holds up. Anyone evaluating Ballast will find these five projects in a single search; the analysis is stronger for naming them first and for conceding where they are ahead.
+That is a narrower claim than "the quadrant is empty," and it is the one that holds up. Anyone evaluating Ballast will find these five projects in a single search; the analysis is stronger for naming them first and for conceding where they are ahead. It is also, taken together, a head start rather than a defence — the business plan's [unit economics](./business-plan.md#unit-economics-sketch) reaches the same conclusion from the revenue side.
 
 The budget for AI governance today still lives almost entirely in the lower-right. Ballast is betting that the *work* is in the upper-left and the budget follows the work eventually — a bet on sequencing, not on the incumbents being wrong about who pays. The upper-left being crowded with unfunded projects is evidence *for* the sequencing thesis and *against* the idea that Ballast has any time to spare.
 
@@ -94,6 +94,16 @@ They are compliance-automation platforms — SOC 2, ISO 27001 — and they alrea
 They do not scan repositories for AI surface, and their EU AI Act coverage is still evidence collection against a control list rather than derivation from code. But the gap Ballast is walking into is one integration on their roadmap, and unlike the pure plays they would not need to acquire the buyer relationship first — they have it. The realistic best case is that Ballast becomes the thing that *feeds* a Vanta control with evidence, which is a fine outcome for a manifest format and a poor one for a standalone company.
 
 The fair summary: these are competent companies solving a real problem for a buyer who has budget. None of them is stupid, and any competitive analysis that concludes otherwise is telling you about the author rather than the market. What they share is an architectural assumption — that an AI system is best described from outside, by asking someone — which was correct when AI systems were a handful of models managed by a data science team, and is decaying now that AI surface is spread across ordinary application code changed by ordinary product engineers every week.
+
+## The competitor with no repository
+
+No competitive analysis of an AI documentation tool written in 2026 is complete without naming the general-purpose coding agent, and leaving it out would be the most convenient omission available to me.
+
+An engineer with a coding agent, the AI Act text in context, and an afternoon can produce a draft risk assessment and a set of model cards. It will read well. For a fifty-person company facing an Article 50 question, it may be sufficient. That is not a hypothetical substitute; it is what most teams will actually do, and it costs nothing and requires no new tool.
+
+What Ballast has against it is not drafting quality — the same class of model does the drafting in both cases. It is four things the ad-hoc route structurally cannot give you: citations constrained to a dated corpus rather than to whatever the model remembers about a regulation amended three days ago; a recorded human acceptance of the classification, with a name and a timestamp, which is the artifact an auditor asks for; an audit log of the generation itself; and a `check` that fails the build when the document stops describing the code. The claim is about **reproducibility and evidence**, not about prose.
+
+It is a defensible claim and a shrinking one. Every model release narrows the drafting gap, and the evidence gap narrows too as agent harnesses acquire memory, logging, and provenance of their own. This competitor cannot be beaten, only outrun, and the plan should not pretend the race has a finish line.
 
 ## Adjacent open source
 
