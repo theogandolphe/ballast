@@ -71,12 +71,37 @@ export async function* walkRepo(root: string, config: BallastConfig): AsyncGener
   const maxBytes = config.scan.maxFileSizeKb * 1024;
   const visitedDirs = new Set<string>();
 
-  yield* walkDir(absoluteRoot, absoluteRoot, [], {
+  yield* walkDir(absoluteRoot, absoluteRoot, await repoLocalExcludes(absoluteRoot), {
     filters,
     maxBytes,
     followSymlinks: config.scan.followSymlinks,
     visitedDirs,
   });
+}
+
+/**
+ * `.git/info/exclude`, which git honours and a `.gitignore` reader alone misses.
+ *
+ * Git takes ignore rules from three places: the `.gitignore` files in the tree,
+ * this per-clone file, and a global `core.excludesFile`. The first two are the
+ * ones that describe *this* repository, and the second is where tooling puts
+ * directories it creates inside the checkout — a nested worktree, a local
+ * scratch directory — precisely the things that are not the user's AI surface.
+ *
+ * Scanning them produces findings for code the user does not consider theirs,
+ * which is the false-positive class that gets a scanner uninstalled. The global
+ * excludes file is deliberately not read: it describes the machine rather than
+ * the repository, so honouring it would make a scan depend on who ran it.
+ */
+async function repoLocalExcludes(root: string): Promise<IgnoreScope[]> {
+  try {
+    const text = await readFile(path.join(root, '.git', 'info', 'exclude'), 'utf8');
+    return [{ dir: '', rules: parseGitignore(text) }];
+  } catch {
+    // Absent in most repositories, and absent entirely when `.git` is a file
+    // rather than a directory, as it is inside a worktree.
+    return [];
+  }
 }
 
 interface WalkState {

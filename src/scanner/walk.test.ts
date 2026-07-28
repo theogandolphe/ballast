@@ -1,5 +1,8 @@
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
+
+const { tmpdir } = os;
+
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { type BallastConfig, DEFAULT_CONFIG } from '../schema/config.js';
@@ -86,5 +89,41 @@ describe('walkRepo and symlinks', () => {
     const { skipped } = await walk(root, followingSymlinks());
 
     expect(skipped).toContainEqual({ path: 'generated.ts', reason: 'ignored by .gitignore' });
+  });
+});
+
+describe('repo-local excludes', () => {
+  it('honours .git/info/exclude, not only .gitignore', async () => {
+    // Found in use: a tool created a git worktree inside the repository and
+    // excluded it via .git/info/exclude. Git ignored it; Ballast scanned it and
+    // reported 322 findings for a second copy of the same code.
+    const root = await mkdtemp(path.join(tmpdir(), 'ballast-exclude-'));
+    await mkdir(path.join(root, '.git', 'info'), { recursive: true });
+    await writeFile(path.join(root, '.git', 'info', 'exclude'), 'scratch/\n');
+    await mkdir(path.join(root, 'scratch'), { recursive: true });
+    await writeFile(path.join(root, 'scratch', 'copy.ts'), "import OpenAI from 'openai';\n");
+    await writeFile(path.join(root, 'app.ts'), "import OpenAI from 'openai';\n");
+
+    const seen: string[] = [];
+    for await (const entry of walkRepo(root, DEFAULT_CONFIG)) {
+      if (entry.kind === 'file') seen.push(entry.file.repoPath);
+    }
+
+    expect(seen).toContain('app.ts');
+    expect(seen).not.toContain('scratch/copy.ts');
+    await rm(root, { recursive: true, force: true });
+  });
+
+  it('scans normally when the file is absent', async () => {
+    const root = await mkdtemp(path.join(tmpdir(), 'ballast-noexclude-'));
+    await writeFile(path.join(root, 'app.ts'), "import OpenAI from 'openai';\n");
+
+    const seen: string[] = [];
+    for await (const entry of walkRepo(root, DEFAULT_CONFIG)) {
+      if (entry.kind === 'file') seen.push(entry.file.repoPath);
+    }
+
+    expect(seen).toContain('app.ts');
+    await rm(root, { recursive: true, force: true });
   });
 });

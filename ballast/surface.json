@@ -2,7 +2,7 @@
   "ballastVersion": "0.1.0",
   "repo": {
     "root": ".",
-    "commit": "23d93024c103553c7f5787b8bb97efad8389be00",
+    "commit": "30bc00d513389c720e74366e7cc54f1fbeaf5a10",
     "branch": "main"
   },
   "findings": [
@@ -1618,6 +1618,10 @@
       "reason": "ignored by .gitignore"
     },
     {
+      "path": ".claude/worktrees",
+      "reason": "ignored by .gitignore"
+    },
+    {
       "path": "assets/demo-cassettes",
       "reason": "excluded by scan.exclude"
     },
@@ -1716,6 +1720,6 @@
   ],
   "stats": {
     "filesScanned": 104,
-    "durationMs": 112
+    "durationMs": 132
   }
 }

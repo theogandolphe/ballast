@@ -8,24 +8,27 @@ the bug.
 
 | Token | Value | Role |
 | --- | --- | --- |
-| `--ink` | `#0B1B2B` | Ink Navy. Ground on dark, text on light. |
-| `--hull` | `#132D45` | Surfaces, rules, borders on the dark ground. |
-| `--signal` | `#F25C1F` | Signal Orange. The load line. Attention, never decoration. |
-| `--chalk` | `#F4F1EA` | Drafting paper. Light ground and text on dark. |
-| `--rope` | `#8A8272` | Secondary text, metadata, dim terminal output. |
-| `--alarm` | `#B3261E` | Signal Red. A failed `check` on a light ground. |
-| `--alarm-dark` | `#E2695F` | The same role on the near-black terminal ground, where `#B3261E` manages only 2.82:1 and is unreadable. Signal Red lightened until it passes at 5.63:1. |
-| `--edge` | `#4D6A84` | Boundaries a user must be able to see: control borders, terminal frames. Hull is 1.23:1 against Ink, which is right for a decorative hairline and wrong for the edge of a button. |
+| `--paper` | `#F4F1EA` | Chalk. The ground. Drafting paper, not white. |
+| `--ink` | `#0B1B2B` | Ink Navy. Text, rules, the mark. 15.4:1 on paper. |
+| `--panel` | `#EAE6DC` | Toned stock. Transcripts and tables sit on it. |
+| `--rule` | `#C9C2B2` | Printed hairline between register rows. |
+| `--rule-firm` | `#A79D88` | Boundaries a user must see: control borders, panel edges. 3.0:1. |
+| `--signal` | `#F25C1F` | Signal Orange. Structural only. |
+| `--dim` | `#6B6355` | Metadata and secondary text. 4.9:1 on paper. |
+| `--alarm` | `#B3261E` | Signal Red. A failed `check`. 5.8:1 on paper. |
 
-**Strategy: Committed.** The ink ground carries the surface; chalk is the text. The physical scene
-forces the dark ground: this is read next to a terminal, by someone who has had a terminal open all
-day.
+**Strategy: ink on paper.** The brand book says Chalk is the background and Ink Navy is "text on
+light". The landing page first shipped inverted — dark ground, mono, glowing accent — which is the
+single most common look for an AI developer tool and reads as generated whatever the palette. The
+inversion was the defect, not the colours.
 
-Signal Orange is rationed. The brand book's rule is that if more than one element on a screen is
-orange then none of them are, so the landing page's first viewport spends it exactly three times: the
-mark's load line, the load-line rule under the fold, and the primary action. It first shipped with
-seven, including the tagline and an emphasised phrase in the lede, which is how the ration gets lost —
-one reasonable-looking use at a time. Emphasis is carried by weight; colour only reinforces it.
+The world this brand belongs to is the document: a load line certificate, a Lloyd's Register survey
+book, an admiralty chart. Ink on paper, ruled tables, tabular figures, nothing glowing.
+
+Signal Orange is **structural only** and this is enforced by contrast rather than discipline: at
+2.94:1 on paper it cannot legally carry text, so the only places it can appear are the mark's inner
+segment and the load-line rule. Emphasis in running text is weight. A previous revision spent orange
+seven times in one viewport, which is how a ration is lost — one reasonable-looking use at a time.
 
 Signal Red is reserved. If it appears anywhere that is not a failing check, that is a defect.
 
@@ -57,7 +60,7 @@ Drawn as though it came off a pen plotter. Never filled, never softened.
 - **No ASCII ships, no nautical kitsch.** The metaphor is load-bearing in the argument and silent in
   the ornament. Rope borders, anchors, portholes and wheel motifs are all banned. The maritime
   inheritance shows up as the mark, as plotted line work, and as the word "seaworthy" in one place.
-- Rules are hairlines at `--hull`. Sections separate with space, not with heavy dividers.
+- Rules are printed hairlines at `--rule`. A register's head and foot take a 2px ink rule; rows take a hairline. Sections separate with space.
 - **Terminal output comes from real runs and is never invented.** It may be re-wrapped to fit a
   column and it may be cut, but a cut is marked in the output itself and the surrounding copy says
   what was removed. Nothing may be added: not a line number, not an exit code, not a section that
