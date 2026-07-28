@@ -86,7 +86,6 @@ World pinned by docs/business/brand-book.md; no staging challenger applies.
 
   /* The proof sits in the first viewport, not three scrolls down. */
   .fold-proof { align-self: end; }
-  .fold-proof .out { margin: 0; }
   @media (max-width: 900px) { .fold-proof { align-self: start; } }
 
   .mark { display: block; width: 88px; height: 88px; color: var(--chalk); }
@@ -201,6 +200,7 @@ World pinned by docs/business/brand-book.md; no staging challenger applies.
     white-space: pre;
     color: var(--chalk);
   }
+  .fold-proof .out { margin: 0; }
   .out .dim { color: var(--rope); }
   .out .sig { color: var(--signal); }
   .out .red { color: #e2695f; }
@@ -220,7 +220,7 @@ World pinned by docs/business/brand-book.md; no staging challenger applies.
     border-left: 1px solid var(--hull);
     max-width: 62ch;
   }
-  blockquote p { font-size: 1.02rem; }
+  .entry blockquote p { font-size: 1.02rem; }
   blockquote cite {
     display: block;
     font-family: var(--mono);
