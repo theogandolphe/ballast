@@ -2,7 +2,7 @@
   "ballastVersion": "0.1.0",
   "repo": {
     "root": ".",
-    "commit": "3046006f8b2caba1a30ffa0681e901b0ca1df3d9",
+    "commit": "3e1746de49b28713f701971c419ee1640a4c2c44",
     "branch": "main"
   },
   "findings": [
@@ -1622,6 +1622,14 @@
       "reason": "ignored by .gitignore"
     },
     {
+      "path": ".impeccable/hook.cache.json",
+      "reason": "ignored by .gitignore"
+    },
+    {
+      "path": "Ballast website design.zip",
+      "reason": "binary"
+    },
+    {
       "path": "assets/demo-cassettes",
       "reason": "excluded by scan.exclude"
     },
@@ -1720,6 +1728,6 @@
   ],
   "stats": {
     "filesScanned": 104,
-    "durationMs": 116
+    "durationMs": 127
   }
 }

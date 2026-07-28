@@ -1,77 +1,72 @@
 # Design system
 
-The visual authority is [docs/business/brand-book.md](docs/business/brand-book.md). This file records
-what the built surfaces actually use. Where the two disagree, the brand book is the intent and this is
-the bug.
+The brand book at [docs/business/brand-book.md](docs/business/brand-book.md) owns the mark, the
+metaphor and the honesty rules. The landing page's visual world comes from an external design
+handoff (`design_handoff_ballast_site`) and is recorded here. Where the two disagree on colour, the
+handoff governs the site and the brand book governs everything the CLI prints.
 
-## Colour
+## Colour — the instrument
 
 | Token | Value | Role |
 | --- | --- | --- |
-| `--paper` | `#F4F1EA` | Chalk. The ground. Drafting paper, not white. |
-| `--ink` | `#0B1B2B` | Ink Navy. Text, rules, the mark. 15.4:1 on paper. |
-| `--panel` | `#EAE6DC` | Toned stock. Transcripts and tables sit on it. |
-| `--rule` | `#C9C2B2` | Printed hairline between register rows. |
-| `--rule-firm` | `#A79D88` | Boundaries a user must see: control borders, panel edges. 3.0:1. |
-| `--signal` | `#F25C1F` | Signal Orange. Structural only. |
-| `--dim` | `#6B6355` | Metadata and secondary text. 4.9:1 on paper. |
-| `--alarm` | `#B3261E` | Signal Red. A failed `check`. 5.8:1 on paper. |
+| `--bg` | `#070503` | The tube. Near-black, warm. |
+| `--amber` | `#FFB000` | Headings, CTA fill, the load line. 11.1:1 on the ground. |
+| `--amber-mid` | `#E8A61C` | Body copy. 9.6:1. |
+| `--amber-dim` | `#A87A18` | Labels and metadata. 5.3:1. |
+| `--amber-faint` | `#94721A` | Request hashes and hints. 4.5:1. Raised from the handoff's `#8A6A12`, which is 4.02:1 and fails AA at the 12px it carries. |
+| `--border` | `#4A3410` | Panel and control edges. |
+| `--rule` | `#2E2208` | Row rules and section separators. |
+| `--drift` | `#FF5533` | Governance drift output. Nowhere else. 6.4:1. |
 
-**Strategy: ink on paper.** The brand book says Chalk is the background and Ink Navy is "text on
-light". The landing page first shipped inverted — dark ground, mono, glowing accent — which is the
-single most common look for an AI developer tool and reads as generated whatever the palette. The
-inversion was the defect, not the colours.
+**Strategy: one hue, four steps.** An amber phosphor CRT, not a dark-mode website. The distinction
+matters: the category default is near-black with a neon accent and a gradient mesh, and this is the
+opposite discipline — a single hue carrying the whole surface, its steps doing the work colour
+variety usually does.
 
-The world this brand belongs to is the document: a load line certificate, a Lloyd's Register survey
-book, an admiralty chart. Ink on paper, ruled tables, tabular figures, nothing glowing.
+**No green exists in this system.** A clean `check` renders quiet — dim amber, never a success
+colour — because the moment a green tick appears next to a legal conclusion the page is claiming
+something the tool refuses to claim. Red is reserved for drift and appears in exactly one script.
 
-Signal Orange is **structural only** and this is enforced by contrast rather than discipline: at
-2.94:1 on paper it cannot legally carry text, so the only places it can appear are the mark's inner
-segment and the load-line rule. Emphasis in running text is weight. A previous revision spent orange
-seven times in one viewport, which is how a ration is lost — one reasonable-looking use at a time.
-
-Signal Red is reserved. If it appears anywhere that is not a failing check, that is a defect.
+The phosphor glow (`text-shadow: 0 0 16px rgba(255,176,0,0.35)`) is the world's own device, not
+decoration borrowed from a dark-mode template. It is what a CRT does.
 
 ## Type
 
-IBM Plex Mono for the wordmark, every command, all output, and every identifier. IBM Plex Sans for
-body and UI. IBM Plex Serif for long prose only.
-
-Pinned by the brand book and kept deliberately: the family is open-licensed, which matters for a
-project whose whole argument is that governance should not require buying anything. Numerals tabular
-everywhere. Dates ISO 8601, always.
+**JetBrains Mono only**, 400/500/700, `font-variant-numeric: tabular-nums` throughout. One family
+across headline, body, ledger and terminal, because the page is an instrument and an instrument has
+one face. Tabular figures are load-bearing: the ledger's token counts must align down the column.
 
 ## The mark
 
-24-unit grid, 2-unit stroke, no gradients, no shadows, no rounded joins. A 16-unit circle, a
-horizontal line through its centre extending 4 units past the circle each side. The segment *inside*
-the circle is Signal Orange; the circle and the outboard extensions are Ink Navy — inverted to Chalk
-on a dark ground. The circle's stroke is unbroken and the line sits over it.
+24-unit grid, 2-unit stroke, square linecaps, no fills. A 16-unit circle, a horizontal line through
+its centre extending 4 units past each side. Drawn as though plotted.
 
-Drawn as though it came off a pen plotter. Never filled, never softened.
+## Rules that bind the surface
 
-## Rules that bind every surface
-
-- **A checkmark never appears next to a legal conclusion.** Not once. This is the one prohibition that
-  is about the product's integrity rather than its looks.
-- **Colour is never the sole carrier of meaning.** Half this project's output is read in CI logs with
-  colour stripped, and the same discipline applies on screen: a state that is only orange is a state
-  that is invisible to someone who cannot see orange.
-- **No ASCII ships, no nautical kitsch.** The metaphor is load-bearing in the argument and silent in
-  the ornament. Rope borders, anchors, portholes and wheel motifs are all banned. The maritime
-  inheritance shows up as the mark, as plotted line work, and as the word "seaworthy" in one place.
-- Rules are printed hairlines at `--rule`. A register's head and foot take a 2px ink rule; rows take a hairline. Sections separate with space.
-- **Terminal output comes from real runs and is never invented.** It may be re-wrapped to fit a
-  column and it may be cut, but a cut is marked in the output itself and the surrounding copy says
-  what was removed. Nothing may be added: not a line number, not an exit code, not a section that
-  did not print. The landing page shipped once with a line number from a file that was two lines
-  shorter than the reference, which is exactly the failure this rule exists to prevent, and it is
-  the kind a reader cannot catch.
+- **A checkmark never appears next to a legal conclusion.** Not once.
+- **Colour is never the sole carrier of meaning.** Drift output carries `!`, the word "drift", and an
+  exit code alongside the red.
+- **Every figure on the page is derived, not typed.** The ledger and its totals are generated from
+  `assets/demo-cassettes/*.jsonl` and the committed audit log by `scripts/emit-run-ledger.ts`. The
+  page shipped once with a line number hand-copied from a file two lines shorter than the reference;
+  generation is the fix, and hand-editing between the LEDGER or TOTALS markers is a defect.
+- **Terminal scripts are what the binary prints.** The handoff's `check` script read "no drift. 4
+  systems in manifest, 4 found." The binary prints "· Seaworthy. The manifest matches the code." The
+  binary won.
+- No ASCII ships, no nautical kitsch. The metaphor lives in the mark, the load line on the gauge, and
+  the word "seaworthy" in one place.
 
 ## Motion
 
-One idea: the load line. The mark's inner segment draws left to right on first paint, once, at 420ms,
-and the rule beneath the fold extends behind it at 620ms. Nothing else animates, there is no
-scroll-linked motion, and the page ships no JavaScript at all. Both animations are gated on
-`prefers-reduced-motion: no-preference`, so the reduced-motion default is the finished state rather
-than a degraded one.
+Three things move, all small and all mechanical: terminal lines print one per 120ms, the gauge fill
+transitions over 900ms when the star count lands, and the caret blinks. `prefers-reduced-motion`
+disables the blink and smooth scrolling. Nothing parallaxes and nothing animates on scroll.
+
+## Behaviour the design depends on
+
+- The terminal accepts input and runs eight commands plus `clear`. A known command rewrites the
+  fragment, so every moment is a deep link; the fragment is read when the run fires and again on
+  `hashchange`, because some hosts apply it after the document executes.
+- The gauge makes one unauthenticated request to the GitHub API. On failure it leaves the tank at its
+  resting level rather than inventing a number.
+- `T` focuses the terminal, `1`–`5` jump to sections, both ignored while typing or with a modifier.

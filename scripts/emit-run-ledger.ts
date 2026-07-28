@@ -1,5 +1,5 @@
 /**
- * Emits the run ledger fragment for the landing page from the committed
+ * Emits the run ledger and totals for the landing page from the committed
  * cassettes.
  *
  * The page claims every figure on it comes from a real run. It shipped once
@@ -8,7 +8,8 @@
  * generated: if a number on the page is wrong, the cassette is wrong, and there
  * is no third possibility.
  *
- * Inlines the fragment into `site/index.html` between the LEDGER markers.
+ * Inlines the rows between the LEDGER markers in `site/index.html` and the
+ * summary between the TOTALS markers.
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -34,31 +35,52 @@ async function read(name: string): Promise<Entry[]> {
     .map((l) => JSON.parse(l) as Entry);
 }
 
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const base = (f: string) => f.split('/').pop() ?? f;
+
 /** What the agent did on this turn, in as few words as the row allows. */
 function action(entry: Entry): string {
   const blocks = entry.response.content.filter((b) => b.type === 'tool_use');
   const tools = blocks.filter((b) => b.name !== 'submit_result');
 
   if (tools.length > 0) {
-    return tools
-      .map((b) => {
-        const first = Object.values(b.input ?? {})[0];
-        return `${b.name}(${typeof first === 'string' ? first : ''})`;
-      })
-      .join(' ');
+    // Group by tool so a turn that read five files reads as one phrase rather
+    // than five repetitions of `read_file`.
+    const reads: string[] = [];
+    const other: string[] = [];
+    for (const b of tools) {
+      const arg = Object.values(b.input ?? {})[0];
+      const text = typeof arg === 'string' ? arg : '';
+      if (b.name === 'read_file') reads.push(base(text));
+      else other.push(`${b.name}(${text})`);
+    }
+    const parts = [...other];
+    if (reads.length) parts.push(`read ${reads.join(', ')}`);
+    return parts.join(' · ');
   }
 
   const submitted = blocks.find((b) => b.name === 'submit_result')?.input;
   if (!submitted) return 'thinking';
 
   if (entry.role === 'pilot') {
-    const eu = submitted as { tier?: string; actorRole?: { role?: string } };
-    return `tier: ${eu.tier} · actor role: ${eu.actorRole?.role}`;
+    const eu = submitted as {
+      tier?: string;
+      actorRole?: { role?: string };
+      assumptions?: unknown[];
+    };
+    const assumed = (eu.assumptions ?? []).length > 0 ? ' · assumption recorded' : '';
+    return `tier: ${eu.tier} · actor role: ${eu.actorRole?.role}${assumed}`;
   }
   if (entry.role === 'examiner') {
     const rep = submitted as { verdict?: string; issues?: { severity: string }[] };
-    const blocking = (rep.issues ?? []).filter((i) => i.severity === 'blocking').length;
-    return `${rep.verdict}${blocking > 0 ? ` · ${blocking} blocking` : ''}`;
+    const issues = rep.issues ?? [];
+    const blocking = issues.filter((i) => i.severity === 'blocking').length;
+    if (blocking > 0) return `${rep.verdict} · ${blocking} blocking`;
+    return issues.length > 0
+      ? `${rep.verdict} · advisory notes: ${issues.length}`
+      : `${rep.verdict}`;
   }
   if (entry.role === 'drafter') {
     const doc = submitted as { modelId?: string; systemName?: string };
@@ -71,18 +93,28 @@ function action(entry: Entry): string {
 
 const n = (v: number) => v.toLocaleString('en-US');
 
+/** Amber assignment is per the design handoff, and carried in the markup. */
+const ROLE_COLOUR: Record<string, string> = {
+  surveyor: 'var(--amber-dim)',
+  pilot: 'var(--amber)',
+  drafter: 'var(--amber-mid)',
+  examiner: 'var(--amber)',
+};
+
 function rows(entries: Entry[], stage: string): string {
   return entries
     .map((e) => {
       const { inputTokens, outputTokens } = e.response.usage;
-      const cells = [
-        `<span class="lg__seq">${stage} ${String(e.seq).padStart(2, '0')}</span>`,
-        `<span class="lg__role lg__role--${e.role}">${e.role}</span>`,
-        `<span class="lg__hash">${e.requestHash.slice(0, 12)}</span>`,
-        `<span class="lg__tok">${n(inputTokens)} → ${n(outputTokens)}</span>`,
-        `<span class="lg__act">${action(e).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`,
-      ];
-      return `      <li class="lg__row">${cells.join('')}</li>`;
+      const colour = ROLE_COLOUR[e.role] ?? 'var(--amber-mid)';
+      return (
+        `      <div class="lg__row">` +
+        `<span class="lg__seq">${stage} ${String(e.seq).padStart(2, '0')}</span>` +
+        `<span class="lg__role" style="color:${colour}">${esc(e.role)}</span>` +
+        `<span class="lg__hash">${esc(e.requestHash.slice(0, 12))}</span>` +
+        `<span class="lg__tok">${n(inputTokens)} → ${n(outputTokens)}</span>` +
+        `<span class="lg__act">${esc(action(e))}</span>` +
+        `</div>`
+      );
     })
     .join('\n');
 }
@@ -102,72 +134,49 @@ const totals = [...classify, ...generate].reduce(
 // Sonnet list pricing at the time of the run. Stated on the page as approximate.
 const cost = (totals.input / 1e6) * 3 + (totals.output / 1e6) * 15;
 
-// The whole block, container included, so the summary sits outside the scroll
-// area and lines up with the prose either side of it.
 // Derived, not asserted. An earlier version hard-coded "4 schema retries · 5
 // examinations · 1 redraft" into this template; when the cassettes were
 // re-recorded those numbers silently became fiction on a page whose whole claim
-// is that its figures come from the run. Only what the transcript proves.
+// is that its figures come from the run.
 const examinations = generate.filter((e) => e.role === 'examiner').length;
 
-/**
- * Draught readings: what the run had consumed by the end of each stage.
- *
- * These are stamped in the left gutter as the page scrolls through the load
- * line. They exist to be checked — a reader can add up the ledger rows below
- * and get the same numbers — so they are computed here rather than chosen for
- * how they look.
- */
-function draughts(): string {
-  const all = [...classify, ...generate];
-  let cin = 0;
-  let cout = 0;
-  const at: Record<string, string> = {};
-  // Indexing a tuple-less array is `T | undefined` under noUncheckedIndexedAccess.
-  // `all` is exactly these two arrays concatenated, so the lookup cannot miss —
-  // but asserting that with `!` would be the kind of claim this project keeps
-  // telling other people not to make.
-  const stageOf = (i: number): string =>
-    (i < classify.length ? classify[i]?.role : generate[i - classify.length]?.role) ?? 'unknown';
+// Schema retries are not in the cassette — a retry is the pipeline's response to
+// what the model returned, and the cassette records the return. This figure
+// comes from the audit log the run wrote, which is committed beside the example.
+const auditLog = await readFile(
+  path.join(repoRoot, 'examples/resume-screener/ballast/audit-log.jsonl'),
+  'utf8',
+);
+const retries = auditLog
+  .split('\n')
+  .filter(Boolean)
+  .map((l) => JSON.parse(l) as { event?: string })
+  .filter((e) => e.event === 'validation-retry').length;
 
-  all.forEach((e, i) => {
-    cin += e.response.usage.inputTokens;
-    cout += e.response.usage.outputTokens;
-    const next = i + 1 < all.length ? stageOf(i + 1) : null;
-    // Record at each role boundary: the last call before the baton passes.
-    if (next !== stageOf(i)) {
-      const cost = (cin / 1e6) * 3 + (cout / 1e6) * 15;
-      at[stageOf(i)] =
-        `${String(i + 1).padStart(2, '0')} calls · ${n(cin + cout)} tok · $${cost.toFixed(2)}`;
-    }
-  });
-  return JSON.stringify(at);
-}
+const ledger = `${rows(classify, 'classify')}\n${rows(generate, 'generate')}`;
 
-const fragment = `<!-- biome-ignore lint/a11y/noNoninteractiveTabindex: the ledger scrolls
-         horizontally on narrow screens; WCAG 2.1.1 requires keyboard access to it. -->
-    <!-- biome-ignore lint/a11y/useSemanticElements: scroll container, not a landmark. -->
-    <div class="lg__wrap" tabindex="0" role="region" aria-label="Ledger of all model calls in the recorded run">
-      <ul class="lg">
-${rows(classify, 'classify')}
-${rows(generate, 'generate')}
-      </ul>
-    </div>
+const summary =
+  `${totals.calls} CALLS · ${n(totals.input)} → ${n(totals.output)} TOKENS · ~$${cost.toFixed(2)} · ` +
+  `${examinations} EXAMINATIONS · ${retries} SCHEMA RETRIES (IN THE AUDIT LOG, NOT ABOVE)`;
 
-    <p class="lg__total">${totals.calls} calls · ${n(totals.input)} in → ${n(totals.output)} out · ~$${cost.toFixed(2)} · ${examinations} examinations</p>
-    <script id="draughts" type="application/json">${draughts()}</script>`;
-
-// Inlined rather than written as a separate file: the published page has no
-// build step and no fetch, so the fragment has nowhere else to live.
 const indexPath = path.join(repoRoot, 'site/index.html');
-const index = await readFile(indexPath, 'utf8');
-const start = '<!-- LEDGER:START -->';
-const end = '<!-- LEDGER:END -->';
-if (index.includes(start) && index.includes(end)) {
-  const before = index.slice(0, index.indexOf(start) + start.length);
-  const after = index.slice(index.indexOf(end));
-  await writeFile(indexPath, `${before}\n    ${fragment}\n    ${after}`);
-  console.log(`Inlined ledger: ${totals.calls} calls, ~$${cost.toFixed(2)}`);
-} else {
-  throw new Error('site/index.html has no LEDGER:START / LEDGER:END markers to inline into.');
+let index = await readFile(indexPath, 'utf8');
+
+function inline(source: string, marker: string, body: string): string {
+  const start = `<!-- ${marker}:START -->`;
+  const end = `<!-- ${marker}:END -->`;
+  if (!source.includes(start) || !source.includes(end)) {
+    throw new Error(`site/index.html has no ${marker}:START / ${marker}:END markers.`);
+  }
+  return (
+    source.slice(0, source.indexOf(start) + start.length) +
+    `\n${body}\n    ` +
+    source.slice(source.indexOf(end))
+  );
 }
+
+index = inline(index, 'LEDGER', ledger);
+index = inline(index, 'TOTALS', `    ${summary}`);
+await writeFile(indexPath, index);
+
+console.log(`Ledger: ${totals.calls} calls · ~$${cost.toFixed(2)} · ${retries} retries`);

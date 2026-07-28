@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; background:#070503; color:#FFB000; font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; }
+  a { color:#E8A61C; text-decoration:none; }
+  a:hover { color:#FFB000; }
+  ::selection { background:#FFB000; color:#070503; }
+  input { caret-color:#FFB000; }
+  @keyframes blink { 0%,49% { opacity:1; } 50%,100% { opacity:0; } }
+  @keyframes sweep { to { transform:rotate(360deg); } }
+</style>
+</helmet>
+
+<sc-if value="{{scanlinesOn}}" hint-placeholder-val="{{ true }}">
+  <div aria-hidden="true" style="position:fixed; inset:0; z-index:60; pointer-events:none; background:repeating-linear-gradient(180deg, transparent 0, transparent 2px, rgba(0,0,0,0.2) 2px, rgba(0,0,0,0.2) 3px)"></div>
+</sc-if>
+<div aria-hidden="true" style="position:fixed; inset:0; z-index:1; pointer-events:none; background:radial-gradient(ellipse 90% 70% at 50% 20%, rgba(255,176,0,0.05), transparent 70%)"></div>
+
+<nav style="position:sticky; top:0; z-index:40; display:flex; align-items:center; justify-content:space-between; padding:13px 28px; background:rgba(7,5,3,0.94); border-bottom:1px solid #4A3410; font-size:12px; color:#A87A18">
+  <div style="display:flex; align-items:center; gap:12px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFB000" stroke-width="2" stroke-linecap="square" aria-label="Ballast"><circle cx="12" cy="12" r="8"></circle><line x1="0" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="24" y2="12"></line><line x1="4" y1="12" x2="20" y2="12"></line></svg>
+    <span><span style="color:#FFB000; font-weight:700">BALLAST</span> v0.9 · EU AI ACT KB 2026.07</span>
+  </div>
+  <div style="display:flex; gap:22px; align-items:center">
+    <span onClick="{{go1}}" style="cursor:pointer" style-hover="color:#FFB000">[1] THE RUN</span>
+    <span onClick="{{go2}}" style="cursor:pointer" style-hover="color:#FFB000">[2] AGENTS</span>
+    <span onClick="{{go3}}" style="cursor:pointer" style-hover="color:#FFB000">[3] IN CI</span>
+    <span onClick="{{go4}}" style="cursor:pointer" style-hover="color:#FFB000">[4] INSTALL</span>
+    <span onClick="{{go5}}" style="cursor:pointer" style-hover="color:#FFB000">[5] LIMITS</span>
+    <a href="https://github.com/Lyspo/ballast" style="color:#FFB000">SOURCE ↗</a>
+  </div>
+</nav>
+
+<header data-screen-label="00 hero" style="position:relative; z-index:2; max-width:1360px; margin:0 auto; padding:56px 40px 72px; display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:56px; align-items:start">
+  <div>
+    <div style="font-size:12px; letter-spacing:0.22em; color:#A87A18">COMPLIANCE-AS-CODE FOR AI SYSTEMS</div>
+    <h1 style="margin:14px 0 0; font-weight:700; font-size:clamp(34px,4.2vw,56px); line-height:1.12; letter-spacing:0.01em; text-shadow:0 0 16px rgba(255,176,0,0.35)">SHIP AI WITH YOUR PAPERS IN ORDER.</h1>
+    <p style="margin:16px 0 0; font-size:15px; line-height:1.7; max-width:58ch; color:#E8A61C">An open-source CLI that derives AI governance documents from the code itself, then fails the build when the two stop agreeing. The terminal below is not a video — it replays a committed run, and it takes your input.</p>
+    <div style="margin-top:26px; border:1px solid #4A3410; background:rgba(255,176,0,0.02)">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 16px; border-bottom:1px solid #4A3410; font-size:10.5px; color:#A87A18">
+        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0">ballast — interactive · cassettes: classify.jsonl · generate.jsonl</span>
+        <span onClick="{{copyHero}}" style="cursor:pointer; color:#FFB000; white-space:nowrap; flex:none; margin-left:12px" style-hover="text-decoration:underline">{{heroCopyLabel}}</span>
+      </div>
+      <div ref="{{termOut}}" style="height:330px; overflow-y:auto; padding:16px 20px; font-size:13px; line-height:1.9">
+        <sc-for list="{{termLines}}" as="ln" hint-placeholder-count="2">
+          <div style="white-space:pre-wrap; min-height:1em"><sc-for list="{{ln.segs}}" as="sg" hint-placeholder-count="1"><span style="color:{{sg.col}}; font-weight:{{sg.w}}">{{sg.t}}</span></sc-for></div>
+        </sc-for>
+      </div>
+      <div style="display:flex; align-items:center; gap:0; padding:10px 20px; border-top:1px solid #2E2208; font-size:13px">
+        <span style="color:#A87A18; flex:none">visitor@web $&nbsp;</span>
+        <input ref="{{termInput}}" onKeyDown="{{onTermKey}}" spellcheck="false" autocomplete="off" aria-label="Ballast interactive terminal" style="flex:1; background:transparent; border:none; outline:none; color:#FFB000; font-family:'JetBrains Mono',monospace; font-size:13px; padding:0">
+        <span style="color:#8A6A12; flex:none; font-size:11px">try: scan · classify · check · drift · why · help</span>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div style="border:1px solid #4A3410; padding:22px 24px">
+      <div style="font-size:10.5px; letter-spacing:0.18em; color:#A87A18">STABILITY GAUGE</div>
+      <div style="position:relative; margin:18px auto 0; width:120px; height:300px; border:1px solid #4A3410">
+        <div style="position:absolute; left:0; right:0; bottom:0; height:{{gaugeH}}; background:rgba(255,176,0,0.16); border-top:1px solid #FFB000; transition:height 900ms cubic-bezier(0.22,1,0.36,1)"></div>
+        <div style="position:absolute; left:-14px; right:-14px; top:28%; height:2px; background:#FFB000; box-shadow:0 0 10px rgba(255,176,0,0.6)"></div>
+        <div style="position:absolute; right:-56px; top:24%; font-size:9.5px; color:#A87A18; line-height:1.4">LOAD<br>LINE</div>
+        <div style="position:absolute; left:0; right:0; top:44%; text-align:center; font-weight:700; font-size:24px; text-shadow:0 0 12px rgba(255,176,0,0.5)">{{starLabel}}</div>
+      </div>
+      <div style="margin-top:16px; font-size:11.5px; line-height:1.7; color:#E8A61C; text-align:center">Every star is ballast — weight that keeps an open-source hull upright.</div>
+      <div style="margin-top:16px; text-align:center"><a href="https://github.com/Lyspo/ballast" style="display:inline-block; background:#FFB000; color:#070503; font-weight:700; font-size:12.5px; padding:11px 18px" style-hover="background:#E8A61C; color:#070503">★ ADD BALLAST ON GITHUB</a></div>
+    </div>
+    <div style="margin-top:12px; font-size:10px; color:#A87A18; text-align:center; letter-spacing:0.08em">LIVE FROM THE GITHUB API · NO TRACKING, ONE FETCH</div>
+  </div>
+</header>
+
+<section id="s1" data-screen-label="01 the run" style="position:relative; z-index:2; max-width:1360px; margin:0 auto; padding:64px 40px; border-top:1px solid #2E2208">
+  <div style="font-size:11px; letter-spacing:0.2em; color:#A87A18">01 · THE RUN — RECORDED, COMMITTED, REPLAYABLE WITHOUT A KEY</div>
+  <h2 style="margin:14px 0 0; font-weight:700; font-size:34px; line-height:1.2; letter-spacing:0.01em">19 model calls. $1.03. Nothing edited out.</h2>
+  <p style="margin:14px 0 0; font-size:14px; line-height:1.75; max-width:66ch; color:#E8A61C">Four agents classified a real hiring system against the EU AI Act on 2026-07-28. Both transcripts are committed with request hashes and token counts, so this table is generated from those files rather than typed out — and every row replays offline.</p>
+  <div style="margin-top:28px; border:1px solid #4A3410">
+    <div style="display:grid; grid-template-columns:110px 90px 130px 130px minmax(0,1fr); gap:0 20px; padding:9px 18px; border-bottom:1px solid #4A3410; font-size:10.5px; letter-spacing:0.12em; color:#A87A18">
+      <span>SEQ</span><span>AGENT</span><span>REQ HASH</span><span style="text-align:right">TOK IN → OUT</span><span>WHAT IT DID</span>
+    </div>
+    <sc-for list="{{ledger}}" as="r" hint-placeholder-count="6">
+      <div style="display:grid; grid-template-columns:110px 90px 130px 130px minmax(0,1fr); gap:0 20px; padding:8px 18px; border-bottom:1px solid #2E2208; font-size:12px; white-space:nowrap" style-hover="background:rgba(255,176,0,0.05)">
+        <span style="color:#A87A18">{{r.seq}}</span><span style="color:{{r.rc}}; font-weight:600">{{r.role}}</span><span style="color:#8A6A12">{{r.hash}}</span><span style="color:#A87A18; text-align:right">{{r.tok}}</span><span style="color:#E8A61C; overflow:hidden; text-overflow:ellipsis">{{r.act}}</span>
+      </div>
+    </sc-for>
+  </div>
+  <div style="margin-top:12px; font-size:11.5px; color:#A87A18">19 CALLS · 168,175 → 34,781 TOKENS · ~$1.03 · 4 EXAMINATIONS · 3 SCHEMA RETRIES (IN THE AUDIT LOG, NOT ABOVE)</div>
+
+  <div style="margin-top:44px; font-size:11px; letter-spacing:0.2em; color:#A87A18">MOMENTS — EACH ONE IS A DEEP LINK WITH ITS OWN SHARE CARD</div>
+  <div style="margin-top:16px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px">
+    <div style="border:1px solid #4A3410; padding:20px 22px; display:flex; flex-direction:column; gap:12px">
+      <div style="font-weight:700; font-size:16px; line-height:1.35">THE CLASSIFIER REFUSED TO GUESS.</div>
+      <div style="font-size:13.5px; line-height:1.7; color:#E8A61C; font-style:italic; flex:1">"…the precise commercial relationship between the team and any end-using employer was not specified."</div>
+      <div style="font-size:10.5px; color:#A87A18">pilot · assumptions[] · classify 07</div>
+      <div style="display:flex; gap:14px; font-size:11.5px">
+        <span onClick="{{replayClassify}}" style="cursor:pointer; color:#FFB000" style-hover="text-decoration:underline">▶ REPLAY</span>
+        <span onClick="{{copyClassify}}" style="cursor:pointer; color:#A87A18" style-hover="color:#FFB000">{{classifyCopyLabel}}</span>
+      </div>
+    </div>
+    <div style="border:1px solid #4A3410; padding:20px 22px; display:flex; flex-direction:column; gap:12px">
+      <div style="font-weight:700; font-size:16px; line-height:1.35">THREE MALFORMED DRAFTS. ZERO REACHED A DOCUMENT.</div>
+      <div style="font-size:13.5px; line-height:1.7; color:#E8A61C; flex:1">The schema bounced three model cards, re-sent each with the validation errors attached, and only the corrected replies reached the documents.</div>
+      <div style="font-size:10.5px; color:#A87A18">schema layer · audit-log.jsonl</div>
+      <div style="display:flex; gap:14px; font-size:11.5px">
+        <span onClick="{{replayGenerate}}" style="cursor:pointer; color:#FFB000" style-hover="text-decoration:underline">▶ REPLAY</span>
+        <span onClick="{{copyGenerate}}" style="cursor:pointer; color:#A87A18" style-hover="color:#FFB000">{{generateCopyLabel}}</span>
+      </div>
+    </div>
+    <div style="border:1px solid #4A3410; padding:20px 22px; display:flex; flex-direction:column; gap:12px">
+      <div style="font-weight:700; font-size:16px; line-height:1.35">THE BUILD IS HELD.</div>
+      <div style="font-size:13.5px; line-height:1.7; color:#E8A61C; flex:1">One undeclared model appended to a source file. The manifest no longer describes the ship. Exit code 1 — this is the product.</div>
+      <div style="font-size:10.5px; color:#A87A18">ballast check · exit 1</div>
+      <div style="display:flex; gap:14px; font-size:11.5px">
+        <span onClick="{{replayDrift}}" style="cursor:pointer; color:#FFB000" style-hover="text-decoration:underline">▶ REPLAY</span>
+        <span onClick="{{copyDrift}}" style="cursor:pointer; color:#A87A18" style-hover="color:#FFB000">{{driftCopyLabel}}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="s2" data-screen-label="02 agents" style="position:relative; z-index:2; max-width:1360px; margin:0 auto; padding:64px 40px; border-top:1px solid #2E2208">
+  <div style="font-size:11px; letter-spacing:0.2em; color:#A87A18">02 · THE AGENTS</div>
+  <h2 style="margin:14px 0 0; font-weight:700; font-size:34px; line-height:1.2">Four narrow jobs. They disagree on purpose.</h2>
+  <div style="margin-top:28px; display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:20px">
+    <div style="border:1px solid #4A3410; padding:20px 22px">
+      <div style="font-size:11px; letter-spacing:0.16em; color:#A87A18">01</div>
+      <div style="font-weight:700; font-size:17px; margin-top:8px">SURVEYOR</div>
+      <div style="font-size:13.5px; line-height:1.7; color:#E8A61C; margin-top:10px">Reads the code. Sandboxed read, list and grep — nothing else. Reports what it could not determine.</div>
+    </div>
+    <div style="border:1px solid #4A3410; padding:20px 22px">
+      <div style="font-size:11px; letter-spacing:0.16em; color:#A87A18">02</div>
+      <div style="font-weight:700; font-size:17px; margin-top:8px">PILOT</div>
+      <div style="font-size:13.5px; line-height:1.7; color:#E8A61C; margin-top:10px">Classifies against the AI Act and NIST AI RMF. Citations are a closed enum — invented law fails validation instead of reaching a document.</div>
+    </div>
+    <div style="border:1px solid #4A3410; padding:20px 22px">
+      <div style="font-size:11px; letter-spacing:0.16em; color:#A87A18">03</div>
+      <div style="font-weight:700; font-size:17px; margin-top:8px">DRAFTER</div>
+      <div style="font-size:13.5px; line-height:1.7; color:#E8A61C; margin-top:10px">Writes the documents. Every substantive claim carries a reference to a finding, an answer, or a provision.</div>
+    </div>
+    <div style="border:1px solid #4A3410; padding:20px 22px">
+      <div style="font-size:11px; letter-spacing:0.16em; color:#A87A18">04</div>
+      <div style="font-weight:700; font-size:17px; margin-top:8px">EXAMINER</div>
+      <div style="font-size:13.5px; line-height:1.7; color:#E8A61C; margin-top:10px">Attacks the draft. Opens the references rather than trusting them. Unresolved objections are printed, not buried.</div>
+    </div>
+  </div>
+  <p style="margin:24px 0 0; font-size:14px; line-height:1.75; max-width:66ch; color:#E8A61C">And one gate no agent can pass: <span style="color:#FFB000; font-weight:700">a named person accepts the classification</span> before anything is generated. Machines may propose a legal classification; people accept one.</p>
+</section>
+
+<section id="s3" data-screen-label="03 in ci" style="position:relative; z-index:2; max-width:1360px; margin:0 auto; padding:64px 40px; border-top:1px solid #2E2208">
+  <div style="font-size:11px; letter-spacing:0.2em; color:#A87A18">03 · IN CI</div>
+  <h2 style="margin:14px 0 0; font-weight:700; font-size:34px; line-height:1.2">One job in your pipeline. Exit codes that mean something.</h2>
+  <div style="margin-top:28px; display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:40px; align-items:start">
+    <div style="border:1px solid #4A3410; padding:20px 24px; font-size:13px; line-height:1.9; white-space:pre; overflow-x:auto"><span style="color:#A87A18"># .github/workflows/governance.yml
+</span>name: AI governance
+on: pull_request
+
+jobs:
+  ballast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: <span style="color:#FFB000; font-weight:700">Lyspo/ballast@main</span></div>
+    <div style="font-size:13px; line-height:2.1">
+      <div style="display:grid; grid-template-columns:44px 1fr; gap:0 16px; border-bottom:1px solid #2E2208; padding:8px 0"><span style="color:#A87A18">0</span><span style="color:#E8A61C">clean — rendered quiet, never green</span></div>
+      <div style="display:grid; grid-template-columns:44px 1fr; gap:0 16px; border-bottom:1px solid #2E2208; padding:8px 0"><span style="color:#FF5533; font-weight:700">1</span><span style="color:#E8A61C">material drift — the build is held</span></div>
+      <div style="display:grid; grid-template-columns:44px 1fr; gap:0 16px; padding:8px 0"><span style="color:#A87A18">2</span><span style="color:#E8A61C">no committed baseline to check against</span></div>
+      <p style="margin:18px 0 0; font-size:13.5px; line-height:1.75; color:#A87A18">No API key, no network, no per-run cost — a check that bills you per pull request gets budgeted away, and one that needs a secret cannot run on forks.</p>
+    </div>
+  </div>
+</section>
+
+<section id="s4" data-screen-label="04 install" style="position:relative; z-index:2; max-width:1360px; margin:0 auto; padding:64px 40px; border-top:1px solid #2E2208">
+  <div style="font-size:11px; letter-spacing:0.2em; color:#A87A18">04 · INSTALL</div>
+  <h2 style="margin:14px 0 0; font-weight:700; font-size:34px; line-height:1.2">Two commands, no account.</h2>
+  <div style="margin-top:28px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:40px; align-items:start">
+    <div>
+      <div style="border:1px dashed #4A3410; padding:20px 24px; font-size:13px; line-height:2; white-space:pre; overflow-x:auto">git clone https://github.com/Lyspo/ballast &amp;&amp; cd ballast
+pnpm install &amp;&amp; pnpm build
+node dist/cli/index.mjs demo</div>
+      <p style="margin:14px 0 0; font-size:13.5px; line-height:1.75; color:#A87A18">Runs against a bundled example and needs nothing else. Requires Node 22+ and pnpm.</p>
+    </div>
+    <div style="font-size:13px; line-height:1.8; color:#E8A61C">
+      <p style="margin:0"><span style="color:#FFB000; font-weight:700">Not on npm yet.</span> The package name is reserved and the release workflow is written, but nothing has been published — so there is no npx one-liner here, and this page is not going to pretend there is.</p>
+      <p style="margin:14px 0 0; color:#A87A18; font-size:13.5px; line-height:1.75">scan, check and demo never call a model. classify and generate use your own Anthropic key and print what the run cost when they finish — typically a few cents.</p>
+    </div>
+  </div>
+</section>
+
+<section id="s5" data-screen-label="05 limits" style="position:relative; z-index:2; max-width:1360px; margin:0 auto; padding:64px 40px; border-top:1px solid #2E2208">
+  <div style="font-size:11px; letter-spacing:0.2em; color:#A87A18">05 · LIMITS, STATED PLAINLY</div>
+  <h2 style="margin:14px 0 0; font-weight:700; font-size:34px; line-height:1.2">What it is not.</h2>
+  <div style="margin-top:26px; display:flex; flex-direction:column; gap:18px; max-width:78ch">
+    <div style="border-left:2px solid #4A3410; padding-left:20px; font-size:14.5px; line-height:1.75; color:#E8A61C"><span style="color:#FFB000; font-weight:700">Not legal advice.</span> Ballast never says you are compliant. It reports what it found and which provisions appear to apply, so the conversation with someone who does give legal advice starts from facts about your code.</div>
+    <div style="border-left:2px solid #4A3410; padding-left:20px; font-size:14.5px; line-height:1.75; color:#E8A61C"><span style="color:#FFB000; font-weight:700">Not all-seeing.</span> It reads source and a questionnaire. Production behaviour, training data, evaluation results and operational process are outside its reach — and it says so in the documents it writes rather than writing around the gap.</div>
+    <div style="border-left:2px solid #4A3410; padding-left:20px; font-size:14.5px; line-height:1.75; color:#E8A61C"><span style="color:#FFB000; font-weight:700">Not first.</span> At least five open-source tools already scan code against the AI Act, and one detects frameworks with a real AST where Ballast uses line matching. What differs is what happens after the scan — and the repository's own competitive analysis argues this against itself.</div>
+    <div style="border-left:2px solid #4A3410; padding-left:20px; font-size:14.5px; line-height:1.75; color:#E8A61C"><span style="color:#FFB000; font-weight:700">Pre-1.0.</span> One maintainer, no users, no revenue. Nothing on this page implies otherwise.</div>
+  </div>
+</section>
+
+<footer style="position:relative; z-index:2; border-top:1px solid #4A3410; margin-top:24px">
+  <div style="max-width:1360px; margin:0 auto; padding:26px 40px 44px; display:flex; flex-wrap:wrap; gap:14px 32px; align-items:baseline; font-size:11.5px; color:#A87A18">
+    <span>MIT © THEO GANDOLPHE</span>
+    <a href="https://github.com/Lyspo/ballast">GITHUB ↗</a>
+    <a href="https://www.linkedin.com/">LINKEDIN ↗</a>
+    <a href="mailto:hello@ballast.dev">EMAIL</a>
+    <span style="flex:1 1 auto"></span>
+    <span>KNOWLEDGE BASE 2026.07</span>
+    <span>NO ANALYTICS · ONE FETCH TO THE GITHUB API, FOR THE GAUGE</span>
+  </div>
+</footer>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;autoplay&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Terminal&quot;},&quot;scanlines&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;CRT&quot;},&quot;starGoal&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:800,&quot;min&quot;:100,&quot;max&quot;:10000,&quot;step&quot;:100,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Gauge&quot;}}">
+class Component extends DCLogic {
+  state = { lines: [], stars: null, copied: null };
+  termOut = React.createRef();
+  termInput = React.createRef();
+  q = []; timer = null;
+
+  COL = { a:'#FFB000', d:'#A87A18', m:'#E8A61C', r:'#FF5533', f:'#5C450E' };
+
+  S(t,c,b) { return { t:t, c:c||'m', b:b }; }
+  L() { return { segs: Array.prototype.slice.call(arguments) }; }
+
+  scripts() {
+    const S=this.S.bind(this), L=this.L.bind(this);
+    return {
+      help: [
+        L(S('  scan        find the AI surface of the example repo','m')),
+        L(S('  classify    run the four agents against it (replayed)','m')),
+        L(S('  generate    draft the documents (replayed)','m')),
+        L(S('  check       verify code and paperwork agree','m')),
+        L(S('  drift       break the example, watch CI catch it','m')),
+        L(S('  agents      who does what','m')),
+        L(S('  why         the load line, 1876\u20131890','m')),
+        L(S('  clear       clear the screen','m')),
+      ],
+      scan: [
+        L(S('  models      ','d'), S('gpt-4o \u00b7 claude-sonnet-4-6 \u00b7 text-embedding-3-small','a')),
+        L(S('  prompts     ','d'), S('2 prompt files \u00b7 2 tool definitions (confidence: medium)','m')),
+        L(S('  findings    ','d'), S('22 across 7 files','a',1), S('  surface 50ab968c8fed \u00b7 340ms \u00b7 no API key','d')),
+        L(S('  note        ','d'), S('1 finding low confidence \u2014 marked as such, not hidden','m')),
+      ],
+      classify: [
+        L(S('  surveyor    ','d'), S('13 tool calls \u00b7 read 11 files before concluding anything','m')),
+        L(S('  pilot       ','d'), S('tier: high-risk (Annex III \u2014 employment)','a',1)),
+        L(S('  pilot       ','d'), S('actor role: provider \u2014 assumption recorded, not hidden:','m')),
+        L(S('              \u201cthe precise commercial relationship \u2026 was not specified.\u201d','d')),
+        L(S('  citations   ','d'), S('17 resolved \u00b7 0 fabricated \u2014 the schema rejects invented law','m')),
+        L(S('  status      ','d'), S('proposed \u2014 generate refuses to run until a person accepts','a')),
+      ],
+      generate: [
+        L(S('  drafter     ','d'), S('risk assessment \u00b7 3 model cards \u00b7 compliance matrix','a')),
+        L(S('  schema      ','d'), S('3 retries \u2014 malformed cards bounced, errors attached, re-sent','m')),
+        L(S('  examiner    ','d'), S('opened 2 citations \u00b7 approved 4 documents \u00b7 notes printed','m')),
+        L(S('  matrix      ','d'), S('23 obligations apply \u00b7 0 recorded as met \u2014 the repo cannot tell','a')),
+      ],
+      check: [
+        L(S('  no drift. 4 systems in manifest, 4 found.','m')),
+        L(S('  this is not a compliance determination.','d')),
+        L(S('  exit 0 \u00b7 214ms','d')),
+      ],
+      drift: [
+        L(S('  ballast     ','d'), S('appending an undeclared model to screening.ts \u2026','m')),
+        L(S(' ','d')),
+        L(S('  GOVERNANCE DRIFT \u2014 1 MATERIAL CHANGE','r',1)),
+        L(S('  ! ','r',1), S('new model gpt-4o-mini called but not declared \u00b7 screening.ts:134','r')),
+        L(S('  exit 1 \u2014 the build is held. ','d'), S('this is the product.','m')),
+      ],
+      agents: [
+        L(S('  surveyor    ','d'), S('reads the code \u2014 sandboxed read, list, grep. nothing else.','m')),
+        L(S('  pilot       ','d'), S('classifies \u2014 citations constrained to a closed enum.','m')),
+        L(S('  drafter     ','d'), S('writes \u2014 every claim carries a reference.','m')),
+        L(S('  examiner    ','d'), S('attacks the draft \u2014 hunts claims the evidence cannot support.','m')),
+        L(S('  they disagree on purpose. a person accepts the result.','a')),
+      ],
+      why: [
+        L(S('  1876 \u2014 ships get a painted load line. owners paint it anywhere.','m')),
+        L(S('  1886 \u2014 its position is derived from the ship, by published tables.','m')),
+        L(S('  1890 \u2014 the line becomes compulsory. it finally means something.','m')),
+        L(S('  ballast is the second half: a dated method, and a named person who signs.','a')),
+      ],
+    };
+  }
+
+  enqueue(lines) {
+    this.q.push.apply(this.q, lines);
+    if (!this.timer) {
+      this.timer = setInterval(() => {
+        const ln = this.q.shift();
+        if (!ln) { clearInterval(this.timer); this.timer = null; return; }
+        this.setState(s => ({ lines: s.lines.concat([ln]) }), () => {
+          const el = this.termOut.current; if (el) el.scrollTop = el.scrollHeight;
+        });
+      }, 120);
+    }
+  }
+
+  runCmd(cmd) {
+    if (cmd === 'clear') { this.q = []; this.setState({ lines: [] }); return; }
+    const scripts = this.scripts();
+    const echo = this.L(this.S('visitor@web','d'), this.S(' $ ' + cmd,'a',1));
+    const body = scripts[cmd] || [this.L(this.S('  unknown command \u2014 try help','d'))];
+    if (scripts[cmd]) { try { history.replaceState(null, '', '#' + cmd); } catch (e) {} }
+    this.enqueue([echo].concat(body, [this.L(this.S(' ','d'))]));
+  }
+
+  copyLink(id) {
+    const url = location.href.split('#')[0] + (id ? '#' + id : location.hash);
+    try { navigator.clipboard.writeText(url); } catch (e) {}
+    this.setState({ copied: id || 'hero' });
+    setTimeout(() => this.setState({ copied: null }), 1600);
+  }
+
+  replay(cmd) {
+    this.runCmd(cmd);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => { const el = this.termInput.current; if (el) el.focus(); }, 600);
+  }
+
+  go(id) {
+    const el = document.getElementById(id);
+    if (el) window.scrollTo({ top: el.offsetTop - 52, behavior: 'smooth' });
+  }
+
+  componentDidMount() {
+    fetch('https://api.github.com/repos/Lyspo/ballast')
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d && typeof d.stargazers_count === 'number') this.setState({ stars: d.stargazers_count }); })
+      .catch(() => {});
+    this.keyHandler = (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 't' || e.key === 'T') { e.preventDefault(); const el = this.termInput.current; if (el) { window.scrollTo({ top: 0, behavior: 'smooth' }); el.focus(); } }
+      if (e.key >= '1' && e.key <= '5') this.go('s' + e.key);
+    };
+    document.addEventListener('keydown', this.keyHandler);
+    const hash = (location.hash || '').replace('#', '');
+    const valid = ['scan','classify','generate','check','drift','agents','why','help'];
+    const auto = this.props.autoplay ?? true;
+    setTimeout(() => {
+      if (valid.includes(hash)) this.runCmd(hash);
+      else if (auto) this.runCmd('scan');
+      else this.enqueue([this.L(this.S('  type help to begin.','d'))]);
+    }, 500);
+  }
+
+  componentWillUnmount() {
+    document.removeEventListener('keydown', this.keyHandler);
+    if (this.timer) clearInterval(this.timer);
+  }
+
+  renderVals() {
+    const COL = this.COL;
+    const goal = this.props.starGoal ?? 800;
+    const stars = this.state.stars;
+    const pct = stars == null ? 12 : Math.min(stars / goal, 1) * 62 + 8;
+    const cp = this.state.copied;
+    const label = (id) => cp === id ? '\u2713 COPIED' : '\u29c9 COPY LINK';
+    return {
+      scanlinesOn: this.props.scanlines ?? true,
+      termLines: this.state.lines.map(ln => ({ segs: ln.segs.map(s => ({ t: s.t, col: COL[s.c] || COL.m, w: s.b ? 700 : 400 })) })),
+      onTermKey: (e) => { if (e.key === 'Enter') { const v = e.target.value.trim().toLowerCase(); e.target.value = ''; if (v) this.runCmd(v); } },
+      termOut: this.termOut, termInput: this.termInput,
+      starLabel: stars == null ? '\u2605 \u2014' : '\u2605 ' + stars.toLocaleString('en-US'),
+      gaugeH: pct.toFixed(1) + '%',
+      heroCopyLabel: cp === 'hero' ? '\u2713 COPIED' : '\u29c9 LINK THIS MOMENT',
+      classifyCopyLabel: label('classify'), generateCopyLabel: label('generate'), driftCopyLabel: label('drift'),
+      copyHero: () => this.copyLink(null),
+      copyClassify: () => this.copyLink('classify'), copyGenerate: () => this.copyLink('generate'), copyDrift: () => this.copyLink('drift'),
+      replayClassify: () => this.replay('classify'), replayGenerate: () => this.replay('generate'), replayDrift: () => this.replay('drift'),
+      go1: () => this.go('s1'), go2: () => this.go('s2'), go3: () => this.go('s3'), go4: () => this.go('s4'), go5: () => this.go('s5'),
+      ledger: [
+        { seq:'classify 00', role:'surveyor', rc:'#A87A18', hash:'a8f59fb833bb', tok:'2,125 \u2192 215', act:'list_files(.) \u00b7 read extraction.ts, ranking.ts, screening.ts' },
+        { seq:'classify 01', role:'surveyor', rc:'#A87A18', hash:'8db33131f3e2', tok:'6,909 \u2192 308', act:'read prompt files \u00b7 README \u00b7 ballast.config.yaml' },
+        { seq:'classify 02', role:'surveyor', rc:'#A87A18', hash:'396f321232fe', tok:'8,573 \u2192 139', act:'read server.ts \u00b7 store.ts' },
+        { seq:'classify 03', role:'surveyor', rc:'#A87A18', hash:'b251a3c0740f', tok:'10,561 \u2192 107', act:'grep for ranking call sites before describing dead code' },
+        { seq:'classify 04', role:'surveyor', rc:'#A87A18', hash:'a5665cbc0e30', tok:'10,698 \u2192 94', act:'grep for logging' },
+        { seq:'classify 05', role:'surveyor', rc:'#A87A18', hash:'0ebd184f0e3c', tok:'10,841 \u2192 3,151', act:'thinking' },
+        { seq:'classify 06', role:'surveyor', rc:'#A87A18', hash:'f6766de8e5d3', tok:'11,388 \u2192 3,152', act:'observed the repository' },
+        { seq:'classify 07', role:'pilot', rc:'#FFB000', hash:'f79d87205b6f', tok:'24,887 \u2192 3,888', act:'tier: high-risk \u00b7 actor role: provider \u00b7 assumption recorded' },
+        { seq:'generate 00', role:'drafter', rc:'#E8A61C', hash:'5ae5bf2ad244', tok:'6,198 \u2192 5,484', act:'risk assessment \u00b7 resume screener' },
+        { seq:'generate 01', role:'examiner', rc:'#FFB000', hash:'aea098250e29', tok:'10,149 \u2192 601', act:'approve \u00b7 advisory notes: 2' },
+        { seq:'generate 02', role:'drafter', rc:'#E8A61C', hash:'1304bbe5e8a0', tok:'6,123 \u2192 2,920', act:'model card \u00b7 claude-sonnet-4-6' },
+        { seq:'generate 03', role:'drafter', rc:'#E8A61C', hash:'28ed97d01daf', tok:'9,188 \u2192 3,570', act:'model card \u00b7 claude-sonnet-4-6' },
+        { seq:'generate 04', role:'examiner', rc:'#FFB000', hash:'edb33a2edaa9', tok:'8,051 \u2192 674', act:'approve' },
+        { seq:'generate 05', role:'drafter', rc:'#E8A61C', hash:'8bf4b457cd25', tok:'6,119 \u2192 1,935', act:'model card \u00b7 gpt-4o' },
+        { seq:'generate 06', role:'drafter', rc:'#E8A61C', hash:'69531e1ae088', tok:'8,156 \u2192 2,764', act:'model card \u00b7 gpt-4o' },
+        { seq:'generate 07', role:'examiner', rc:'#FFB000', hash:'882957479137', tok:'7,128 \u2192 1,007', act:'approve \u00b7 opened 2 citations' },
+        { seq:'generate 08', role:'drafter', rc:'#E8A61C', hash:'bfcfe56a654d', tok:'6,122 \u2192 1,882', act:'model card \u00b7 text-embedding-3-small' },
+        { seq:'generate 09', role:'drafter', rc:'#E8A61C', hash:'1acbdc68db16', tok:'8,150 \u2192 2,381', act:'model card \u00b7 text-embedding-3-small' },
+        { seq:'generate 10', role:'examiner', rc:'#FFB000', hash:'40a0d4367ac1', tok:'6,809 \u2192 509', act:'approve' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>
