@@ -34,6 +34,10 @@ Ballast puts the line back on the hull.
 npx ballast-cli demo
 ```
 
+Or replay the recorded run in your browser, no install:
+**[ballast.theogandolphe.com](https://ballast.theogandolphe.com)** — the terminal there is not a
+video. It replays the committed cassettes and takes your input.
+
 ## What it does
 
 ```
