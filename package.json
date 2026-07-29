@@ -25,7 +25,7 @@
   },
   "type": "module",
   "bin": {
-    "ballast": "./dist/cli/index.mjs"
+    "ballast": "dist/cli/index.mjs"
   },
   "exports": {
     ".": "./dist/index.mjs",
@@ -33,7 +33,7 @@
   },
   "files": [
     "dist",
-    "assets/demo-cassettes",
+    "assets/demo-cassettes/*.jsonl",
     "examples/resume-screener",
     "ballast.schema.json",
     "README.md",
