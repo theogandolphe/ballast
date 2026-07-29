@@ -490,16 +490,18 @@ jobs:
     <h2>Two commands, no account.</h2>
     <div class="two two--even">
       <div>
-<pre class="dashed">git clone https://github.com/theogandolphe/ballast &amp;&amp; cd ballast
-pnpm install &amp;&amp; pnpm build
-node dist/cli/index.mjs demo</pre>
-        <p class="note">Runs against a bundled example and needs nothing else. Requires Node 22+ and pnpm.</p>
+<pre class="dashed">npx ballast-cli demo
+
+npm install -g ballast-cli
+ballast scan</pre>
+        <p class="note">The demo runs against a bundled example and needs nothing else. Requires Node 22 or later.</p>
       </div>
       <div class="prose">
         <p style="margin:0">
-          <b>Not on npm yet.</b> The package name is reserved and the release workflow is written,
-          but nothing has been published, so there is no npx one-liner here, and this page is not
-          going to pretend there is.
+          <b>Published as <code>ballast-cli</code>.</b> MIT, Node 22 or later, no account and no
+          telemetry. The source is on
+          <a href="https://github.com/theogandolphe/ballast">GitHub</a>, and the run replayed above
+          is committed to it.
         </p>
         <p class="note">
           scan, check and demo never call a model. classify and generate use your own Anthropic key

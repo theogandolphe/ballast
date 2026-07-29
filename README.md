@@ -9,6 +9,7 @@
 Ship AI with your papers in order.
 
 [![CI](https://github.com/theogandolphe/ballast/actions/workflows/ci.yml/badge.svg)](https://github.com/theogandolphe/ballast/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/ballast-cli.svg)](https://www.npmjs.com/package/ballast-cli)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 </div>
@@ -30,15 +31,8 @@ opens, describing a system that has since changed nine times.
 Ballast puts the line back on the hull.
 
 ```bash
-git clone https://github.com/theogandolphe/ballast && cd ballast
-pnpm install && pnpm build
-node dist/cli/index.mjs demo
+npx ballast-cli demo
 ```
-
-> **Not on npm yet.** Everything below is written as `ballast <command>`; until the package is
-> published, that is `node dist/cli/index.mjs <command>` from a clone, or `pnpm link --global` once
-> to get the real binary. There is no `npx` one-liner to give you and this README is not going to
-> pretend there is.
 
 ## What it does
 
@@ -134,15 +128,11 @@ files get committed, and prompts embed source code.
 
 ## Install
 
-Not published to npm yet, so it installs from source:
-
 ```bash
-git clone https://github.com/theogandolphe/ballast && cd ballast
-pnpm install && pnpm build
-pnpm link --global      # optional: puts `ballast` on your PATH
+npm install -g ballast-cli
 ```
 
-Requires Node 22 or later and pnpm. `scan`, `check` and `demo` never call a model and need no key. `classify`
+Or run it without installing: `npx ballast-cli <command>`. Requires Node 22 or later. `scan`, `check` and `demo` never call a model and need no key. `classify`
 and `generate` use `ANTHROPIC_API_KEY` — your own key, billed to you, typically a few cents per run.
 
 All four agents have been run against the live API end to end.
