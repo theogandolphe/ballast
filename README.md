@@ -8,7 +8,7 @@
 
 Ship AI with your papers in order.
 
-[![CI](https://github.com/Lyspo/ballast/actions/workflows/ci.yml/badge.svg)](https://github.com/Lyspo/ballast/actions/workflows/ci.yml)
+[![CI](https://github.com/theogandolphe/ballast/actions/workflows/ci.yml/badge.svg)](https://github.com/theogandolphe/ballast/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 </div>
@@ -30,7 +30,7 @@ opens, describing a system that has since changed nine times.
 Ballast puts the line back on the hull.
 
 ```bash
-git clone https://github.com/Lyspo/ballast && cd ballast
+git clone https://github.com/theogandolphe/ballast && cd ballast
 pnpm install && pnpm build
 node dist/cli/index.mjs demo
 ```
@@ -137,7 +137,7 @@ files get committed, and prompts embed source code.
 Not published to npm yet, so it installs from source:
 
 ```bash
-git clone https://github.com/Lyspo/ballast && cd ballast
+git clone https://github.com/theogandolphe/ballast && cd ballast
 pnpm install && pnpm build
 pnpm link --global      # optional: puts `ballast` on your PATH
 ```
@@ -179,7 +179,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Lyspo/ballast@main
+      - uses: theogandolphe/ballast@main
 ```
 
 The action writes the drift report to the workflow summary and exposes a `verdict` output. Pin it to a

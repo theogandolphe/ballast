@@ -63,7 +63,9 @@ function reportAndExit(error: unknown): never {
   }
 
   process.stderr.write(`\n${pc.red('Ballast hit an unexpected error.')}\n`);
-  process.stderr.write(pc.dim('Please report this at https://github.com/Lyspo/ballast/issues\n\n'));
+  process.stderr.write(
+    pc.dim('Please report this at https://github.com/theogandolphe/ballast/issues\n\n'),
+  );
   process.stderr.write(
     `${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`,
   );

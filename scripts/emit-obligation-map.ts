@@ -141,7 +141,7 @@ attach to the thing we built, and how long have we got. The answer turns on a ha
 the system — whether people interact with it, whether it decides something about a person, and whether
 you built the model or are calling someone else's.
 
-This page is generated from the same data [Ballast](https://github.com/Lyspo/ballast) uses to
+This page is generated from the same data [Ballast](https://github.com/theogandolphe/ballast) uses to
 classify a codebase. If it is wrong, the tool is wrong in the same way, and one edit fixes both.
 
 ## The dates
@@ -177,7 +177,7 @@ somebody updates quarterly.
 ## Working it out for your own repository
 
 \`\`\`bash
-git clone https://github.com/Lyspo/ballast && cd ballast && pnpm install && pnpm build
+git clone https://github.com/theogandolphe/ballast && cd ballast && pnpm install && pnpm build
 
 node dist/cli/index.mjs init      # nine questions a scanner cannot answer for you
 node dist/cli/index.mjs scan      # what the code actually calls

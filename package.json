@@ -15,13 +15,13 @@
   ],
   "license": "MIT",
   "author": "Theo Gandolphe",
-  "homepage": "https://github.com/Lyspo/ballast#readme",
+  "homepage": "https://github.com/theogandolphe/ballast#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Lyspo/ballast.git"
+    "url": "git+https://github.com/theogandolphe/ballast.git"
   },
   "bugs": {
-    "url": "https://github.com/Lyspo/ballast/issues"
+    "url": "https://github.com/theogandolphe/ballast/issues"
   },
   "type": "module",
   "bin": {

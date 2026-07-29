@@ -12,7 +12,7 @@ pipeline, generates the governance documents the regulation asks for, and fails 
 the documents disagree.
 
 MIT licensed. Published as `ballast-cli`; the command is `ballast`. Source at
-https://github.com/Lyspo/ballast.
+https://github.com/theogandolphe/ballast.
 
 ## The unique mechanism, in one sentence
 

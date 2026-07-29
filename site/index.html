@@ -307,7 +307,7 @@ manifest matches the code." Terminal copy is what the CLI actually emits.
     <a href="#s3" data-go="s3">[3] IN CI</a>
     <a href="#s4" data-go="s4">[4] INSTALL</a>
     <a href="#s5" data-go="s5">[5] LIMITS</a>
-    <a class="src" href="https://github.com/Lyspo/ballast">SOURCE ↗</a>
+    <a class="src" href="https://github.com/theogandolphe/ballast">SOURCE ↗</a>
   </div>
 </nav>
 
@@ -345,7 +345,7 @@ manifest matches the code." Terminal copy is what the CLI actually emits.
         <div class="gauge__stars" id="starLabel">★ —</div>
       </div>
       <div class="gauge__caption">Every star is ballast: weight that keeps an open-source hull upright.</div>
-      <div class="gauge__cta"><a href="https://github.com/Lyspo/ballast">★ ADD BALLAST ON GITHUB</a></div>
+      <div class="gauge__cta"><a href="https://github.com/theogandolphe/ballast">★ ADD BALLAST ON GITHUB</a></div>
     </div>
     <div class="gauge__note">LIVE FROM THE GITHUB API · NO TRACKING, ONE FETCH</div>
   </div>
@@ -470,7 +470,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: <span class="hi">Lyspo/ballast@main</span></pre>
+      - uses: <span class="hi">theogandolphe/ballast@main</span></pre>
       <div class="exit">
         <div class="exit__row"><span>0</span><span>clean, rendered quiet, never green</span></div>
         <div class="exit__row drift"><span>1</span><span>material drift. the build is held</span></div>
@@ -490,7 +490,7 @@ jobs:
     <h2>Two commands, no account.</h2>
     <div class="two two--even">
       <div>
-<pre class="dashed">git clone https://github.com/Lyspo/ballast &amp;&amp; cd ballast
+<pre class="dashed">git clone https://github.com/theogandolphe/ballast &amp;&amp; cd ballast
 pnpm install &amp;&amp; pnpm build
 node dist/cli/index.mjs demo</pre>
         <p class="note">Runs against a bundled example and needs nothing else. Requires Node 22+ and pnpm.</p>
@@ -526,8 +526,8 @@ node dist/cli/index.mjs demo</pre>
 <footer>
   <div class="row">
     <span>MIT © THEO GANDOLPHE</span>
-    <a href="https://github.com/Lyspo/ballast">GITHUB ↗</a>
-    <a href="https://github.com/Lyspo">PROFILE ↗</a>
+    <a href="https://github.com/theogandolphe/ballast">GITHUB ↗</a>
+    <a href="https://github.com/theogandolphe">PROFILE ↗</a>
     <span class="spacer"></span>
     <span>KNOWLEDGE BASE 2026.07</span>
     <span>NO ANALYTICS · ONE FETCH TO THE GITHUB API, FOR THE GAUGE</span>
@@ -713,7 +713,7 @@ node dist/cli/index.mjs demo</pre>
   var fill = document.getElementById('gaugeFill');
   var label = document.getElementById('starLabel');
   var GOAL = 800;
-  fetch('https://api.github.com/repos/Lyspo/ballast')
+  fetch('https://api.github.com/repos/theogandolphe/ballast')
     .then((r) => r.ok ? r.json() : null)
     .then((d) => {
       if (!d || typeof d.stargazers_count !== 'number') return;
