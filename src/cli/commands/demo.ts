@@ -20,7 +20,7 @@ import { rule, ui } from '../output/theme.js';
 export function registerDemo(program: Command): void {
   program
     .command('demo')
-    .description('scan and drift-check a bundled example, no API key needed')
+    .description('[free] scan and drift-check a bundled example, no API key needed')
     // Accepted so the same invocation works in a sandbox that forbids network
     // access. It changes nothing: `demo` runs only the two stages that never
     // reach the API, whether or not a key happens to be in the environment.

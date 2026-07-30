@@ -18,7 +18,7 @@ const CONFIG_HEADER = `# Ballast configuration
 export function registerInit(program: Command): void {
   program
     .command('init')
-    .description('describe this system once, so Ballast can classify it')
+    .description('[free] describe this system once, so Ballast can classify it')
     .argument('[path]', 'repository root', '.')
     .action(async (target: string) => {
       const root = path.resolve(process.cwd(), target);

@@ -2,7 +2,7 @@
   "ballastVersion": "0.1.0",
   "repo": {
     "root": ".",
-    "commit": "eb35d15207c70f18be1617f95d0686b4ffbce8e8",
+    "commit": "8b795631219cdd3e5b556d9ae7143249ed6a4de2",
     "branch": "main"
   },
   "findings": [
@@ -1686,6 +1686,10 @@
       "reason": "excluded by scan.exclude"
     },
     {
+      "path": "src/cli/pick.test.ts",
+      "reason": "excluded by scan.exclude"
+    },
+    {
       "path": "src/config/load.test.ts",
       "reason": "excluded by scan.exclude"
     },
@@ -1723,7 +1727,7 @@
     }
   ],
   "stats": {
-    "filesScanned": 106,
-    "durationMs": 132
+    "filesScanned": 107,
+    "durationMs": 122
   }
 }

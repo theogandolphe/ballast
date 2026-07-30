@@ -9,6 +9,7 @@ import { registerDemo } from './commands/demo.js';
 import { registerGenerate } from './commands/generate.js';
 import { registerInit } from './commands/init.js';
 import { registerScan } from './commands/scan.js';
+import { maybePickCommand } from './pick.js';
 
 const program = new Command();
 
@@ -46,7 +47,8 @@ Those two stages never call a model. ${pc.dim('classify')} and ${pc.dim('generat
 );
 
 try {
-  await program.parseAsync(process.argv);
+  const argv = (await maybePickCommand(process.argv)) ?? process.argv;
+  await program.parseAsync(argv);
 } catch (error) {
   reportAndExit(error);
 }

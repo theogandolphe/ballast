@@ -21,7 +21,7 @@ import { rule, ui } from '../output/theme.js';
 export function registerClassify(program: Command): void {
   program
     .command('classify')
-    .description('propose a risk classification for this system, for you to confirm')
+    .description('[costs cents] propose a risk classification, for you to confirm')
     .argument('[path]', 'repository root', '.')
     .option('--accept', 'confirm the proposed classification without prompting')
     .option('--offline <cassette>', 'replay a recorded session instead of calling the API')

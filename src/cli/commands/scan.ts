@@ -12,7 +12,7 @@ import { ui } from '../output/theme.js';
 export function registerScan(program: Command): void {
   program
     .command('scan')
-    .description('discover the AI surface of a repository')
+    .description('[free] discover the AI surface of a repository')
     .argument('[path]', 'repository to scan', '.')
     .option('--json', 'emit the raw surface as JSON')
     .option('--write', 'write ballast/manifest.yaml and ballast/surface.json')

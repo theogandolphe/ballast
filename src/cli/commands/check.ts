@@ -18,7 +18,7 @@ import { ui } from '../output/theme.js';
 export function registerCheck(program: Command): void {
   program
     .command('check')
-    .description('fail the build when the AI surface no longer matches the manifest')
+    .description('[free] fail the build when the AI surface no longer matches the manifest')
     .argument('[path]', 'repository to check', '.')
     .option('--strict', 'treat every change as material, including prompts and imports')
     .option('--json', 'emit the drift report as JSON')

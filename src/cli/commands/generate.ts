@@ -24,7 +24,7 @@ import { readClassification } from './classify.js';
 export function registerGenerate(program: Command): void {
   program
     .command('generate')
-    .description('write the governance documents for a confirmed classification')
+    .description('[costs cents] write the governance documents for a confirmed classification')
     .argument('[path]', 'repository root', '.')
     .option('--offline <cassette>', 'replay a recorded session instead of calling the API')
     .action(async (target: string, opts: { offline?: string }) => {
