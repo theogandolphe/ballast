@@ -18,7 +18,8 @@ FIRST VIEWPORT: Two columns. Left: kicker, headline, lede, and a terminal alread
 `scan`. Right: the stability gauge, its load line fixed at 28%, star count centred.
 
 FORM: Implemented from design_handoff_ballast_site, an external high-fidelity handoff. Three
-things in it were not shipped as drawn: the nav read v0.9 where package.json says 0.1.0; the
+things in it were not shipped as drawn: the nav read v0.9 where package.json disagreed — the
+nav now mirrors package.json, and test/site.test.ts fails the build when they drift; the
 footer mailed hello@ballast.dev, a live domain owned by someone else; and the `check` script
 printed "no drift. 4 systems in manifest, 4 found." where the binary prints "· Seaworthy. The
 manifest matches the code." Terminal copy is what the CLI actually emits.
@@ -299,7 +300,7 @@ manifest matches the code." Terminal copy is what the CLI actually emits.
       <line x1="20" y1="12" x2="24" y2="12"></line>
       <line x1="4" y1="12" x2="20" y2="12"></line>
     </svg>
-    <span><b>BALLAST</b> v0.1.0 · EU AI ACT KB 2026.07</span>
+    <span><b>BALLAST</b> v0.1.1 · EU AI ACT KB 2026.07</span>
   </div>
   <div class="links">
     <a href="#s1" data-go="s1">[1] THE RUN</a>
