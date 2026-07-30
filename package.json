@@ -1,6 +1,6 @@
 {
   "name": "ballast-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Compliance-as-code for AI systems. Scan your repo, classify it against the EU AI Act, generate the paperwork, and catch governance drift in CI.",
   "keywords": [
     "ai-governance",
