@@ -11,6 +11,42 @@
         ],
         "createdAt": "2026-07-30T21:58:22.630Z",
         "reason": "Amber-phosphor CRT is the page's stated direction; the glow is phosphor bloom, not decoration"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-07-31T06:59:26.856Z",
+        "reason": "The scanlines ARE the medium: an amber-phosphor CRT is the page's stated direction, not a decorative surface texture"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-07-31T06:59:26.900Z",
+        "reason": "gauge__tank is a fuel gauge — the cargo fill is flush with the hull walls because that is what a tank looks like; padding would break the metaphor"
+      },
+      {
+        "rule": "numbered-section-labels",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-07-31T06:59:26.941Z",
+        "reason": "Keys 1-5 actually scroll to sections 1-5, so the numbers document a working shortcut; the agent 01-04 numbers give a real pipeline order"
+      },
+      {
+        "rule": "wide-tracking",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-07-31T06:59:26.984Z",
+        "reason": "Every hit is a short uppercase label, which is the rule's own permitted case; the two longest strings were loosened from 0.22/0.20em to 0.16/0.14em"
       }
     ]
   }

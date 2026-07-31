@@ -15,7 +15,8 @@
       "!design_handoff_ballast_site",
       "!**/*.snap",
       "!ballast",
-      "!ballast.schema.json"
+      "!ballast.schema.json",
+      "!.impeccable"
     ]
   },
   "formatter": {
