@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-07-30T21:58:22.630Z",
+        "reason": "Amber-phosphor CRT is the page's stated direction; the glow is phosphor bloom, not decoration"
+      }
+    ]
+  }
+}

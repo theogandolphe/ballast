@@ -24,3 +24,9 @@ audit-log.jsonl
 # source of its schema-retry count, and a citation nobody can open is not one.
 # It carries no prompt or response content, and records the repo path as '.'.
 !examples/resume-screener/ballast/audit-log.jsonl
+
+# The design detector's suppressions are committed — a waived design finding is
+# a decision, and one nobody can review is how the waiver outlives its reason.
+# Its dedup cache and per-developer overrides are working state, and are not.
+.impeccable/hook.cache.json
+.impeccable/config.local.json

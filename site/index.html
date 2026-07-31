@@ -168,6 +168,11 @@ manifest matches the code." Terminal copy is what the CLI actually emits.
      Animating `height` would relayout on every frame, and scaling would drag
      the 1px top edge with it — that edge is the cargo's own waterline and has
      to stay one pixel at every fill level. Translation moves it intact. */
+  /* Slid down, the cargo hangs below the hull — still painted, still hit-tested,
+     sitting on the CTA and eating its clicks. This crops it at the hull. The crop
+     cannot go on the tank itself: the load line and its label overhang the hull
+     on purpose and would be clipped with it. */
+  .gauge__clip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
   .gauge__fill {
     position: absolute; left: 0; right: 0; bottom: 0; height: 100%;
     background: rgba(255,176,0,0.16); border-top: 1px solid var(--amber);
@@ -340,7 +345,7 @@ manifest matches the code." Terminal copy is what the CLI actually emits.
     <div class="gauge__box">
       <div class="gauge__label">STABILITY GAUGE</div>
       <div class="gauge__tank">
-        <div class="gauge__fill" id="gaugeFill"></div>
+        <div class="gauge__clip"><div class="gauge__fill" id="gaugeFill"></div></div>
         <div class="gauge__line"></div>
         <div class="gauge__lineLabel">LOAD<br />LINE</div>
         <div class="gauge__stars" id="starLabel">★ —</div>
