@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="docs/assets/ballast-mark.svg" alt="Ballast" width="88" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/ballast-mark-dark.svg" />
+  <img src="docs/assets/ballast-mark.svg" alt="Ballast" width="88" />
+</picture>
 
 # Ballast
 
