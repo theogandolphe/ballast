@@ -12,7 +12,7 @@
       "!test/fixtures",
       "!examples",
       "!assets",
-      "!design_handoff_ballast_site",
+      "!docs/design/site-handoff",
       "!**/*.snap",
       "!ballast",
       "!ballast.schema.json",
