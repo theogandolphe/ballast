@@ -135,7 +135,7 @@ files get committed, and prompts embed source code.
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
   repo["Your repository"] --> scan["<b>scan</b><br/>static analysis, no model"]
   scan --> surface[("manifest.yaml<br/>surface.json")]
   scan --> surveyor
