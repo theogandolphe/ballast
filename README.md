@@ -132,6 +132,42 @@ was live or replayed. A tool that tells other teams to keep records of what thei
 no business failing to keep its own. Prompt and response *content* is deliberately never logged: these
 files get committed, and prompts embed source code.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  repo["Your repository"] --> scan["<b>scan</b><br/>static analysis, no model"]
+  scan --> surface[("manifest.yaml<br/>surface.json")]
+  scan --> surveyor
+
+  subgraph one["classify"]
+    surveyor["Surveyor<br/>reads the code"] --> pilot["Pilot<br/>proposes a risk tier"]
+  end
+
+  pilot --> human{"A person<br/>confirms it"}
+  human --> drafter
+  human --> matrix
+
+  subgraph two["generate"]
+    drafter["Drafter<br/>writes"] <--> examiner["Examiner<br/>attacks the draft"]
+    matrix["Obligation lookup<br/>plain code, no model"]
+  end
+
+  kb[("EU AI Act and NIST AI RMF<br/>versioned knowledge base")] --> pilot
+  kb --> matrix
+  drafter --> docs["Risk assessment<br/>Model cards<br/>Compliance matrix"]
+  matrix --> docs
+
+  repo --> check["<b>check</b> in CI<br/>static analysis, no model"]
+  surface --> check
+  check --> verdict["Pass, or fail<br/>on drift"]
+```
+
+Models are used only where judgement is needed. Scanning, the obligation lookup and the CI check are
+plain code, so the same tree always gives the same answer. Every model call goes through one transport
+interface, which is what makes audit logging, token limits and offline replay work the same way for all
+four agents. [docs/architecture.md](docs/architecture.md) explains the modules and the decisions behind them.
+
 ## Install
 
 ```bash
