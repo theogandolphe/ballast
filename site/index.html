@@ -17,7 +17,7 @@ watches four agents disagree, and leaves to read the repository.
 FIRST VIEWPORT: Two columns. Left: kicker, headline, lede, and a terminal already replaying
 `scan`. Right: the stability gauge, its load line fixed at 28%, star count centred.
 
-FORM: Implemented from design_handoff_ballast_site, an external high-fidelity handoff. Three
+FORM: Implemented from docs/design/site-handoff, an external high-fidelity handoff. Three
 things in it were not shipped as drawn: the nav read v0.9 where package.json disagreed — the
 nav now mirrors package.json, and test/site.test.ts fails the build when they drift; the
 footer mailed hello@ballast.dev, a live domain owned by someone else; and the `check` script
@@ -489,7 +489,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: <span class="hi">theogandolphe/ballast@main</span></pre>
+      - uses: <span class="hi">theogandolphe/ballast@v0.1.1</span></pre>
       <div class="exit">
         <div class="exit__row"><span>0</span><span>clean, rendered quiet, never green</span></div>
         <div class="exit__row drift"><span>1</span><span>material drift. the build is held</span></div>

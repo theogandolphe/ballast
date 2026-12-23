@@ -2,7 +2,7 @@
 
 The brand book at [docs/business/brand-book.md](docs/business/brand-book.md) owns the mark, the
 metaphor and the honesty rules. The landing page's visual world comes from an external design
-handoff (`design_handoff_ballast_site`) and is recorded here. Where the two disagree on colour, the
+handoff (`docs/design/site-handoff`) and is recorded here. Where the two disagree on colour, the
 handoff governs the site and the brand book governs everything the CLI prints.
 
 ## Colour — the instrument

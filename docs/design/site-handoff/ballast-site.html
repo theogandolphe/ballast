@@ -38,7 +38,7 @@
     <span onClick="{{go3}}" style="cursor:pointer" style-hover="color:#FFB000">[3] IN CI</span>
     <span onClick="{{go4}}" style="cursor:pointer" style-hover="color:#FFB000">[4] INSTALL</span>
     <span onClick="{{go5}}" style="cursor:pointer" style-hover="color:#FFB000">[5] LIMITS</span>
-    <a href="https://github.com/Lyspo/ballast" style="color:#FFB000">SOURCE ↗</a>
+    <a href="https://github.com/theogandolphe/ballast" style="color:#FFB000">SOURCE ↗</a>
   </div>
 </nav>
 
@@ -74,7 +74,7 @@
         <div style="position:absolute; left:0; right:0; top:44%; text-align:center; font-weight:700; font-size:24px; text-shadow:0 0 12px rgba(255,176,0,0.5)">{{starLabel}}</div>
       </div>
       <div style="margin-top:16px; font-size:11.5px; line-height:1.7; color:#E8A61C; text-align:center">Every star is ballast — weight that keeps an open-source hull upright.</div>
-      <div style="margin-top:16px; text-align:center"><a href="https://github.com/Lyspo/ballast" style="display:inline-block; background:#FFB000; color:#070503; font-weight:700; font-size:12.5px; padding:11px 18px" style-hover="background:#E8A61C; color:#070503">★ ADD BALLAST ON GITHUB</a></div>
+      <div style="margin-top:16px; text-align:center"><a href="https://github.com/theogandolphe/ballast" style="display:inline-block; background:#FFB000; color:#070503; font-weight:700; font-size:12.5px; padding:11px 18px" style-hover="background:#E8A61C; color:#070503">★ ADD BALLAST ON GITHUB</a></div>
     </div>
     <div style="margin-top:12px; font-size:10px; color:#A87A18; text-align:center; letter-spacing:0.08em">LIVE FROM THE GITHUB API · NO TRACKING, ONE FETCH</div>
   </div>
@@ -169,7 +169,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: <span style="color:#FFB000; font-weight:700">Lyspo/ballast@main</span></div>
+      - uses: <span style="color:#FFB000; font-weight:700">theogandolphe/ballast@main</span></div>
     <div style="font-size:13px; line-height:2.1">
       <div style="display:grid; grid-template-columns:44px 1fr; gap:0 16px; border-bottom:1px solid #2E2208; padding:8px 0"><span style="color:#A87A18">0</span><span style="color:#E8A61C">clean — rendered quiet, never green</span></div>
       <div style="display:grid; grid-template-columns:44px 1fr; gap:0 16px; border-bottom:1px solid #2E2208; padding:8px 0"><span style="color:#FF5533; font-weight:700">1</span><span style="color:#E8A61C">material drift — the build is held</span></div>
@@ -184,7 +184,7 @@ jobs:
   <h2 style="margin:14px 0 0; font-weight:700; font-size:34px; line-height:1.2">Two commands, no account.</h2>
   <div style="margin-top:28px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:40px; align-items:start">
     <div>
-      <div style="border:1px dashed #4A3410; padding:20px 24px; font-size:13px; line-height:2; white-space:pre; overflow-x:auto">git clone https://github.com/Lyspo/ballast &amp;&amp; cd ballast
+      <div style="border:1px dashed #4A3410; padding:20px 24px; font-size:13px; line-height:2; white-space:pre; overflow-x:auto">git clone https://github.com/theogandolphe/ballast &amp;&amp; cd ballast
 pnpm install &amp;&amp; pnpm build
 node dist/cli/index.mjs demo</div>
       <p style="margin:14px 0 0; font-size:13.5px; line-height:1.75; color:#A87A18">Runs against a bundled example and needs nothing else. Requires Node 22+ and pnpm.</p>
@@ -210,7 +210,7 @@ node dist/cli/index.mjs demo</div>
 <footer style="position:relative; z-index:2; border-top:1px solid #4A3410; margin-top:24px">
   <div style="max-width:1360px; margin:0 auto; padding:26px 40px 44px; display:flex; flex-wrap:wrap; gap:14px 32px; align-items:baseline; font-size:11.5px; color:#A87A18">
     <span>MIT © THEO GANDOLPHE</span>
-    <a href="https://github.com/Lyspo/ballast">GITHUB ↗</a>
+    <a href="https://github.com/theogandolphe/ballast">GITHUB ↗</a>
     <a href="https://www.linkedin.com/">LINKEDIN ↗</a>
     <a href="mailto:hello@ballast.dev">EMAIL</a>
     <span style="flex:1 1 auto"></span>
@@ -334,7 +334,7 @@ class Component extends DCLogic {
   }
 
   componentDidMount() {
-    fetch('https://api.github.com/repos/Lyspo/ballast')
+    fetch('https://api.github.com/repos/theogandolphe/ballast')
       .then(r => r.ok ? r.json() : null)
       .then(d => { if (d && typeof d.stargazers_count === 'number') this.setState({ stars: d.stargazers_count }); })
       .catch(() => {});
