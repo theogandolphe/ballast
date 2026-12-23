@@ -38,6 +38,8 @@ Or replay the recorded run in your browser, no install:
 **[ballast.theogandolphe.com](https://ballast.theogandolphe.com)** — the terminal there is not a
 video. It replays the committed cassettes and takes your input.
 
+[![The Ballast site, with a terminal replaying a recorded scan](docs/assets/ballast-site.png)](https://ballast.theogandolphe.com)
+
 ## What it does
 
 ```
@@ -69,8 +71,8 @@ The EU AI Act's obligations are landing in waves, and the waves keep moving. The
 AI — [Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng), in force since
 **27 July 2026** — deferred high-risk obligations for standalone Annex III systems to
 **2 December 2027** and embedded-product systems to **2 August 2028**, while leaving the Article 50
-transparency duties for chatbots and generative AI on **2 August 2026** and GPAI obligations where
-they have been since **2 August 2025**. Generative systems already on the market get until
+transparency duties for chatbots and generative AI, which have applied since **2 August 2026**, and GPAI obligations where
+they have been since **2 August 2025**. Generative systems already on the market had until
 **2 December 2026** for Article 50(2)'s machine-readable marking, and nothing else moved.
 
 So the live question for most engineering teams is not "is the AI Act coming" but the harder one:
@@ -173,11 +175,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: theogandolphe/ballast@main
+      - uses: theogandolphe/ballast@v0.1.1
 ```
 
-The action writes the drift report to the workflow summary and exposes a `verdict` output. Pin it to a
-tag once one exists; `@main` is honest about where it currently points.
+The action writes the drift report to the workflow summary and exposes a `verdict` output. The
+example is pinned to a release tag, so an update to Ballast never changes your build unannounced.
 
 Exit codes: `0` clean, `1` material drift, `2` no committed baseline to check against.
 
