@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Ballast — the Plimsoll load line mark">
+  <title>Ballast</title>
+  <desc>A Plimsoll load line: a circle bisected by a horizontal line, the mark that made a ship's safe limit visible from the dock.</desc>
+  <g fill="none" stroke="#E6EDF3" stroke-width="4" stroke-linecap="square">
+    <circle cx="60" cy="60" r="26"/>
+    <line x1="18" y1="60" x2="102" y2="60"/>
+  </g>
+  <g fill="none" stroke="#F25C1F" stroke-width="4" stroke-linecap="square">
+    <line x1="18" y1="60" x2="34" y2="60"/>
+  </g>
+</svg>
